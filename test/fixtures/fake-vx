@@ -23,7 +23,7 @@ const disks = load('disks.json', []);
 const label = () => { const [k, v] = (flag('--label') ?? '').split('='); return (x) => !k || x.labels[k] === v; };
 const m = machines.find((x) => x.id === what);
 if (cmd === 'machine list') say({ machines: machines.filter(label()) });
-if (cmd === 'machine get') say({ ...m, shape: { memory: 1e9, devices: [{ kind: 'net', address: '10.0.0.9' }] } });
+if (cmd === 'machine get') say({ ...m, shape: { memory: 1e9, devices: [{ kind: 'net', address: process.env.FAKE_ADDRESS ?? '10.0.0.9' }] } });
 if (cmd === 'machine create') {
   if (process.env.FAKE_CREATE_FAILS) say({ reason: 'no room' }, 1);
   const n = { id: 'mch_' + Math.random().toString(16).slice(2), name: flag('--name'), labels: { rewind: 'copy' }, disk: what, phase: 'running', args };
