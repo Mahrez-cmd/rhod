@@ -40,8 +40,9 @@ before the save was asked for. `readyAt` is null for a failed save, and for one 
 - A save that is not ready in 30 s is listed as failed and its point removed.
 - Only points this recorder made are ever removed: they carry the label `rewind=record`.
 - After a crash, the next `rewind record` makes the list agree with virtax again.
-- A save took about 0.6 GB of the 64 GB pool in our test, and can take up to the machine's memory
-  size (1 GB). `rewind record` warns when `--keep` may not fit.
+- A save takes up to about the machine's memory size of the pool: 10 saves of tinybank (1 GB) took
+  about 10 GB. So the default of 60 would all but fill a 64 GB pool; use `--keep 30`, or a machine
+  with less memory. `rewind record` warns when `--keep` may not fit.
 - While a machine is being saved (a fraction of a second) `vx machine tunnel` refuses new connections.
   Open connections and the normal network are only delayed.
 
