@@ -11,7 +11,7 @@ const REWIND = path.join(__dirname, '../bin/rewind.ts');
 let dir, env, running;
 beforeEach(() => {
   dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rec-'));
-  env = { ...process.env, REWIND_VX: path.join(__dirname, '../fixtures/fake-vx.js'), FAKE_DIR: dir, REWIND_TIMELINE: path.join(dir, 'run/timeline.json'), REWIND_READY_LIMIT_MS: '1000' };
+  env = { ...process.env, REWIND_VX: path.join(__dirname, 'fixtures/fake-vx'), FAKE_DIR: dir, REWIND_TIMELINE: path.join(dir, 'run/timeline.json'), REWIND_READY_LIMIT_MS: '1000' };
   put('points.json', []);
 });
 afterEach(() => { running?.kill('SIGKILL'); running = undefined; fs.rmSync(dir, { recursive: true, force: true }); });

@@ -2,13 +2,13 @@
 # Checks the running tinybank machine. Restarts its app (by a stop and start of
 # the machine) so each check begins with fresh accounts.
 set -euo pipefail
-. "$(dirname "$0")/env.sh"
-: "${MACHINE:?run demo/start-app.sh first}"
+. "$(dirname "$0")/../../scripts/env.sh"
+: "${MACHINE:?run scripts/start-app.sh first}"
 fails=0
 check() { # NAME WANTED GOT
   if [[ "$3" == $2 ]]; then echo "ok    $1: $3"; else echo "FAIL  $1: wanted $2, got $3"; fails=1; fi
 }
-fresh() { "$DEMO/reset-app.sh" >/dev/null; }
+fresh() { "$ROOT/scripts/reset-app.sh" >/dev/null; }
 
 fresh
 check "verify after start" '200 *' "$(ask GET /verify)"

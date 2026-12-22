@@ -1,85 +1,115 @@
 # rewind
 
-Go back to the moment before a bug. Built in parts; so far: part 1, the demo app; part 2, the load generator; part 3, the recorder.
+A dashcam for virtual machines. rewind saves a running [Virtax](https://docs.virtax.dev) machine every
+few seconds, memory and disk together, so that you can go back to the moment before a bug.
 
-## tinybank (`demo/server.js`)
+Work in progress. The recorder and the demo app are done; replay and finding the bad request are next.
 
-A tiny bank: accounts 0 to 9 start with 1,000 each, so the total must always be 10,000.
-After every change the balances are written to `/data/ledger.json`. Port 8080:
+## How it works
 
-- `POST /transfer` with `{"seq":123,"from":3,"to":7,"amount":50}` moves money. The app remembers
-  the highest seq it applied and ignores that seq and every lower one, so send them in rising order.
-- `GET /verify` answers 200 if the total is 10,000, else 500 with the wrong total.
-- `GET /state` answers the balances and the last applied seq.
+1. `rewind record` captures a Virtax point (a snapshot with memory) on a timer and removes the oldest
+   ones. The machine pauses for a fraction of a second per save.
+2. Requests to the app are logged with a sequence number and the time they were sent.
+3. Saves and requests share one clock, so for any save you know which requests came after it.
 
-A transfer that the sender cannot afford is refused (409), and a malformed one too (400).
-A fresh start always begins with new accounts: the ledger is written, never read back.
+The demo app is tinybank, a bank with 10 accounts whose total must always be 10,000. It has a bug
+planted on purpose: a transfer of exactly 137 from account 4 pays the receiver without charging the
+sender.
 
-### The bug is planted, on purpose
+## Setup
 
-When the amount is exactly 137 **and** the sender is account 4, the receiver gets the money but the
-sender does not lose it. The total becomes wrong and `/verify` answers 500. We put this bug in
-ourselves so that rewind has something to find. It is marked in `demo/server.js`.
+You need Linux, a Virtax 0.1.18 cluster with `vx` in `~/.local/bin`, `jq`, and Node 22.18 or later from
+[nodejs.org](https://nodejs.org) (Ubuntu's package cannot run TypeScript files). There is nothing to
+`npm install`.
 
-## The recorder (`rewind record`)
+The scripts expect the API at `10.0.2.15` and its key in `~/virtax-one/.virtax-state/api-key`. Set
+`VIRTAX_API` and `VIRTAX_API_KEY` to use another cluster.
 
-    rewind record --machine tinybank --every 5s --keep 60
+    git clone https://github.com/Mahrez-cmd/rewind && cd rewind
+    ln -s "$PWD/bin/rewind.ts" ~/.local/bin/rewind
+    npm run app:start
+
+`app:start` creates the machine `tinybank` (1 CPU, 1 GB; set `MEMORY=512M` for a smaller one) from the
+busybox image, with Node added from nodejs.org.
+
+## Usage
+
+Record in one terminal and send traffic in another:
+
+    rewind record --machine tinybank --every 5s --keep 30
+    demo/load.ts --count 600 --bug-at 400
+
+Ctrl-C stops the recorder. Then:
+
     rewind list
 
-Saves the machine (memory and disk, a virtax point) on a timer, like a dashcam, and removes the oldest
-saves beyond `--keep`. Ctrl-C finishes the save in hand and stops. The list is in `run/timeline.json`,
-oldest first; for each save:
+### rewind record
 
-    {"point":"pnt_...","name":"rw-tinybank-1797976044665","machine":"mch_...",
-     "askedAt":1797976044665,"readyAt":1797976044968,"status":"ready"}
+| Option | Default | |
+| - | - | - |
+| `--machine` | required | name or id |
+| `--every` | `5s` | time between saves |
+| `--keep` | `60` | how many saves to keep |
 
-Times are milliseconds on the laptop's clock, the same clock as the request log. `askedAt` is just
-before the save was asked for. `readyAt` is null for a failed save, and for one taken in after a crash.
+The list of saves is `run/timeline.json`, oldest first. `askedAt` and `readyAt` are in milliseconds.
+A save that Virtax refuses twice, or that is not ready within 30 s, is listed as `failed`. Only points
+labelled `rewind=record` are ever removed. After a crash, the next `rewind record` brings the list back
+in line with the cluster.
 
-- "Not possible right now" from virtax: tried once more after a second, then listed as failed.
-- A save that is not ready in 30 s is listed as failed and its point removed.
-- Only points this recorder made are ever removed: they carry the label `rewind=record`.
-- After a crash, the next `rewind record` makes the list agree with virtax again.
-- A save takes up to about the machine's memory size of the pool: 10 saves of tinybank (1 GB) took
-  about 10 GB. So the default of 60 would all but fill a 64 GB pool; use `--keep 30`, or a machine
-  with less memory. `rewind record` warns when `--keep` may not fit.
-- While a machine is being saved (a fraction of a second) `vx machine tunnel` refuses new connections.
-  Open connections and the normal network are only delayed.
+A save can take as much pool space as the machine has memory: 10 saves of a 1 GB machine took 10 GB.
+Choose `--keep` to fit; `rewind record` warns when it may not.
 
-`rewind` is `bin/rewind.ts`; to have it as a command: `ln -s ~/rewind/bin/rewind.ts ~/.local/bin/rewind`.
+### demo/load.ts
 
-## The load generator (`demo/load.ts`)
+| Option | Default | |
+| - | - | - |
+| `--rate` | `20` | requests per second |
+| `--count` | `3000` | how many to send |
+| `--bug-at` | random, middle third | which request is the bad one; `0` for none |
+| `--url` | tunnel to tinybank | where the app answers |
+| `--log` | `run/requests.jsonl` | the request log |
 
-Sends transfers seq 1, 2, 3 and so on, one at a time, and writes each to `run/requests.jsonl`, the
-request log that replay uses later. One line per request:
+tinybank has to be fresh, because numbering starts at 1. Run `npm run app:reset` between runs.
 
-    {"seq":150,"sentAt":1797975532456,"body":{"seq":150,"from":4,"to":2,"amount":137},"status":200}
+### tinybank
 
-`sentAt` is milliseconds on the laptop's clock. `status` is null when no answer came.
+| Request | Answer |
+| - | - |
+| `POST /transfer` `{"seq":1,"from":3,"to":7,"amount":50}` | moves money; a seq at or below the last applied one is ignored |
+| `GET /verify` | 200 if the total is 10,000, else 500 |
+| `GET /state` | balances and last applied seq |
 
-- `--rate` requests per second (20)
-- `--count` how many to send (3000)
-- `--bug-at` the seq that is the planted bad transfer; 0 for none (random in the middle third, printed)
+Balances are written to `/data/ledger.json` after every change. A restart begins with new accounts.
 
-All the other transfers are random ones that the sender can afford. tinybank must be fresh, since seq
-starts at 1: run `demo/reset-app.sh` between runs. The log of the run before is kept as
-`run/requests.jsonl.previous`.
+## Tests
 
-## Run it
+    npm test             # no cluster needed
+    npm run test:live    # against the running tinybank, about 5 minutes; resets it
 
-    npm test               # unit tests, no virtax needed (or: node --test)
-    demo/start-app.sh      # make the machine "tinybank" and wait until /verify answers
-    demo/load.ts           # send transfers to it
-    demo/reset-app.sh      # fresh accounts, seq 0
-    demo/test-live.sh      # check the running machine; restarts the app between checks
-    demo/test-load-live.sh # check the load generator against it
-    demo/test-record-live.sh # record it for 2 minutes and check the saves
-    demo/remove-app.sh     # remove only what start-app.sh made
+## Results
 
-`load.ts` needs Node 22.18 or later from nodejs.org: Ubuntu's own build cannot run TypeScript files.
-`start-app.sh` needs `vx`, `jq` and the API key in `~/virtax-one/.virtax-state/`.
-The machine is made from the small busybox image, and `get-node.sh` adds Node from nodejs.org (checked
-against its published SHA-256), because the `node:22-alpine` image would not download on this connection.
-`MEMORY=512M demo/start-app.sh` makes a smaller machine.
+Measured on one node in VirtualBox on a laptop, so with nested virtualization.
 
-Speed test results are in `speedtest/RESULTS.md`.
+| | |
+| - | - |
+| Pause per save, 256 MB machine | 0.29 s median, 0.56 s worst of 36 |
+| New machine from an old save | under 1 s until it answers |
+| 2 minutes of recording under load, 1 GB machine | 24 saves, 1,282 health checks, none failed, slowest 1.5 s |
+
+Details are in [benchmarks/RESULTS.md](benchmarks/RESULTS.md).
+
+While a machine is being saved, `vx machine tunnel` refuses new connections. Open connections and the
+normal network are only delayed.
+
+## Layout
+
+    bin/         the rewind command
+    src/         recorder, timeline, Virtax client
+    demo/        tinybank and the load generator
+    scripts/     create, reset and remove the tinybank machine
+    test/        unit tests; test/live needs a cluster
+    benchmarks/  point capture benchmark
+
+## License
+
+[MIT](LICENSE)

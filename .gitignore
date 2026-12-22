@@ -1,9 +1,8 @@
 node_modules/
 run/
-demo/.state
-demo/.cache/
-speedtest/app
-speedtest/state.json
+.cache/
+benchmarks/app
+benchmarks/state.json
 __pycache__/
 *.log
 .env*

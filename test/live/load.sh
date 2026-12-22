@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Runs the load generator against the running tinybank machine, with and without the bug.
 set -euo pipefail
-. "$(dirname "$0")/env.sh"
-LOG="$DEMO/../run/requests.jsonl"
+. "$(dirname "$0")/../../scripts/env.sh"
+LOG="$ROOT/run/requests.jsonl"
 fails=0
 run() { # BUG_AT WANTED_VERIFY
-  "$DEMO/reset-app.sh" >/dev/null
-  "$DEMO/load.ts" --count 200 --bug-at "$1"
+  "$ROOT/scripts/reset-app.sh" >/dev/null
+  "$ROOT/demo/load.ts" --count 200 --bug-at "$1"
   local v; v=$(ask GET /verify)
   if [[ "$v" == $2 ]]; then echo "ok    bug-at $1: verify $v"; else echo "FAIL  bug-at $1: wanted $2, got $v"; fails=1; fi
   if jq -se --argjson bug "$1" 'length == 200 and [.[].seq] == [range(1;201)] and all(.[]; .status == 200 and .body.seq == .seq)
@@ -16,5 +16,5 @@ run() { # BUG_AT WANTED_VERIFY
 }
 run 150 '500 *10137*'
 run 0 '200 *'
-"$DEMO/reset-app.sh" >/dev/null   # leave a healthy app behind
+"$ROOT/scripts/reset-app.sh" >/dev/null   # leave a healthy app behind
 exit $fails

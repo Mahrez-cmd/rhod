@@ -61,9 +61,9 @@ let tunnel: ChildProcess | undefined;
 process.on('exit', () => tunnel?.kill());
 
 async function openTunnel(): Promise<string> {
-  const state = join(HERE, '.state');
+  const state = join(HERE, '../run/tinybank.env');
   const machine = fs.existsSync(state) && fs.readFileSync(state, 'utf8').match(/^MACHINE=(.+)$/m)?.[1];
-  if (!machine) fail('no tinybank machine: run demo/start-app.sh first, or give --url');
+  if (!machine) fail('no tinybank machine: run scripts/start-app.sh first, or give --url');
   const port = await new Promise<number>((ok) => {
     const s = createServer().listen(0, '127.0.0.1', () => {
       const { port } = s.address() as { port: number };
@@ -87,7 +87,7 @@ async function firstState(url: string): Promise<{ balances: number[]; lastSeq: n
 const { rate, count, bugAt, log, ...given } = options();
 const url = given.url?.replace(/\/$/, '') ?? await openTunnel();
 const { balances, lastSeq } = await firstState(url);
-if (lastSeq !== 0) fail(`tinybank has already applied seq ${lastSeq} and would ignore seq 1: run demo/reset-app.sh first`);
+if (lastSeq !== 0) fail(`tinybank has already applied seq ${lastSeq} and would ignore seq 1: run scripts/reset-app.sh first`);
 
 fs.mkdirSync(dirname(log), { recursive: true });
 if (fs.existsSync(log)) fs.renameSync(log, log + '.previous'); // keep the last run's log

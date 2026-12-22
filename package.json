@@ -2,16 +2,22 @@
   "name": "rewind",
   "version": "0.1.0",
   "private": true,
-  "description": "Rewind: go back to the moment before a bug. Part 1: the demo app, tinybank.",
+  "description": "Records a running machine and takes it back to the moment before a bug",
+  "license": "MIT",
+  "author": "Mahrez",
+  "repository": "github:Mahrez-cmd/rewind",
+  "bin": {
+    "rewind": "bin/rewind.ts"
+  },
   "engines": {
     "node": ">=22.18"
   },
   "scripts": {
     "test": "node --test",
-    "test:live": "demo/test-live.sh && demo/test-load-live.sh && demo/test-record-live.sh",
-    "demo:start": "demo/start-app.sh"
-  },
-  "bin": {
-    "rewind": "bin/rewind.ts"
+    "test:live": "test/live/app.sh && test/live/load.sh && test/live/record.sh",
+    "app:start": "scripts/start-app.sh",
+    "app:reset": "scripts/reset-app.sh",
+    "app:remove": "scripts/remove-app.sh",
+    "load": "demo/load.ts"
   }
 }
