@@ -8,7 +8,7 @@ fails=0
 check() { # NAME WANTED GOT
   if [[ "$3" == $2 ]]; then echo "ok    $1: $3"; else echo "FAIL  $1: wanted $2, got $3"; fails=1; fi
 }
-fresh() { vx machine stop "$MACHINE" --wait >/dev/null; vx machine start "$MACHINE" --wait >/dev/null; wait_verify >/dev/null; }
+fresh() { "$DEMO/reset-app.sh" >/dev/null; }
 
 fresh
 check "verify after start" '200 *' "$(ask GET /verify)"

@@ -1,6 +1,6 @@
 # rewind
 
-Go back to the moment before a bug. Built in parts; this is part 1, the demo app.
+Go back to the moment before a bug. Built in parts; so far: part 1, the demo app, and part 2, the load generator.
 
 ## tinybank (`demo/server.js`)
 
@@ -21,13 +21,34 @@ When the amount is exactly 137 **and** the sender is account 4, the receiver get
 sender does not lose it. The total becomes wrong and `/verify` answers 500. We put this bug in
 ourselves so that rewind has something to find. It is marked in `demo/server.js`.
 
+## The load generator (`demo/load.ts`)
+
+Sends transfers seq 1, 2, 3 and so on, one at a time, and writes each to `run/requests.jsonl`, the
+request log that replay uses later. One line per request:
+
+    {"seq":150,"sentAt":1797975532456,"body":{"seq":150,"from":4,"to":2,"amount":137},"status":200}
+
+`sentAt` is milliseconds on the laptop's clock. `status` is null when no answer came.
+
+- `--rate` requests per second (20)
+- `--count` how many to send (3000)
+- `--bug-at` the seq that is the planted bad transfer; 0 for none (random in the middle third, printed)
+
+All the other transfers are random ones that the sender can afford. tinybank must be fresh, since seq
+starts at 1: run `demo/reset-app.sh` between runs. The log of the run before is kept as
+`run/requests.jsonl.previous`.
+
 ## Run it
 
-    npm test               # unit tests, no virtax needed (or: node --test test/tinybank.test.js)
+    npm test               # unit tests, no virtax needed (or: node --test)
     demo/start-app.sh      # make the machine "tinybank" and wait until /verify answers
+    demo/load.ts           # send transfers to it
+    demo/reset-app.sh      # fresh accounts, seq 0
     demo/test-live.sh      # check the running machine; restarts the app between checks
+    demo/test-load-live.sh # check the load generator against it
     demo/remove-app.sh     # remove only what start-app.sh made
 
+`load.ts` needs Node 22.18 or later from nodejs.org: Ubuntu's own build cannot run TypeScript files.
 `start-app.sh` needs `vx`, `jq` and the API key in `~/virtax-one/.virtax-state/`.
 The machine is made from the small busybox image, and `get-node.sh` adds Node from nodejs.org (checked
 against its published SHA-256), because the `node:22-alpine` image would not download on this connection.
