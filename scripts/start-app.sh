@@ -7,28 +7,46 @@ set -euo pipefail
 if [ -n "${MACHINE:-}" ]; then
   echo "tinybank was already made: $MACHINE (scripts/remove-app.sh removes it)"; exit 1
 fi
-"$ROOT/scripts/get-node.sh"
+
+# A disk with busybox and Node, made once and then copied for each tinybank: a copy takes
+# no time, and putting Node on a disk takes most of a minute.
+make_base() {
+  "$ROOT/scripts/get-node.sh"
+  local disk= builder try d
+  # Registry downloads can stall: at most 3 tries of 1 minute.
+  for try in 1 2 3; do
+    echo "getting $IMAGE (try $try of 3)"
+    d=$(vx --json disk from-image "$IMAGE" --name tinybank-base --label rewind=demo | jq -r .id)
+    if timeout 60 vx disk wait "$d"; then disk=$d; break; fi
+    timeout 20 vx disk remove "$d" || echo "could not remove $d" >&2
+  done
+  [ -n "$disk" ] || { echo "The image could not be downloaded after 3 tries." >&2; return 1; }
+  builder=$(vx --json machine create "$disk" --name tinybank-base --label rewind=demo --cpus 1 --memory 256M --wait -- \
+    sh -c 'trap exit TERM; while :; do sleep 1; done' | jq -r .id)
+  if timeout 120 vx machine fs write "$builder" /node.tgz --input "$ROOT/.cache/node.tgz" &&
+     timeout 120 vx machine exec "$builder" --no-terminal -- sh -c 'tar -xzf /node.tgz -C / && rm /node.tgz && node --version && sync' </dev/null
+  then
+    vx machine stop "$builder" --wait; vx machine remove "$builder"
+    BASE=$disk; remember BASE "$disk"
+  else
+    vx machine stop "$builder" --force --wait; vx machine remove "$builder" --disks all
+    echo "Node could not be put on the base disk." >&2; return 1
+  fi
+}
+if [ -n "${BASE:-}" ] && ! vx --json disk get "$BASE" >/dev/null 2>&1; then forget BASE; BASE=; fi
+[ -n "${BASE:-}" ] || make_base
+
 if [ -z "${NET:-}" ]; then
   NET=$(vx --json network create --name tinybank --label rewind=demo | jq -r .id); remember NET "$NET"
 fi
 if [ -z "${DISK:-}" ]; then
-  # Registry downloads can stall: at most 3 tries of 1 minute.
-  for try in 1 2 3; do
-    echo "getting $IMAGE (try $try of 3)"
-    D=$(vx --json disk from-image "$IMAGE" --name tinybank-boot --label rewind=demo | jq -r .id)
-    if timeout 60 vx disk wait "$D"; then DISK=$D; remember DISK "$D"; break; fi
-    timeout 20 vx disk remove "$D" || echo "could not remove $D" >&2
-  done
-  [ -n "${DISK:-}" ] || { echo "The image could not be downloaded after 3 tries." >&2; exit 1; }
+  DISK=$(vx --json disk copy "$BASE" --name tinybank-boot --label rewind=demo | jq -r .id); remember DISK "$DISK"
+  vx disk wait "$DISK"
 fi
-
 MACHINE=$(vx --json machine create "$DISK" --name tinybank --label rewind=demo --cpus 1 --memory "$MEMORY" \
   --net "eth0=$NET" --wait -- \
   sh -c 'mkdir -p /app /data; until [ -f /app/server.js ]; do sleep 0.5; done; exec node /app/server.js' | jq -r .id)
 remember MACHINE "$MACHINE"
-# Node first: the machine starts the app as soon as server.js is there.
-timeout 120 vx machine fs write "$MACHINE" /node.tar --input "$ROOT/.cache/node.tar"
-timeout 60 vx machine exec "$MACHINE" --no-terminal -- sh -c 'tar -xf /node.tar -C / && rm /node.tar && node --version'
 vx machine fs write "$MACHINE" /app/server.js --input "$ROOT/demo/server.js"
 give_machine_id
 wait_verify

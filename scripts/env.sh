@@ -3,11 +3,12 @@ export PATH="$HOME/.local/bin:$PATH"
 export VIRTAX_API="${VIRTAX_API:-10.0.2.15}"
 export VIRTAX_API_KEY="${VIRTAX_API_KEY:-$(cat "$HOME/virtax-one/.virtax-state/api-key")}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-STATE="$ROOT/run/tinybank.env"   # ids of what start-app.sh made: NET, DISK, MACHINE
+STATE="$ROOT/run/tinybank.env"   # ids of what start-app.sh made: BASE, NET, DISK, MACHINE
 IMAGE=docker.io/library/busybox:1.37   # get-node.sh adds Node
 MEMORY="${MEMORY:-1G}"
 
 [ -f "$STATE" ] && . "$STATE"
+forget() { sed -i "/^$1=/d" "$STATE"; }
 remember() { mkdir -p "$ROOT/run"; echo "$1=$2" >> "$STATE"; sync "$STATE"; }
 
 # Ask the app from inside the machine; prints "<status> <body>".

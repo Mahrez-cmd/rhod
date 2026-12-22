@@ -3,7 +3,10 @@
 A dashcam for virtual machines. rewind saves a running [Virtax](https://docs.virtax.dev) machine every
 few seconds, memory and disk together, so that you can go back to the moment before a bug.
 
-Work in progress. Everything below works; a one-command setup and demo are next.
+    ./setup.sh && ./demo.sh
+
+The demo starts a small bank with a planted bug, records it for 3 minutes under load, notices that money
+has appeared from nowhere, finds the exact request that did it, and opens the bank as it was just before.
 
 ## How it works
 
@@ -22,22 +25,33 @@ sender.
 
 ## Setup
 
-You need Linux, a Virtax 0.1.18 cluster with `vx` in `~/.local/bin`, `jq`, and Node 22.18 or later from
-[nodejs.org](https://nodejs.org) (Ubuntu's package cannot run TypeScript files). There is nothing to
-`npm install`.
-
-The scripts expect the API at `10.0.2.15` and its key in `~/virtax-one/.virtax-state/api-key`. Set
-`VIRTAX_API` and `VIRTAX_API_KEY` to use another cluster.
+You need Linux on x86-64, a Virtax 0.1.18 cluster with `vx` in `~/.local/bin`, `curl`, `jq` and `xz`. The
+scripts expect the API at `10.0.2.15` and its key in `~/virtax-one/.virtax-state/api-key`; set `VIRTAX_API`
+and `VIRTAX_API_KEY` to use another cluster.
 
     git clone https://github.com/Mahrez-cmd/rewind && cd rewind
-    ln -s "$PWD/bin/rewind.ts" ~/.local/bin/rewind
-    npm run app:start
+    ./setup.sh
 
-`app:start` creates the machine `tinybank` (1 CPU, 1 GB; set `MEMORY=512M` for a smaller one) from the
-busybox image, with Node added from nodejs.org.
+`setup.sh` checks all of that and says what is missing. It puts Node from nodejs.org in `~/.local` if there
+is none that runs TypeScript (Ubuntu's package does not), and links the `rewind` command into
+`~/.local/bin`. It does not use sudo, and there is nothing to `npm install`.
+
+## Demo
+
+    ./demo.sh          # 3,600 transfers, about 5 minutes
+    ./demo.sh 600      # a short one
+
+Each run removes the tinybank of the run before, with its saves, and makes a new one. That also frees
+storage: Virtax keeps a layer of a machine's disk for every save, even a removed one, for as long as the
+machine exists. The first run takes about a minute longer, to prepare a disk with Node on it.
+
+A full run used about 10 GB of the pool in our tests and can need up to 45 GB. It also needs 2 GB of free
+memory. tinybank and its saves are left for
+you to look at; `scripts/remove-app.sh` removes them, and with `--all` the prepared disk too.
 
 ## Usage
 
+`npm run app:start` makes tinybank without the demo (1 CPU, 1 GB; `MEMORY=512M` for a smaller one).
 Record in one terminal and send traffic in another:
 
     rewind record --machine tinybank --every 5s --keep 30
@@ -60,7 +74,8 @@ A save that Virtax refuses twice, or that is not ready within 30 s, is listed as
 labelled `rewind=record` are ever removed. After a crash, the next `rewind record` brings the list back
 in line with the cluster.
 
-A save can take as much pool space as the machine has memory: 10 saves of a 1 GB machine took 10 GB.
+A save can take as much pool space as the machine has memory. For a 1 GB machine we saw from 0.3 GB, just
+after it was made, to 1 GB, after hours of use.
 Choose `--keep` to fit; `rewind record` warns when it may not.
 
 ### rewind open, resume, close
@@ -163,6 +178,8 @@ Measured on one node in VirtualBox on a laptop, so with nested virtualization.
 | Copy from a save, 256 MB machine | under 1 s until it answers |
 | Copy from a save, 1 GB machine | running in 0.5 to 0.7 s, first answer after about 3 to 4 s |
 | Bisect over 9 saves, 1 GB machine | 5 checks, 24 s |
+| `./demo.sh`, 3 runs in a row | the right request every time, 265 to 271 s each |
+| Bisect over 37 saves, 1 GB machine | 7 checks, 34 to 40 s |
 | Blame, 5 rounds with the bug at a random seq | right 5 times of 5; 7 s to replay up to 89 requests |
 | 2 minutes of recording under load, 1 GB machine | 24 saves, 1,282 health checks, none failed, slowest 1.5 s |
 
@@ -173,6 +190,8 @@ normal network are only delayed.
 
 ## Layout
 
+    setup.sh     checks the requirements
+    demo.sh      the whole story in one command
     bin/         the rewind command
     src/         recorder, copies, bisect, blame, timeline, Virtax client
     demo/        tinybank and the load generator
