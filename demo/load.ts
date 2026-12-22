@@ -4,10 +4,10 @@
 import { spawn, type ChildProcess } from 'node:child_process';
 import * as fs from 'node:fs';
 import { createServer } from 'node:net';
-import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
+import { VX, vxEnv } from '../src/vx.ts';
 
 type Transfer = { seq: number; from: number; to: number; amount: number };
 // One line of the log. sentAt: ms, laptop clock. status: null when no answer came.
@@ -70,11 +70,8 @@ async function openTunnel(): Promise<string> {
       s.close(() => ok(port));
     });
   });
-  const env = { ...process.env };
-  env.VIRTAX_API ??= '10.0.2.15';
-  env.VIRTAX_API_KEY ??= fs.readFileSync(join(homedir(), 'virtax-one/.virtax-state/api-key'), 'utf8').trim();
-  tunnel = spawn(join(homedir(), '.local/bin/vx'), ['machine', 'tunnel', machine, '8080', '--listen', `127.0.0.1:${port}`],
-    { env, stdio: ['ignore', 'ignore', 'inherit'] });
+  tunnel = spawn(VX, ['machine', 'tunnel', machine, '8080', '--listen', `127.0.0.1:${port}`],
+    { env: vxEnv(), stdio: ['ignore', 'ignore', 'inherit'] });
   tunnel.on('error', (e) => fail(`could not start vx: ${e.message}`));
   return `http://127.0.0.1:${port}`;
 }

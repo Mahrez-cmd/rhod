@@ -3,10 +3,15 @@
   "version": "0.1.0",
   "private": true,
   "description": "Rewind: go back to the moment before a bug. Part 1: the demo app, tinybank.",
-  "engines": { "node": ">=22.18" },
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "test": "node --test",
-    "test:live": "demo/test-live.sh && demo/test-load-live.sh",
+    "test:live": "demo/test-live.sh && demo/test-load-live.sh && demo/test-record-live.sh",
     "demo:start": "demo/start-app.sh"
+  },
+  "bin": {
+    "rewind": "bin/rewind.ts"
   }
 }
