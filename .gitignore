@@ -1,0 +1,9 @@
+node_modules/
+demo/.state
+demo/.cache/
+speedtest/app
+speedtest/state.json
+__pycache__/
+*.log
+.env*
+.virtax-state/
