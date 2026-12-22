@@ -1,0 +1,40 @@
+// Starts a copy of a save, talks to the app in it, and always removes the copy again.
+import { setTimeout as sleep } from 'node:timers/promises';
+import { close, open } from './copies.ts';
+import type { Save } from './timeline.ts';
+import { MISSING, VxError } from './vx.ts';
+
+const ANSWER_LIMIT = Number(process.env.REWIND_ANSWER_LIMIT_MS ?? 60_000);
+
+export type Answer = { status: number; text: string };
+export type Ask = (path: string, init?: RequestInit) => Promise<Answer>;
+
+export async function withCopy<T>(save: Save, port: number, stop: AbortSignal, work: (ask: Ask) => Promise<T>): Promise<T> {
+  if (stop.aborted) throw new Error('stopped');
+  let copy;
+  try { copy = await open(save, false); } catch (e) {
+    if (e instanceof VxError && e.code === MISSING) throw new Error(`the save ${save.name} is gone; stop rewind record before searching`);
+    throw e;
+  }
+  try {
+    if (!copy.address) throw new Error(`${copy.name} has no network address`);
+    const base = `http://${copy.address}:${port}`;
+    return await work((path, init) => ask(base + path, init, stop));
+  } finally { await close(copy.name); }
+}
+
+/** Repeats until there is an answer, whatever its status. No answer at all is an error
+ *  and never counts as a bad answer. */
+async function ask(url: string, init: RequestInit | undefined, stop: AbortSignal): Promise<Answer> {
+  const until = Date.now() + ANSWER_LIMIT;
+  for (;;) {
+    if (stop.aborted) throw new Error('stopped');
+    try {
+      const r = await fetch(url, { ...init, signal: AbortSignal.any([stop, AbortSignal.timeout(Math.max(1, until - Date.now()))]) });
+      return { status: r.status, text: (await r.text()).trim() };
+    } catch (e) {
+      if (!stop.aborted && Date.now() >= until) throw new Error(`the copy did not answer ${url}: ${(e as Error).message}`);
+    }
+    await sleep(250);
+  }
+}

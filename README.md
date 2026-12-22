@@ -3,7 +3,7 @@
 A dashcam for virtual machines. rewind saves a running [Virtax](https://docs.virtax.dev) machine every
 few seconds, memory and disk together, so that you can go back to the moment before a bug.
 
-Work in progress. Recording, opening a past moment and finding where it broke work; replay is next.
+Work in progress. Everything below works; a one-command setup and demo are next.
 
 ## How it works
 
@@ -12,7 +12,9 @@ Work in progress. Recording, opening a past moment and finding where it broke wo
 2. Requests to the app are logged with a sequence number and the time they were sent.
 3. `rewind open` starts a live copy of the machine from any save, beside the original.
 4. `rewind bisect` halves its way through the saves to find the two between which the machine broke.
-5. Saves and requests share one clock, so for any save you know which requests came after it.
+5. `rewind blame` replays the logged requests on a copy of the last healthy save, one at a time, and
+   names the one that broke it.
+6. Saves and requests share one clock, so for any save you know which requests came after it.
 
 The demo app is tinybank, a bank with 10 accounts whose total must always be 10,000. It has a bug
 planted on purpose: a transfer of exactly 137 from account 4 pays the receiver without charging the
@@ -94,7 +96,7 @@ A copy can use as much memory as the original. `open` refuses when the worker ha
 
     It broke between save 5 (2026-12-22 22:36:46.797) and save 6 (2026-12-22 22:36:51.797).
     Checked 5 of 9 saves in 24 s.
-    Requests sent in between: seq 430 to 531 (102 of them).
+    Requests sent in between: seq 430 to 531 (102 of them). To find the one: rewind blame
     Last healthy moment: rewind open --index 5
 
 Each check starts a copy of a save, asks it for `/verify` and removes it. 200 is healthy and any other
@@ -111,6 +113,18 @@ If the app was reset during the recording, use `--from` and `--to`. Stop `rewind
 remove a save that is still to be checked.
 
 The list of requests may hold a few too many, because a save is taken a moment after it is asked for.
+
+### rewind blame
+
+    rewind blame                    # after rewind bisect; runs it first if needed
+    rewind blame --good 5 --bad 6   # between two saves of your choice
+
+Opens a copy of the last healthy save, sends it the requests logged from 2 seconds before that save until
+the first broken one, in order, and asks for `/verify` after each. The first request after which that is
+not 200 is the culprit. Requests the save already holds do no harm, because the app ignores a seq it has
+applied. The original machine is not touched and the copy is always removed.
+
+It takes `--path`, `--port` and `--log` like bisect, and `--send-to` (`/transfer`), where the requests go.
 
 ### demo/load.ts
 
@@ -137,7 +151,7 @@ Balances are written to `/data/ledger.json` after every change. A restart begins
 ## Tests
 
     npm test             # no cluster needed
-    npm run test:live    # against the running tinybank, about 8 minutes; resets it
+    npm run test:live    # against the running tinybank, about 15 minutes; resets it
 
 ## Results
 
@@ -149,6 +163,7 @@ Measured on one node in VirtualBox on a laptop, so with nested virtualization.
 | Copy from a save, 256 MB machine | under 1 s until it answers |
 | Copy from a save, 1 GB machine | running in 0.5 to 0.7 s, first answer after about 3 to 4 s |
 | Bisect over 9 saves, 1 GB machine | 5 checks, 24 s |
+| Blame, 5 rounds with the bug at a random seq | right 5 times of 5; 7 s to replay up to 89 requests |
 | 2 minutes of recording under load, 1 GB machine | 24 saves, 1,282 health checks, none failed, slowest 1.5 s |
 
 Details are in [benchmarks/RESULTS.md](benchmarks/RESULTS.md).
@@ -159,7 +174,7 @@ normal network are only delayed.
 ## Layout
 
     bin/         the rewind command
-    src/         recorder, copies, bisect, timeline, Virtax client
+    src/         recorder, copies, bisect, blame, timeline, Virtax client
     demo/        tinybank and the load generator
     scripts/     create, reset and remove the tinybank machine
     test/        unit tests; test/live needs a cluster

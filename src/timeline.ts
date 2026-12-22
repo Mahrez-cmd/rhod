@@ -1,6 +1,6 @@
 // run/timeline.json: the list of saves, oldest first.
 import * as fs from 'node:fs';
-import { dirname } from 'node:path';
+import { dirname, join } from 'node:path';
 
 export type Save = {
   point: string | null;   // virtax's id; null when the save was refused and no point exists
@@ -11,16 +11,23 @@ export type Save = {
   status: 'ready' | 'failed';
 };
 
+/** What the last bisect found, kept beside the timeline for rewind blame. */
+export type Found = { good: string; bad: string }; // point ids
+
+export const foundFile = (timeline: string) => join(dirname(timeline), 'bisect.json');
+
 export function readTimeline(file: string): Save[] {
   if (!fs.existsSync(file)) return [];
   return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
 
+export function writeTimeline(file: string, saves: Save[]) { writeJson(file, saves); }
+
 /** Written whole and then moved into place, so a crash never leaves half a file. */
-export function writeTimeline(file: string, saves: Save[]) {
+export function writeJson(file: string, value: unknown) {
   fs.mkdirSync(dirname(file), { recursive: true });
   const fd = fs.openSync(file + '.tmp', 'w');
-  fs.writeSync(fd, JSON.stringify(saves, null, 1) + '\n');
+  fs.writeSync(fd, JSON.stringify(value, null, 1) + '\n');
   fs.fsyncSync(fd);
   fs.closeSync(fd);
   fs.renameSync(file + '.tmp', file);

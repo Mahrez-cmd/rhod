@@ -1,10 +1,13 @@
 #!/usr/bin/env -S node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON
+import * as fs from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { bisect, requestsBetween } from '../src/bisect.ts';
+import { bisect, NothingBroken } from '../src/bisect.ts';
+import { blame } from '../src/blame.ts';
 import { close, open, parseTime, resume, saveAt, saveByIndex } from '../src/copies.ts';
 import { record } from '../src/recorder.ts';
-import { readTimeline, type Save } from '../src/timeline.ts';
+import { requestsBetween } from '../src/requests.ts';
+import { foundFile, readTimeline, writeJson, type Found, type Save } from '../src/timeline.ts';
 
 const FILE = process.env.REWIND_TIMELINE ?? join(import.meta.dirname, '../run/timeline.json');
 const LOG = join(import.meta.dirname, '../run/requests.jsonl');
@@ -15,7 +18,8 @@ const HELP = `Usage:
   rewind resume COPY                                      let a frozen copy run
   rewind close COPY | --all                               stop and remove a copy, or every copy
   rewind bisect [--from N] [--to N] [--path /verify]      find the two saves between which the machine broke
-                [--port 8080] [--log FILE]`;
+                [--port 8080] [--log FILE]
+  rewind blame [--good N --bad N] [--send-to /transfer]   name the request that broke it, by replaying the log on a copy`;
 
 function duration(text: string): number {
   const m = /^(\d+(?:\.\d+)?)(ms|s|m)$/.exec(text);
@@ -45,26 +49,72 @@ function onStop(message: string): AbortSignal {
   return stop.signal;
 }
 
-async function runBisect(from: string, to: string | undefined, path: string, port: number, log: string) {
-  const all = readTimeline(FILE);
-  const a = Number(from), b = to === undefined ? all.length : Number(to);
-  if (![a, b].every(Number.isInteger) || a < 1 || b > all.length || a > b) throw new Error('--from and --to must be rows of rewind list');
-  const saves = all.slice(a - 1, b).filter((s) => s.status === 'ready');
-  const row = (s: Save) => all.indexOf(s) + 1;
+const SEARCH = {
+  path: { type: 'string', default: '/verify' }, port: { type: 'string', default: '8080' }, log: { type: 'string', default: LOG },
+} as const;
+
+type Where = { path: string; port: number; log: string; stop: AbortSignal };
+
+const row = (all: Save[], s: Save) => all.indexOf(s) + 1;
+const secondsSince = (start: number) => `${((performance.now() - start) / 1000).toFixed(0)} s`;
+
+async function runBisect(all: Save[], from: number, to: number, { path, port, stop }: Where) {
+  if (![from, to].every(Number.isInteger) || from < 1 || to > all.length || from > to) throw new Error('--from and --to must be rows of rewind list');
+  const saves = all.slice(from - 1, to).filter((s) => s.status === 'ready');
   const started = performance.now();
   let checks = 0;
-  const { good, bad } = await bisect({ saves, path, port, stop: onStop('stopping, and removing the copy'), onCheck: ({ save, healthy, status }) => {
+  const found = await bisect({ saves, path, port, stop, onCheck: ({ save, healthy, status }) => {
     checks++;
-    console.log(`save ${String(row(save)).padStart(3)}  ${time(save.askedAt)}  ${healthy ? 'healthy' : 'broken '}  (${status})`);
+    console.log(`save ${String(row(all, save)).padStart(3)}  ${time(save.askedAt)}  ${healthy ? 'healthy' : 'broken '}  (${status})`);
   } });
-  console.log(`\nIt broke between save ${row(good)} (${time(good.askedAt)}) and save ${row(bad)} (${time(bad.askedAt)}).`);
-  console.log(`Checked ${checks} of ${saves.length} saves in ${((performance.now() - started) / 1000).toFixed(0)} s.`);
-  const sent = requestsBetween(log, good, bad);
-  console.log(sent.length
-    ? `Requests sent in between: seq ${sent[0].seq} to ${sent.at(-1)!.seq} (${sent.length} of them).`
-    : `No requests from that time in ${log}.`);
-  console.log(`Last healthy moment: rewind open --index ${row(good)}`);
+  const { good, bad } = found;
+  writeJson(foundFile(FILE), { good: good.point, bad: bad.point } as Found);
+  console.log(`\nIt broke between save ${row(all, good)} (${time(good.askedAt)}) and save ${row(all, bad)} (${time(bad.askedAt)}).`);
+  console.log(`Checked ${checks} of ${saves.length} saves in ${secondsSince(started)}.`);
+  return found;
 }
+
+/** The pair of saves to look between: the ones given, what the last bisect found, or a new bisect. */
+async function pairForBlame(all: Save[], good: string | undefined, bad: string | undefined, where: Where) {
+  if ((good === undefined) !== (bad === undefined)) throw new Error('give both --good and --bad, or neither');
+  if (good !== undefined && bad !== undefined) {
+    const pair = { good: saveByIndex(all, Number(good)), bad: saveByIndex(all, Number(bad)) };
+    if (pair.good.askedAt >= pair.bad.askedAt) throw new Error('--good must be an earlier save than --bad');
+    return pair;
+  }
+  if (fs.existsSync(foundFile(FILE))) {
+    const found: Found = JSON.parse(fs.readFileSync(foundFile(FILE), 'utf8'));
+    const [g, b] = [found.good, found.bad].map((p) => all.find((s) => s.point === p));
+    if (g && b) return { good: g, bad: b };
+  }
+  const pair = await runBisect(all, 1, all.length, where);
+  console.log();
+  return pair;
+}
+
+async function runBlame(good: string | undefined, bad: string | undefined, sendTo: string, where: Where) {
+  const all = readTimeline(FILE);
+  let pair;
+  try { pair = await pairForBlame(all, good, bad, where); } catch (e) {
+    if (!(e instanceof NothingBroken)) throw e;
+    return console.log('No request broke the data: the newest save is healthy.');
+  }
+  // 2 s earlier than the save, for requests that were on their way when it was taken.
+  const requests = requestsBetween(where.log, pair.good, pair.bad, 2000);
+  if (!requests.length) throw new Error(`there are no requests from that time in ${where.log}`);
+  console.log(`Replaying seq ${requests[0].seq} to ${requests.at(-1)!.seq} on a copy of save ${row(all, pair.good)} (${time(pair.good.askedAt)}).`);
+  const started = performance.now();
+  const { culprit, answer, replayed } = await blame({ good: pair.good, requests, sendTo, ...where });
+  if (culprit) {
+    console.log(`\nSeq ${culprit.seq} broke the data, sent at ${time(culprit.sentAt)}:`);
+    console.log(`  ${JSON.stringify(culprit.body)}`);
+    console.log(`After it, ${where.path} answered ${answer.status} ${answer.text}`);
+  } else console.log('\nNo request broke the data: the copy was healthy after every one.');
+  console.log(`Replayed ${replayed} of ${requests.length} requests in ${secondsSince(started)}.`);
+}
+
+const where = (v: { path?: string; port?: string; log?: string }): Where =>
+  ({ path: v.path!, port: Number(v.port), log: v.log!, stop: onStop('stopping, and removing the copy') });
 
 async function main() {
   const [command, ...args] = process.argv.slice(2);
@@ -96,11 +146,21 @@ async function main() {
     return console.log(names.length ? `closed ${names.join(', ')}` : 'no copies are open');
   }
   if (command === 'bisect') {
+    const { values: v } = parseArgs({ args, options: { from: { type: 'string', default: '1' }, to: { type: 'string' }, ...SEARCH } });
+    const all = readTimeline(FILE);
+    const { good, bad } = await runBisect(all, Number(v.from), v.to === undefined ? all.length : Number(v.to), where(v));
+    const sent = requestsBetween(v.log!, good, bad);
+    console.log(sent.length
+      ? `Requests sent in between: seq ${sent[0].seq} to ${sent.at(-1)!.seq} (${sent.length} of them). To find the one: rewind blame`
+      : `No requests from that time in ${v.log}.`);
+    console.log(`Last healthy moment: rewind open --index ${row(all, good)}`);
+    return;
+  }
+  if (command === 'blame') {
     const { values: v } = parseArgs({ args, options: {
-      from: { type: 'string', default: '1' }, to: { type: 'string' },
-      path: { type: 'string', default: '/verify' }, port: { type: 'string', default: '8080' }, log: { type: 'string', default: LOG },
+      good: { type: 'string' }, bad: { type: 'string' }, 'send-to': { type: 'string', default: '/transfer' }, ...SEARCH,
     } });
-    return runBisect(v.from!, v.to, v.path!, Number(v.port), v.log!);
+    return runBlame(v.good, v.bad, v['send-to']!, where(v));
   }
   if (command === 'record') {
     const { values: v } = parseArgs({ args, options: {

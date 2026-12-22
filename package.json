@@ -14,7 +14,7 @@
   },
   "scripts": {
     "test": "node --test",
-    "test:live": "test/live/app.sh && test/live/load.sh && test/live/record.sh && test/live/open.sh && test/live/bisect.sh",
+    "test:live": "test/live/app.sh && test/live/load.sh && test/live/record.sh && test/live/open.sh && test/live/bisect.sh && test/live/blame.sh",
     "app:start": "scripts/start-app.sh",
     "app:reset": "scripts/reset-app.sh",
     "app:remove": "scripts/remove-app.sh",
