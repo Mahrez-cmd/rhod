@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// A pretend vx for the recorder's tests. Its points live in $FAKE_DIR/points.json;
+// A pretend vx for the unit tests. Its points live in $FAKE_DIR/points.json, machines and disks
+// in machines.json and disks.json;
 // each line of $FAKE_DIR/plan is what one capture does: ok, not-now, never-ready.
 'use strict';
 const fs = require('node:fs');
@@ -15,10 +16,30 @@ fs.appendFileSync(path.join(dir, 'calls'), process.argv.slice(3).join(' ') + '\n
 const args = process.argv.slice(3); // without --json
 const cmd = args.slice(0, 2).join(' ');
 const what = args[2];
-if (cmd === 'machine list') say({ machines: [{ id: 'mch_1', name: 'bank' }, { id: 'mch_2', name: 'web-1' }] });
-if (cmd === 'machine get') say({ shape: { memory: 1e9 } });
-if (cmd === 'node list') say({ nodes: [{ kind: 'worker', name: 'w' }] });
-if (cmd === 'node get') say({ poolFree: 20e9 });
+const load = (f, none) => { try { return JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch { return none; } };
+const keep = (f, v) => fs.writeFileSync(path.join(dir, f), JSON.stringify(v));
+const machines = load('machines.json', [{ id: 'mch_1', name: 'bank', labels: {} }, { id: 'mch_2', name: 'web-1', labels: {} }]);
+const disks = load('disks.json', []);
+const label = () => { const [k, v] = (flag('--label') ?? '').split('='); return (x) => !k || x.labels[k] === v; };
+const m = machines.find((x) => x.id === what);
+if (cmd === 'machine list') say({ machines: machines.filter(label()) });
+if (cmd === 'machine get') say({ ...m, shape: { memory: 1e9, devices: [{ kind: 'net', address: '10.0.0.9' }] } });
+if (cmd === 'machine create') {
+  if (process.env.FAKE_CREATE_FAILS) say({ reason: 'no room' }, 1);
+  const n = { id: 'mch_' + Math.random().toString(16).slice(2), name: flag('--name'), labels: { rewind: 'copy' }, disk: what, phase: 'running', args };
+  keep('machines.json', [...machines, n]); say(n);
+}
+if (cmd === 'machine exec') say({});
+if (['machine pause', 'machine resume', 'machine stop'].includes(cmd)) {
+  m.phase = { pause: 'paused', resume: 'running', stop: 'stopped' }[args[1]]; keep('machines.json', machines); say(m);
+}
+if (cmd === 'machine remove') { keep('machines.json', machines.filter((x) => x !== m)); keep('disks.json', disks.filter((d) => d !== m.disk)); say({}); }
+if (cmd === 'disk copy') { const id = 'dsk_' + Math.random().toString(16).slice(2); keep('disks.json', [...disks, id]); say({ id }); }
+if (cmd === 'disk wait') say({});
+if (cmd === 'disk remove') { keep('disks.json', disks.filter((d) => d !== what)); say({}); }
+if (cmd === 'point get') say({ id: what, disks: [{ name: 'boot', disk: 'dsk_frozen' }], shape: { memory: 1e9, devices: [{ kind: 'block', name: 'boot' }, { kind: 'net', name: 'eth0', network: 'net_1' }] } });
+if (cmd === 'node list') say({ members: [{ kind: 'worker', name: 'w' }] });
+if (cmd === 'node get') say({ poolFree: 20e9, memoryTotal: 9e9, memoryInUse: Number(process.env.FAKE_IN_USE ?? 4e9) });
 if (cmd === 'machine capture') {
   const planFile = path.join(dir, 'plan');
   const plan = fs.existsSync(planFile) ? fs.readFileSync(planFile, 'utf8').split('\n').filter(Boolean) : [];

@@ -30,5 +30,6 @@ remember MACHINE "$MACHINE"
 timeout 120 vx machine fs write "$MACHINE" /node.tar --input "$ROOT/.cache/node.tar"
 timeout 60 vx machine exec "$MACHINE" --no-terminal -- sh -c 'tar -xf /node.tar -C / && rm /node.tar && node --version'
 vx machine fs write "$MACHINE" /app/server.js --input "$ROOT/demo/server.js"
+give_machine_id
 wait_verify
 echo "tinybank is running: $MACHINE"

@@ -48,3 +48,10 @@ export async function machineId(name: string): Promise<string> {
   if (found.length !== 1) throw new Error(found.length ? `${found.length} machines are called ${name}: give the id` : `no machine is called ${name}`);
   return found[0].id;
 }
+
+/** The cluster's worker, with its memory and pool sizes in bytes. */
+export async function worker(): Promise<{ memoryTotal: number; memoryInUse: number; poolFree: number }> {
+  const { members } = await vx(['node', 'list']);
+  const { name } = members.find((m: any) => m.kind === 'worker');
+  return vx(['node', 'get', name]);
+}

@@ -3,14 +3,15 @@
 A dashcam for virtual machines. rewind saves a running [Virtax](https://docs.virtax.dev) machine every
 few seconds, memory and disk together, so that you can go back to the moment before a bug.
 
-Work in progress. The recorder and the demo app are done; replay and finding the bad request are next.
+Work in progress. Recording and opening a past moment work; replay and finding the bad request are next.
 
 ## How it works
 
 1. `rewind record` captures a Virtax point (a snapshot with memory) on a timer and removes the oldest
    ones. The machine pauses for a fraction of a second per save.
 2. Requests to the app are logged with a sequence number and the time they were sent.
-3. Saves and requests share one clock, so for any save you know which requests came after it.
+3. `rewind open` starts a live copy of the machine from any save, beside the original.
+4. Saves and requests share one clock, so for any save you know which requests came after it.
 
 The demo app is tinybank, a bank with 10 accounts whose total must always be 10,000. It has a bug
 planted on purpose: a transfer of exactly 137 from account 4 pays the receiver without charging the
@@ -59,6 +60,28 @@ in line with the cluster.
 A save can take as much pool space as the machine has memory: 10 saves of a 1 GB machine took 10 GB.
 Choose `--keep` to fit; `rewind record` warns when it may not.
 
+### rewind open, resume, close
+
+    rewind open --at 14:02:06     # from the last save at or before that time
+    rewind open --index 12        # from row 12 of rewind list
+    rewind open --index 12 --freeze
+    rewind resume rw-copy-1
+    rewind close rw-copy-1        # or --all
+
+A copy is a new machine, `rw-copy-<number>`, on the same network as the original, with its own address,
+disk and `/etc/machine-id`. The original is not touched, and a copy keeps working when its save is
+removed. `open` prints the copy's name, its address and how long it took to start.
+
+`--at` takes local time, with optional date and milliseconds (`"2026-12-22 14:02:06.250"`). A time without
+a date is the latest one that has passed.
+
+`--freeze` pauses the whole copy as soon as it has its own identity; requests to it wait until
+`rewind resume`. It uses `vx machine pause`, because the app is process 1 in its machine and Linux ignores
+a SIGSTOP sent to that from inside.
+
+A copy can use as much memory as the original. `open` refuses when the worker has too little left.
+`close` only removes machines labelled `rewind=copy`.
+
 ### demo/load.ts
 
 | Option | Default | |
@@ -84,7 +107,7 @@ Balances are written to `/data/ledger.json` after every change. A restart begins
 ## Tests
 
     npm test             # no cluster needed
-    npm run test:live    # against the running tinybank, about 5 minutes; resets it
+    npm run test:live    # against the running tinybank, about 6 minutes; resets it
 
 ## Results
 
@@ -93,7 +116,8 @@ Measured on one node in VirtualBox on a laptop, so with nested virtualization.
 | | |
 | - | - |
 | Pause per save, 256 MB machine | 0.29 s median, 0.56 s worst of 36 |
-| New machine from an old save | under 1 s until it answers |
+| Copy from a save, 256 MB machine | under 1 s until it answers |
+| Copy from a save, 1 GB machine | running in 0.5 to 0.7 s, first answer after about 3 to 4 s |
 | 2 minutes of recording under load, 1 GB machine | 24 saves, 1,282 health checks, none failed, slowest 1.5 s |
 
 Details are in [benchmarks/RESULTS.md](benchmarks/RESULTS.md).
@@ -104,7 +128,7 @@ normal network are only delayed.
 ## Layout
 
     bin/         the rewind command
-    src/         recorder, timeline, Virtax client
+    src/         recorder, copies, timeline, Virtax client
     demo/        tinybank and the load generator
     scripts/     create, reset and remove the tinybank machine
     test/        unit tests; test/live needs a cluster

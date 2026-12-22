@@ -1,0 +1,79 @@
+'use strict';
+const { test, beforeEach, afterEach } = require('node:test');
+const assert = require('node:assert/strict');
+const { spawnSync } = require('node:child_process');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+
+const REWIND = path.join(__dirname, '../bin/rewind.ts');
+const at = (h, m, s, ms = 0) => new Date(2026, 11, 22, h, m, s, ms).getTime();
+let dir, env;
+beforeEach(() => {
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'copies-'));
+  env = { ...process.env, REWIND_VX: path.join(__dirname, 'fixtures/fake-vx'), FAKE_DIR: dir, REWIND_TIMELINE: path.join(dir, 'timeline.json') };
+  fs.writeFileSync(path.join(dir, 'points.json'), '[]');
+  const save = (n, askedAt, status = 'ready') => ({ point: `pnt_${n}`, name: `rw-bank-${askedAt}`, machine: 'mch_1', askedAt, readyAt: askedAt + 300, status });
+  fs.writeFileSync(env.REWIND_TIMELINE, JSON.stringify([save(1, at(14, 2, 0)), save(2, at(14, 2, 5, 250)), save(3, at(14, 2, 10), 'failed'), save(4, at(14, 2, 15))]));
+});
+afterEach(() => fs.rmSync(dir, { recursive: true }));
+
+const rewind = (args, more = {}) => spawnSync(REWIND, args, { env: { ...env, ...more }, encoding: 'utf8' });
+const read = (f) => { try { return JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch { return []; } };
+const names = () => read('machines.json').map((m) => m.name);
+
+test('times and which save they mean', async () => {
+  const { parseTime, saveAt } = await import('../src/copies.ts');
+  const now = at(15, 0, 0);
+  assert.equal(parseTime('14:02:06', now), at(14, 2, 6));
+  assert.equal(parseTime('14:02:05.25', now), at(14, 2, 5, 250));
+  assert.equal(parseTime('16:00:00', now), at(16, 0, 0) - 86_400_000);
+  assert.equal(parseTime('2026-12-22 16:00:00', now), at(16, 0, 0));
+  assert.throws(() => parseTime('2pm', now), /--at/);
+  const saves = read('timeline.json');
+  assert.equal(saveAt(saves, at(14, 2, 6)).point, 'pnt_2');
+  assert.equal(saveAt(saves, at(14, 2, 5, 250)).point, 'pnt_2');
+  assert.equal(saveAt(saves, at(14, 2, 5)).point, 'pnt_1');
+  assert.equal(saveAt(saves, at(14, 2, 12)).point, 'pnt_2'); // 3 failed
+  assert.throws(() => saveAt(saves, at(14, 1, 0)), /no save at or before/);
+});
+
+test('open, freeze, resume and close touch only copies', () => {
+  let r = rewind(['open', '--index', '2']);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /^rw-copy-1  10\.0\.0\.9  started in [\d.]+ s\nfrom save 2, 2026-12-22 14:02:05\.250\n$/);
+  const { args } = read('machines.json').at(-1);
+  assert.equal(args[args.indexOf('--point') + 1], 'pnt_2');
+  assert.equal(args[args.indexOf('--net') + 1], 'eth0=net_1');
+  assert.match(fs.readFileSync(path.join(dir, 'calls'), 'utf8'), /machine exec mch_\w+ .*machine-id/);
+
+  r = rewind(['open', '--at', '2026-12-22 14:02:20', '--freeze']);
+  assert.match(r.stdout, /^rw-copy-2 .*frozen\nfrom save 4/);
+  assert.equal(read('machines.json').at(-1).phase, 'paused');
+  assert.equal(rewind(['resume', 'rw-copy-2']).status, 0);
+  assert.equal(read('machines.json').at(-1).phase, 'running');
+
+  assert.match(rewind(['close', 'web-1']).stderr, /no copy called web-1/);
+  assert.match(rewind(['resume', 'bank']).stderr, /no copy called bank/);
+  assert.equal(rewind(['close', 'rw-copy-1']).stdout, 'closed rw-copy-1\n');
+  assert.deepEqual(names(), ['bank', 'web-1', 'rw-copy-2']);
+  assert.equal(rewind(['close', '--all']).stdout, 'closed rw-copy-2\n');
+  assert.deepEqual(names(), ['bank', 'web-1']);
+  assert.deepEqual(read('disks.json'), []);
+  assert.equal(rewind(['close', '--all']).stdout, 'no copies are open\n');
+});
+
+test('a failed open leaves nothing behind', () => {
+  assert.match(rewind(['open', '--index', '1'], { FAKE_CREATE_FAILS: '1' }).stderr, /no room/);
+  assert.deepEqual(read('disks.json'), []);
+  assert.match(rewind(['open', '--index', '1'], { FAKE_IN_USE: '8e9' }).stderr, /not enough memory/);
+  assert.deepEqual(read('disks.json'), []);
+});
+
+test('wrong choices are explained', () => {
+  assert.match(rewind(['open', '--index', '3']).stderr, /save 3 failed/);
+  assert.match(rewind(['open', '--index', '9']).stderr, /no save 9/);
+  assert.match(rewind(['open']).stderr, /either --at or --index/);
+  assert.match(rewind(['open', '--at', '14:02:06', '--index', '1']).stderr, /either --at or --index/);
+  assert.match(rewind(['close']).stderr, /or --all/);
+});

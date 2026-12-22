@@ -1,0 +1,120 @@
+// Copies: live machines started from a save.
+import type { Save } from './timeline.ts';
+import { vx, worker } from './vx.ts';
+
+const LABEL = 'rewind=copy'; // marks the machines and disks made here
+const PREFIX = 'rw-copy-';
+const SPARE = 512 * 1024 ** 2; // memory to leave free on the worker
+
+export type Copy = { id: string; name: string; address: string | null; startedInMs: number };
+
+/** The save at row `index` of `rewind list`. */
+export function saveByIndex(saves: Save[], index: number): Save {
+  const save = saves[index - 1];
+  if (!save) throw new Error(`there is no save ${index}; see rewind list`);
+  if (save.status !== 'ready') throw new Error(`save ${index} failed, so it cannot be opened`);
+  return save;
+}
+
+/** The last ready save at or before `at`. */
+export function saveAt(saves: Save[], at: number): Save {
+  const save = saves.filter((s) => s.status === 'ready' && s.askedAt <= at).at(-1);
+  if (!save) throw new Error('there is no save at or before that time; see rewind list');
+  return save;
+}
+
+/** "14:02:06", "14:02:06.250" or "2026-12-22 14:02:06", local time. A time alone is its latest occurrence. */
+export function parseTime(text: string, now = Date.now()): number {
+  const m = /^(?:(\d{4})-(\d\d)-(\d\d)[ T])?(\d\d):(\d\d):(\d\d)(?:\.(\d{1,3}))?$/.exec(text);
+  if (!m) throw new Error(`--at must be a time such as 14:02:06, not ${text}`);
+  const d = new Date(now);
+  if (m[1]) d.setFullYear(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  d.setHours(Number(m[4]), Number(m[5]), Number(m[6]), Number((m[7] ?? '0').padEnd(3, '0')));
+  if (!m[1] && d.getTime() > now) d.setDate(d.getDate() - 1);
+  return d.getTime();
+}
+
+async function copies(): Promise<any[]> {
+  const { machines } = await vx(['machine', 'list', '--label', LABEL]);
+  return machines.filter((m: any) => m.name.startsWith(PREFIX));
+}
+
+async function findCopy(nameOrId: string): Promise<any> {
+  const found = (await copies()).find((m) => m.name === nameOrId || m.id === nameOrId);
+  if (!found) throw new Error(`there is no copy called ${nameOrId}`);
+  return found;
+}
+
+export async function open(save: Save, freeze: boolean): Promise<Copy> {
+  const started = performance.now();
+  const [point, existing] = await Promise.all([vx(['point', 'get', save.point!]), copies()]);
+  await checkMemory(point.shape.memory);
+
+  const name = PREFIX + (Math.max(0, ...existing.map((m) => Number(m.name.slice(PREFIX.length)) || 0)) + 1);
+  const disks: string[] = [];
+  try {
+    const args = ['--point', save.point!, '--name', name, '--label', LABEL];
+    let boot = '';
+    for (const { name: device, disk } of point.disks) {
+      const { id } = await vx(['disk', 'copy', disk, '--name', `${name}-${device}`, '--label', LABEL]);
+      disks.push(id);
+      await vx(['disk', 'wait', id]);
+      if (device === 'boot') { boot = id; continue; }
+      const mountAt = point.shape.devices.find((d: any) => d.name === device)?.mountAt;
+      args.push('--block', `${device}=${id}${mountAt ? `:${mountAt}` : ''}`);
+    }
+    for (const d of point.shape.devices) if (d.kind === 'net') args.push('--net', `${d.name}=${d.network}`);
+    const { id } = await vx(['machine', 'create', boot, ...args, '--wait'], 60_000);
+
+    // A copy starts with the original's machine id.
+    await vx(['machine', 'exec', id, '--no-terminal', '--', 'sh', '-c',
+      'cat /proc/sys/kernel/random/uuid | tr -d - > /etc/machine-id']);
+    // Pauses the whole machine. SIGSTOP from inside would not do: Linux ignores it for
+    // process 1, which is what the app is.
+    if (freeze) await vx(['machine', 'pause', id, '--wait']);
+    const startedInMs = Math.round(performance.now() - started);
+
+    const { shape } = await vx(['machine', 'get', id]);
+    return { id, name, address: shape.devices.find((d: any) => d.kind === 'net')?.address ?? null, startedInMs };
+  } catch (e) {
+    await discard(name, disks);
+    throw e;
+  }
+}
+
+export async function resume(nameOrId: string): Promise<string> {
+  const { id, name } = await findCopy(nameOrId);
+  await vx(['machine', 'resume', id, '--wait']);
+  return name;
+}
+
+/** Stops and removes one copy, or all of them, with their disks. Returns the names. */
+export async function close(nameOrId: string | null): Promise<string[]> {
+  const found = nameOrId === null ? await copies() : [await findCopy(nameOrId)];
+  for (const m of found) await remove(m.id);
+  return found.map((m) => m.name);
+}
+
+async function remove(id: string) {
+  // --force: a paused machine cannot shut down by itself, and nothing in a copy is kept.
+  await vx(['machine', 'stop', id, '--force', '--wait'], 60_000);
+  await vx(['machine', 'remove', id, '--disks', 'all']);
+}
+
+/** Clean up after a failed open. */
+async function discard(name: string, disks: string[]) {
+  try {
+    const half = (await copies()).find((m) => m.name === name);
+    if (half) return await remove(half.id);
+    for (const d of disks) await vx(['disk', 'remove', d]);
+  } catch (e) { console.error(`could not clean up ${name}: ${(e as Error).message}`); }
+}
+
+async function checkMemory(needed: number) {
+  const { memoryTotal, memoryInUse } = await worker();
+  const free = memoryTotal - memoryInUse;
+  if (free < needed + SPARE) {
+    const gb = (n: number) => (n / 1024 ** 3).toFixed(1);
+    throw new Error(`not enough memory: a copy can use ${gb(needed)} GB and ${gb(free)} GB is free; close another copy first`);
+  }
+}

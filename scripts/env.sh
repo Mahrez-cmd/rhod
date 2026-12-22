@@ -18,6 +18,11 @@ ask() { # METHOD PATH [BODY]
       .then(async (r) => console.log(r.status, (await r.text()).trim()))
       .catch((e) => { console.error(String(e.cause || e)); process.exit(1); });' "$1" "$2" "${3:-}"
 }
+# busybox comes without a machine id; copies are told apart by it.
+give_machine_id() {
+  vx machine exec "$MACHINE" --no-terminal -- sh -c \
+    '[ -s /etc/machine-id ] || cat /proc/sys/kernel/random/uuid | tr -d - > /etc/machine-id' </dev/null
+}
 wait_verify() {
   local i out
   for i in $(seq 40); do

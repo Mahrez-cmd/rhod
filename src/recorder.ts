@@ -3,7 +3,7 @@ import * as fs from 'node:fs';
 import { dirname, join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { readTimeline, writeTimeline, type Save } from './timeline.ts';
-import { machineId, MISSING, NOT_NOW, vx, VxError } from './vx.ts';
+import { machineId, MISSING, NOT_NOW, vx, VxError, worker } from './vx.ts';
 
 const LABEL = 'rewind=record'; // marks the points that this recorder made
 const READY_LIMIT = Number(process.env.REWIND_READY_LIMIT_MS ?? 30_000);
@@ -119,14 +119,12 @@ async function reconcile(saves: Save[], prefix: string): Promise<Save[]> {
 async function warnIfTooBig(id: string, keep: number, have: number) {
   try {
     const memory = (await vx(['machine', 'get', id])).shape.memory;
-    const { nodes } = await vx(['node', 'list']);
-    const worker = nodes.find((n: any) => n.kind === 'worker');
-    const { poolFree } = await vx(['node', 'get', worker.name]);
+    const { poolFree } = await worker();
     const need = Math.max(0, keep + 1 - have) * memory;
     if (need > poolFree * 0.9) {
       say(`warning: ${keep} saves can need up to ${(need / 1e9).toFixed(0)} GB of storage and ${(poolFree / 1e9).toFixed(0)} GB is free; use a lower --keep`);
     }
-  } catch { /* only a warning: recording goes on without it */ }
+  } catch (e) { say(`could not check the free storage: ${(e as Error).message}`); }
 }
 
 function lock(file: string): () => void {

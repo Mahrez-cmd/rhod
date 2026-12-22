@@ -1,13 +1,17 @@
 #!/usr/bin/env -S node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
+import { close, open, parseTime, resume, saveAt, saveByIndex } from '../src/copies.ts';
 import { record } from '../src/recorder.ts';
 import { readTimeline, type Save } from '../src/timeline.ts';
 
 const FILE = process.env.REWIND_TIMELINE ?? join(import.meta.dirname, '../run/timeline.json');
 const HELP = `Usage:
   rewind record --machine NAME [--every 5s] [--keep 60]   save the machine on a timer; Ctrl-C stops
-  rewind list                                             show the saves, oldest first`;
+  rewind list                                             show the saves, oldest first
+  rewind open --at 14:02:06 | --index N [--freeze]        start a copy from the last save at or before a time, or save N
+  rewind resume COPY                                      let a frozen copy run
+  rewind close COPY | --all                               stop and remove a copy, or every copy`;
 
 function duration(text: string): number {
   const m = /^(\d+(?:\.\d+)?)(ms|s|m)$/.exec(text);
@@ -33,6 +37,29 @@ async function main() {
   if (command === 'list') {
     parseArgs({ args, options: {} });
     return list(readTimeline(FILE));
+  }
+  if (command === 'open') {
+    const { values: v } = parseArgs({ args, options: {
+      at: { type: 'string' }, index: { type: 'string' }, freeze: { type: 'boolean', default: false },
+    } });
+    if ((v.at === undefined) === (v.index === undefined)) throw new Error('give either --at or --index');
+    const saves = readTimeline(FILE);
+    const save = v.at !== undefined ? saveAt(saves, parseTime(v.at)) : saveByIndex(saves, Number(v.index));
+    const copy = await open(save, v.freeze!);
+    console.log(`${copy.name}  ${copy.address ?? 'no address'}  started in ${(copy.startedInMs / 1000).toFixed(2)} s${v.freeze ? ', frozen' : ''}`);
+    console.log(`from save ${saves.indexOf(save) + 1}, ${time(save.askedAt)}`);
+    return;
+  }
+  if (command === 'resume') {
+    const { positionals } = parseArgs({ args, options: {}, allowPositionals: true });
+    if (positionals.length !== 1) throw new Error('give the name of one copy');
+    return console.log(`${await resume(positionals[0])} is running`);
+  }
+  if (command === 'close') {
+    const { values: v, positionals } = parseArgs({ args, options: { all: { type: 'boolean', default: false } }, allowPositionals: true });
+    if (positionals.length !== (v.all ? 0 : 1)) throw new Error('give the name of one copy, or --all');
+    const names = await close(v.all ? null : positionals[0]);
+    return console.log(names.length ? `closed ${names.join(', ')}` : 'no copies are open');
   }
   if (command === 'record') {
     const { values: v } = parseArgs({ args, options: {
