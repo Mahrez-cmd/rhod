@@ -23,6 +23,7 @@ export class NothingBroken extends Error {}
 export async function bisect({ saves, ways, path, port, stop, onRound, onCheck }: BisectOptions): Promise<BisectResult> {
   if (saves.length < 2) throw new Error('bisect needs at least two ready saves; see rewind list');
   const known = new Map<number, boolean>(); // row in `saves`: healthy?
+  let oldest = 0; // the oldest save's answer
   let rounds = 0;
 
   async function check(wanted: number[]) {
@@ -36,6 +37,7 @@ export async function bisect({ saves, ways, path, port, stop, onRound, onCheck }
       try {
         const { status } = await withCopy(saves[row], port, either, (ask) => ask(path));
         known.set(row, status === 200);
+        if (row === 0) oldest = status;
         onCheck({ save: saves[row], healthy: status === 200, status });
       } catch (e) { reason ??= e; failed.abort(); }
     }));
@@ -48,7 +50,8 @@ export async function bisect({ saves, ways, path, port, stop, onRound, onCheck }
   while (!known.has(good) || !known.has(bad)) {
     await check(start.filter((row) => !known.has(row)).slice(0, ways));
     if (known.get(bad)) throw new NothingBroken('the newest save is healthy, so there is nothing to find');
-    if (known.get(good) === false) throw new Error('the oldest save is already broken: it broke before the recording, or before the saves that were kept');
+    if (known.get(good) === false) throw new Error(oldest === 404 ? `the app has no ${path}: it answered 404; give its health check to --path`
+      : 'the oldest save is already broken: it broke before the recording, or before the saves that were kept');
   }
   for (;;) {
     for (const row of [...known.keys()].sort((a, b) => a - b)) {

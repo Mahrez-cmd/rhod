@@ -7,12 +7,18 @@ import { join } from 'node:path';
 export const NOT_NOW = 4; // vx's exit code for "not possible right now"
 export const MISSING = 3; // and for "no such thing"
 
-export const VX = process.env.REWIND_VX ?? join(homedir(), '.local/bin/vx');
+const USUAL = join(homedir(), '.local/bin/vx');
+export const VX = process.env.REWIND_VX || (fs.existsSync(USUAL) ? USUAL : 'vx');
+const KEY = join(homedir(), 'virtax-one/.virtax-state/api-key');
 
 export function vxEnv(): NodeJS.ProcessEnv {
   const env = { ...process.env };
   env.VIRTAX_API ??= '10.0.2.15';
-  if (!env.REWIND_VX) env.VIRTAX_API_KEY ??= fs.readFileSync(join(homedir(), 'virtax-one/.virtax-state/api-key'), 'utf8').trim();
+  if (!env.REWIND_VX && !env.VIRTAX_API_KEY) {
+    try { env.VIRTAX_API_KEY = fs.readFileSync(KEY, 'utf8').trim(); } catch {
+      throw new Error(`there is no Virtax API key: set VIRTAX_API_KEY, or put the key in ${KEY}`);
+    }
+  }
   return env;
 }
 
@@ -51,7 +57,7 @@ function run(args: string[], timeoutMs: number): Promise<Buffer> {
     p.stdout.on('data', (d) => { parts.push(d); });
     p.stderr.on('data', (d) => { err += d; });
     const timer = setTimeout(() => { late = true; p.kill('SIGKILL'); }, timeoutMs);
-    p.on('error', (e) => { clearTimeout(timer); no(new VxError(null, `could not run vx: ${e.message}`)); });
+    p.on('error', (e) => { clearTimeout(timer); no(new VxError(null, (e as NodeJS.ErrnoException).code === 'ENOENT' ? `vx is not installed at ${USUAL} or on the PATH; run ./setup.sh` : `could not run vx: ${e.message}`)); });
     p.on('close', (code) => {
       clearTimeout(timer);
       if (late) return no(new VxError(null, `vx ${name} took over ${timeoutMs / 1000} s`));
@@ -66,10 +72,14 @@ function run(args: string[], timeoutMs: number): Promise<Buffer> {
 
 /** The id of the one machine with this name (vx itself takes only ids). */
 export async function machineId(name: string): Promise<string> {
+  return (await findMachine(name)).id;
+}
+
+export async function findMachine(name: string): Promise<{ id: string; phase: string }> {
   const { machines } = await vx(['machine', 'list']);
   const found = machines.filter((m: any) => m.name === name || m.id === name);
   if (found.length !== 1) throw new Error(found.length ? `${found.length} machines are called ${name}: give the id` : `no machine is called ${name}`);
-  return found[0].id;
+  return found[0];
 }
 
 /** Where a machine answers on the cluster's network. */
@@ -83,6 +93,7 @@ export async function machineAddress(id: string): Promise<string> {
 /** The cluster's worker, with its memory and pool sizes in bytes. */
 export async function worker(): Promise<{ memoryTotal: number; memoryInUse: number; poolFree: number }> {
   const { members } = await vx(['node', 'list']);
-  const { name } = members.find((m: any) => m.kind === 'worker');
-  return vx(['node', 'get', name]);
+  const found = members.find((m: any) => m.kind === 'worker');
+  if (!found) throw new Error('the cluster has no worker; see vx node list');
+  return vx(['node', 'get', found.name]);
 }

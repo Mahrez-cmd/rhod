@@ -69,6 +69,7 @@ const secondsSince = (start: number) => `${((performance.now() - start) / 1000).
 
 async function runBisect(all: Save[], from: number, to: number, { path, port, ways, stop }: Where) {
   if (!Number.isInteger(ways) || ways < 1 || ways > 16) throw new Error('--ways must be from 1 to 16');
+  if (!all.length) throw new Error('there are no saves yet; make some with rewind record');
   if (![from, to].every(Number.isInteger) || from < 1 || to > all.length || from > to) throw new Error('--from and --to must be rows of rewind list');
   const saves = all.slice(from - 1, to).filter((s) => s.status === 'ready');
   const started = performance.now();
@@ -93,7 +94,7 @@ async function runBisect(all: Save[], from: number, to: number, { path, port, wa
 async function pairForBlame(all: Save[], good: string | undefined, bad: string | undefined, where: Where) {
   if ((good === undefined) !== (bad === undefined)) throw new Error('give both --good and --bad, or neither');
   if (good !== undefined && bad !== undefined) {
-    const pair = { good: saveByIndex(all, Number(good)), bad: saveByIndex(all, Number(bad)) };
+    const pair = { good: saveByIndex(all, rowNumber('good', good)), bad: saveByIndex(all, rowNumber('bad', bad)) };
     if (pair.good.askedAt >= pair.bad.askedAt) throw new Error('--good must be an earlier save than --bad');
     return pair;
   }
@@ -128,8 +129,19 @@ async function runBlame(good: string | undefined, bad: string | undefined, sendT
   console.log(`Replayed ${replayed} of ${requests.length} requests in ${secondsSince(started)}.`);
 }
 
+function urlPath(option: string, text: string): string {
+  if (!text.startsWith('/')) throw new Error(`--${option} must start with a /, such as /verify`);
+  return text;
+}
+
+function rowNumber(option: string, text: string): number {
+  const n = Number(text);
+  if (!Number.isInteger(n) || n < 1) throw new Error(`--${option} must be a row of rewind list, not ${text}`);
+  return n;
+}
+
 const where = (v: { path?: string; port?: string; log?: string; ways?: string }): Where =>
-  ({ path: v.path!, port: Number(v.port), log: v.log!, ways: Number(v.ways), stop: onStop('stopping, and removing what is open') });
+  ({ path: urlPath('path', v.path!), port: portNumber('port', v.port!), log: v.log!, ways: Number(v.ways), stop: onStop('stopping, and removing what is open') });
 
 async function main() {
   const [command, ...args] = process.argv.slice(2);
@@ -143,7 +155,7 @@ async function main() {
     } });
     if ((v.at === undefined) === (v.index === undefined)) throw new Error('give either --at or --index');
     const saves = readTimeline(FILE);
-    const save = v.at !== undefined ? saveAt(saves, parseTime(v.at)) : saveByIndex(saves, Number(v.index));
+    const save = v.at !== undefined ? saveAt(saves, parseTime(v.at)) : saveByIndex(saves, rowNumber('index', v.index!));
     const copy = await open(save, v.freeze!, onStop('stopping, and removing the copy'));
     console.log(`${copy.name}  ${copy.address ?? 'no address'}  started in ${(copy.startedInMs / 1000).toFixed(2)} s${v.freeze ? ', frozen' : ''}`);
     console.log(`from save ${saves.indexOf(save) + 1}, ${time(save.askedAt)}`);
@@ -177,7 +189,7 @@ async function main() {
     const { values: v } = parseArgs({ args, options: {
       good: { type: 'string' }, bad: { type: 'string' }, 'send-to': { type: 'string', default: '/transfer' }, ...SEARCH,
     } });
-    return runBlame(v.good, v.bad, v['send-to']!, where(v));
+    return runBlame(v.good, v.bad, urlPath('send-to', v['send-to']!), where(v));
   }
   if (command === 'page') {
     const { values: v } = parseArgs({ args, options: { port: { type: 'string', default: '8082' }, save: { type: 'string' } } });

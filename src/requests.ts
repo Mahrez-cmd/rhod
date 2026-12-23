@@ -9,7 +9,12 @@ export type LoggedRequest = { seq: number; sentAt: number; body: unknown };
  *  and readyAt, so this errs on the side of too many. */
 export function requestsBetween(log: string, good: Save, bad: Save, marginMs = 0): LoggedRequest[] {
   if (!fs.existsSync(log)) return [];
-  const all: LoggedRequest[] = fs.readFileSync(log, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+  const all: LoggedRequest[] = [];
+  let damaged = 0; // the end of the log can be, after a crash
+  for (const line of fs.readFileSync(log, 'utf8').split('\n').filter(Boolean)) {
+    try { all.push(JSON.parse(line)); } catch { damaged++; }
+  }
+  if (damaged) console.error(`skipped ${damaged} damaged ${damaged === 1 ? 'line' : 'lines'} of ${log}`);
   const first = all.findIndex((r) => r.sentAt >= good.askedAt - marginMs);
   if (first < 0) return [];
   // The one before may still have been on its way when the save was asked for.

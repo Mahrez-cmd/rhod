@@ -75,12 +75,14 @@ test('after a crash it takes in its lost saves and drops those that are gone', a
   const lab = { rewind: 'record' };
   put('points.json', [{ id: 'pnt_b', name: 'rw-bank-2000', of: 'mch_1', labels: lab, ready: true }, { id: 'pnt_x', name: 'rw-other-1', of: 'mch_9', labels: lab, ready: true }]);
   fs.mkdirSync(path.join(dir, 'run'));
-  put('run/timeline.json', [{ point: 'pnt_a', name: 'rw-bank-1000', machine: 'mch_1', askedAt: 1000, readyAt: 1001, status: 'ready' }]);
+  put('run/timeline.json', [{ point: 'pnt_a', name: 'rw-bank-1000', machine: 'mch_1', askedAt: 1000, readyAt: 1001, status: 'ready' },
+    { point: 'pnt_x', name: 'rw-other-1', machine: 'mch_9', askedAt: 1, readyAt: 2, status: 'ready' }]);
   put('run/recorder.pid', '999999999');
   const p = start('--keep', '10');
   await until(() => saved(p) >= 1);
   await ctrlC(p);
   assert.equal(timeline()[0].point, 'pnt_b');
+  assert.match(p.text, /saves of other machines left alone: 1;/);
   assert.ok(points().some((x) => x.id === 'pnt_x'));
 });
 

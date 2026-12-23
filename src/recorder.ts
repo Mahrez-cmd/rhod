@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { startProxy } from './proxy.ts';
 import { readTimeline, writeTimeline, type Save } from './timeline.ts';
-import { machineAddress, machineId, MISSING, NOT_NOW, vx, VxError, worker } from './vx.ts';
+import { findMachine, machineAddress, MISSING, NOT_NOW, vx, VxError, worker } from './vx.ts';
 
 const LABEL = 'rewind=record'; // marks the points that this recorder made
 const ERRORS_KEPT = 3; // error saves that outlive --keep, each with the save before it
@@ -16,12 +16,13 @@ export type RecordOptions = { machine: string; everyMs: number; keep: number; fi
 const say = (text: string) => console.log(`${new Date().toLocaleTimeString('en-GB')}  ${text}`);
 
 export async function record({ machine, everyMs, keep, file, stop, proxy }: RecordOptions) {
-  const id = await machineId(machine);
+  const { id, phase } = await findMachine(machine);
+  if (phase === 'stopped' || phase === 'hibernated') throw new Error(`${machine} is ${phase}, so there is nothing to save; start it first`);
   const unlock = lock(join(dirname(file), 'recorder.pid'));
   let stopProxy: Awaited<ReturnType<typeof startProxy>> | undefined;
   try {
     const prefix = `rw-${machine}-`;
-    let saves = await reconcile(readTimeline(file), prefix);
+    let saves = await reconcile(readTimeline(file), id);
     const store = () => writeTimeline(file, saves);
     store();
     await warnIfTooBig(id, keep + (proxy ? 2 * ERRORS_KEPT : 0), saves.length);
@@ -146,17 +147,20 @@ async function prune(saves: Save[], keep: number, began: number, store: () => vo
 }
 
 /** Make the timeline agree with virtax after a crash: drop saves whose point is
- *  gone, and take in points this recorder made but did not get to write down. */
-async function reconcile(saves: Save[], prefix: string): Promise<Save[]> {
-  const ours = (await vx(['point', 'list', '--label', LABEL])).points
-    .filter((p: any) => p.name.startsWith(prefix) && /^\d+$/.test(p.name.slice(prefix.length)));
+ *  gone, and take in points this recorder made but did not get to write down. The timeline
+ *  is of one machine: saves of another are left out, and come back when that one is recorded. */
+async function reconcile(saves: Save[], id: string): Promise<Save[]> {
+  const askedAt = (p: any) => Number(/^rw-.+-(\d+)$/.exec(p.name)?.[1]);
+  const all = (await vx(['point', 'list', '--label', LABEL])).points.filter(askedAt);
+  const ours = all.filter((p: any) => p.of === id);
+  if (all.length > ours.length) say(`saves of other machines left alone: ${all.length - ours.length}; to see them: vx point list --label ${LABEL}`);
   const alive = new Set(ours.map((p: any) => p.id));
-  const kept = saves.filter((s) => s.status === 'failed' || !s.name.startsWith(prefix) || alive.has(s.point));
+  const kept = saves.filter((s) => s.machine === id && (s.status === 'failed' || alive.has(s.point)));
   for (const p of ours) {
     if (kept.some((s) => s.point === p.id)) continue;
     const ready = p.ready || await vx(['point', 'wait', p.id], READY_LIMIT).then(() => true, () => false);
     if (!ready) { await removePoint(p.id); continue; }
-    kept.push({ point: p.id, name: p.name, machine: p.of, askedAt: Number(p.name.slice(prefix.length)), readyAt: null, status: 'ready' });
+    kept.push({ point: p.id, name: p.name, machine: p.of, askedAt: askedAt(p), readyAt: null, status: 'ready' });
   }
   if (kept.length !== saves.length) say(`timeline corrected: it had ${saves.length} saves, now ${kept.length}`);
   return kept.sort((a, b) => a.askedAt - b.askedAt);

@@ -146,4 +146,14 @@ test('wrong choices are explained', () => {
   assert.match(rewind(['open']).stderr, /either --at or --index/);
   assert.match(rewind(['open', '--at', '14:02:06', '--index', '1']).stderr, /either --at or --index/);
   assert.match(rewind(['close']).stderr, /or --all/);
+  assert.match(rewind(['open', '--index', 'x']).stderr, /--index must be a row of rewind list, not x/);
+  assert.match(rewind(['bisect', '--port', 'x']).stderr, /--port must be a port/);
+  assert.match(rewind(['bisect', '--path', 'verify']).stderr, /--path must start with a \//);
+  assert.match(rewind(['blame', '--send-to', 'x']).stderr, /--send-to must start with a \//);
+  assert.match(rewind(['open', '--index', '1'], { REWIND_VX: '/no/vx' }).stderr, /vx is not installed/);
+  assert.match(rewind(['open', '--index', '1'], { REWIND_VX: '', HOME: dir, VIRTAX_API_KEY: '' }).stderr, /there is no Virtax API key/);
+  fs.writeFileSync(env.REWIND_TIMELINE, '');
+  assert.match(rewind(['list']).stderr, /timeline\.json is damaged/);
+  fs.rmSync(env.REWIND_TIMELINE);
+  for (const c of ['bisect', 'blame']) assert.match(rewind([c]).stderr, /there are no saves yet/);
 });

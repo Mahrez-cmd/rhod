@@ -80,6 +80,15 @@ test('runs the bisect itself when there is none, or an old one', async () => {
   assert.match(text, /Seq 14 broke the data/);
 });
 
+test('a log cut off by a crash is used as far as it goes', async () => {
+  bug = 14;
+  fs.appendFileSync(path.join(dir, 'requests.jsonl'), '{"seq":31,"sen');
+  fs.writeFileSync(path.join(dir, 'bisect.json'), '');
+  const { text } = await rewind('blame');
+  assert.match(text, /skipped 1 damaged line of/);
+  assert.match(text, /Seq 14 broke the data/);
+});
+
 test('reports that no request broke the data', async () => {
   bug = 0;
   let r = await rewind('blame');

@@ -23,13 +23,16 @@ export const blameFile = (timeline: string) => join(dirname(timeline), 'blame.js
 
 export function readTimeline(file: string): Save[] {
   if (!fs.existsSync(file)) return [];
-  return JSON.parse(fs.readFileSync(file, 'utf8'));
+  try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch {
+    throw new Error(`${file} is damaged; delete it, and the next rewind record lists the saves that are still there`);
+  }
 }
 
 export function writeTimeline(file: string, saves: Save[]) { writeJson(file, saves); }
 
+/** Null when there is none, or a damaged one: what these files hold can be found again. */
 export function readJson<T>(file: string): T | null {
-  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
+  try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; }
 }
 
 /** Written whole and then moved into place, so a crash never leaves half a file. */

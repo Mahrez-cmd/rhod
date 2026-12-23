@@ -95,7 +95,7 @@ const out = fs.openSync(log, 'w');
 console.log(`sending ${count} transfers at ${rate} per second; bug at seq ${bugAt || 'none'}`);
 
 let interrupted = false;
-process.on('SIGINT', () => { interrupted = true; });
+for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.on(s, () => { interrupted = true; });
 const start = performance.now();
 const answers: Record<string, number> = {};
 let sent = 0;
