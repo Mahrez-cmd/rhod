@@ -1,7 +1,11 @@
 # Shared settings, sourced by the other scripts.
 export PATH="$HOME/.local/bin:$PATH"
 export VIRTAX_API="${VIRTAX_API:-10.0.2.15}"
-export VIRTAX_API_KEY="${VIRTAX_API_KEY:-$(cat "$HOME/virtax-one/.virtax-state/api-key")}"
+if [ -z "${VIRTAX_API_KEY:-}" ]; then
+  VIRTAX_API_KEY=$(cat "$HOME/virtax-one/.virtax-state/api-key" 2>/dev/null) ||
+    { echo "there is no Virtax API key: set VIRTAX_API_KEY, or put the key in ~/virtax-one/.virtax-state/api-key" >&2; exit 1; }
+fi
+export VIRTAX_API_KEY
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 STATE="$ROOT/run/tinybank.env"   # ids of what start-app.sh made: BASE, NET, DISK, MACHINE
 IMAGE=docker.io/library/busybox:1.37   # get-node.sh adds Node
@@ -10,6 +14,9 @@ MEMORY="${MEMORY:-1G}"
 [ -f "$STATE" ] && . "$STATE"
 forget() { sed -i "/^$1=/d" "$STATE"; }
 remember() { mkdir -p "$ROOT/run"; echo "$1=$2" >> "$STATE"; sync "$STATE"; }
+
+# Run a vx command that removes or stops something; one that is gone already is fine (exit code 3).
+gone_is_fine() { local code=0; "$@" || code=$?; [ $code = 0 ] || [ $code = 3 ]; }
 
 # Ask the app from inside the machine; prints "<status> <body>".
 ask() { # METHOD PATH [BODY]

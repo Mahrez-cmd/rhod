@@ -8,11 +8,19 @@ if [ -n "${MACHINE:-}" ]; then
   echo "tinybank was already made: $MACHINE (scripts/remove-app.sh removes it)"; exit 1
 fi
 
+# Another folder's copy of rewind may have made one; two of the same name cannot be told apart.
+other=$(vx --json machine list | jq -r '[.machines[] | select(.name == "tinybank") | .id] | join(" ")')
+if [ -n "$other" ]; then
+  echo "there is already a machine called tinybank, not made from this folder: $other" >&2
+  echo "Remove it with scripts/remove-app.sh in the folder that made it, or with: vx machine stop $other; vx machine remove $other --disks all" >&2
+  exit 1
+fi
+
 # A disk with busybox and Node, made once and then copied for each tinybank: a copy takes
 # no time, and putting Node on a disk takes most of a minute.
 make_base() {
   "$ROOT/scripts/get-node.sh"
-  local disk= builder try d
+  local disk= builder= try d
   # Registry downloads can stall: at most 3 tries of 1 minute.
   for try in 1 2 3; do
     echo "getting $IMAGE (try $try of 3)"
@@ -21,12 +29,14 @@ make_base() {
     timeout 20 vx disk remove "$d" || echo "could not remove $d" >&2
   done
   [ -n "$disk" ] || { echo "The image could not be downloaded after 3 tries." >&2; return 1; }
+  # Interrupted from here on: do not leave the half-made base behind.
+  trap 'if [ -n "$builder" ]; then vx machine stop "$builder" --force --wait; vx machine remove "$builder" --disks all; fi; exit 130' INT TERM
   builder=$(vx --json machine create "$disk" --name tinybank-base --label rewind=demo --cpus 1 --memory 256M --wait -- \
     sh -c 'trap exit TERM; while :; do sleep 1; done' | jq -r .id)
   if timeout 120 vx machine fs write "$builder" /node.tgz --input "$ROOT/.cache/node.tgz" &&
      timeout 120 vx machine exec "$builder" --no-terminal -- sh -c 'tar -xzf /node.tgz -C / && rm /node.tgz && node --version && sync' </dev/null
   then
-    vx machine stop "$builder" --wait; vx machine remove "$builder"
+    vx machine stop "$builder" --wait; vx machine remove "$builder"; trap - INT TERM
     BASE=$disk; remember BASE "$disk"
   else
     vx machine stop "$builder" --force --wait; vx machine remove "$builder" --disks all

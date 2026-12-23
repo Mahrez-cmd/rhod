@@ -3,11 +3,13 @@
 # cannot run TypeScript; nothing else is installed and sudo is not used.
 set -euo pipefail
 cd "$(dirname "$0")"
+path_before=$PATH
 export PATH="$HOME/.local/bin:$PATH"
 missing=0
 ok() { echo "ok       $1"; }
 bad() { echo "missing  $1"; echo "         $2"; missing=1; }
 
+[ "$(uname -sm)" = "Linux x86_64" ] || bad "Linux on x86-64" "this is $(uname -sm)"
 for tool in curl jq tar xz; do
   if command -v $tool >/dev/null; then ok $tool; else
     pkg=$tool; [ $tool != xz ] || pkg=xz-utils
@@ -38,5 +40,13 @@ else
 fi
 [ $missing = 0 ] || exit 1
 
-[ -e ~/.local/bin/rewind ] || ln -s "$PWD/bin/rewind.ts" ~/.local/bin/rewind
+mkdir -p ~/.local/bin
+if [ -L ~/.local/bin/rewind ] || [ ! -e ~/.local/bin/rewind ]; then
+  ln -sfn "$PWD/bin/rewind.ts" ~/.local/bin/rewind; ok "rewind command, for $PWD"
+else
+  echo "note     ~/.local/bin/rewind is something else; use bin/rewind.ts here instead of rewind"
+fi
+case ":$path_before:" in *":$HOME/.local/bin:"*) ;; *)
+  echo "note     ~/.local/bin is not on your PATH; for the rewind command: export PATH=\"\$HOME/.local/bin:\$PATH\"" ;;
+esac
 echo "Ready. Next: ./demo.sh"

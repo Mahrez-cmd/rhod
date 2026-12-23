@@ -6,6 +6,9 @@ set -euo pipefail
 cd "$(dirname "$0")"
 . scripts/env.sh
 COUNT="${1:-3600}"
+if ! [[ "$COUNT" =~ ^[0-9]+$ ]] || [ "$COUNT" -lt 200 ] || [ "$COUNT" -gt 3600 ]; then
+  echo "usage: ./demo.sh [TRANSFERS]   from 200 to 3600, at 20 a second" >&2; exit 2
+fi
 KEEP=40   # a save every 5 s for 3 minutes, and a few to spare
 OUT=run/demo; mkdir -p "$OUT"
 REWIND=bin/rewind.ts

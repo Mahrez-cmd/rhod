@@ -3,7 +3,7 @@
 # .cache/node.tgz, for the tinybank machine. Skipped if already there.
 set -euo pipefail
 . "$(dirname "$0")/node-dist.sh"
-[ -f "$CACHE/node.tgz" ] && exit 0
+[ -s "$CACHE/node.tgz" ] && exit 0
 fetch_node
 cd "$CACHE"
 rm -rf root; mkdir -p root/opt/node root/usr/local/bin
@@ -15,4 +15,4 @@ exec /opt/node/ld-linux-x86-64.so.2 --library-path /opt/node /opt/node/node "$@"
 W
 chmod 755 root/usr/local/bin/node
 tar -czf node.tgz.tmp --owner=0 --group=0 -C root opt usr
-mv node.tgz.tmp node.tgz; rm -rf root
+sync node.tgz.tmp; mv node.tgz.tmp node.tgz; rm -rf root

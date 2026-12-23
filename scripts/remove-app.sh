@@ -7,12 +7,12 @@ set -euo pipefail
 "$ROOT/bin/rewind.ts" close --all
 if [ -n "${MACHINE:-}" ]; then
   for point in $(vx --json point list --machine "$MACHINE" --label rewind=record | jq -r '.points[].id'); do
-    vx point remove "$point" >/dev/null
+    gone_is_fine vx point remove "$point" >/dev/null
   done
-  rm -f "$ROOT/run/timeline.json" "$ROOT/run/bisect.json"
+  rm -f "$ROOT/run/timeline.json" "$ROOT/run/bisect.json" "$ROOT/run/blame.json"
   vx machine stop "$MACHINE" --wait || true
-  vx machine remove "$MACHINE"; forget MACHINE
+  gone_is_fine vx machine remove "$MACHINE"; forget MACHINE
 fi
-if [ -n "${DISK:-}" ]; then vx disk remove "$DISK"; forget DISK; fi
-if [ -n "${NET:-}" ]; then vx network remove "$NET"; forget NET; fi
-if [ "${1:-}" = --all ] && [ -n "${BASE:-}" ]; then vx disk remove "$BASE"; forget BASE; fi
+if [ -n "${DISK:-}" ]; then gone_is_fine vx disk remove "$DISK"; forget DISK; fi
+if [ -n "${NET:-}" ]; then gone_is_fine vx network remove "$NET"; forget NET; fi
+if [ "${1:-}" = --all ] && [ -n "${BASE:-}" ]; then gone_is_fine vx disk remove "$BASE"; forget BASE; fi
