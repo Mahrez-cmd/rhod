@@ -192,9 +192,12 @@ func TestFreezesProcess1OfAnotherNamespace(t *testing.T) {
 	pid := 0
 	for range 100 {
 		text, _ := os.ReadFile(children)
-		if pid, _ = strconv.Atoi(strings.TrimSpace(string(text))); pid != 0 {
+		pid, _ = strconv.Atoi(strings.TrimSpace(string(text)))
+		// Without root it may be there for a moment and then fail, before it is sleep.
+		if name, _ := os.ReadFile(filepath.Join("/proc", strconv.Itoa(pid), "comm")); string(name) == "sleep\n" {
 			break
 		}
+		pid = 0
 		time.Sleep(10 * time.Millisecond)
 	}
 	own, _ := os.Readlink("/proc/self/ns/pid")
