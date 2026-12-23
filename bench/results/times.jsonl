@@ -1,0 +1,1 @@
+{"at":"2026-12-23T10:10:39.094Z","saves":6,"freezeMs":[881,769,1253,443,442,542],"quietMs":[253,42,75,171,96],"readyMs":[707,429,396,363,352,504],"poolPerSave":290805077,"openMs":[2350,1832],"answerMs":[2722,2291],"bisectMs":11960,"checks":4,"blameMs":4428,"replayed":140,"right":true}
