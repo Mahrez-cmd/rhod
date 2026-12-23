@@ -21,22 +21,45 @@ export class VxError extends Error {
   constructor(code: number | null, message: string) { super(message); this.code = code; }
 }
 
-export function vx(args: string[], timeoutMs = 20_000): Promise<any> {
+/** A command's JSON answer. */
+export async function vx(args: string[], timeoutMs = 20_000): Promise<any> {
+  const out = await run(['--json', ...args], timeoutMs);
+  try { return JSON.parse(out.toString()); } catch { return undefined; } // some commands answer nothing
+}
+
+/** Calls an operation of a guest service that takes nothing and answers with a text: a gRPC
+ *  message whose field 1 is a string. vx passes the message on as bytes. */
+export async function callService(machine: string, service: string, method: string, timeoutMs = 10_000): Promise<string> {
+  const out = await run(['machine', 'call', machine, service, method], timeoutMs);
+  let at = 1, length = 0;
+  for (let shift = 0; ; shift += 7) {
+    const byte = out[at++];
+    if (out[0] !== 0x0a || byte === undefined) throw new Error(`${service} gave an answer that is not a text`);
+    length |= (byte & 0x7f) << shift;
+    if (byte < 0x80) break;
+  }
+  return out.subarray(at, at + length).toString();
+}
+
+function run(args: string[], timeoutMs: number): Promise<Buffer> {
+  const name = args.filter((a) => a !== '--json').slice(0, 2).join(' ');
   return new Promise((ok, no) => {
     // detached: Ctrl-C in the terminal reaches rewind only, which lets vx finish.
-    const p = spawn(VX, ['--json', ...args], { env: vxEnv(), detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
-    let out = '', err = '', late = false;
-    p.stdout.on('data', (d) => { out += d; });
+    const p = spawn(VX, args, { env: vxEnv(), detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
+    const parts: Buffer[] = [];
+    let err = '', late = false;
+    p.stdout.on('data', (d) => { parts.push(d); });
     p.stderr.on('data', (d) => { err += d; });
     const timer = setTimeout(() => { late = true; p.kill('SIGKILL'); }, timeoutMs);
     p.on('error', (e) => { clearTimeout(timer); no(new VxError(null, `could not run vx: ${e.message}`)); });
     p.on('close', (code) => {
       clearTimeout(timer);
-      if (late) return no(new VxError(null, `vx ${args[0]} ${args[1]} took over ${timeoutMs / 1000} s`));
+      if (late) return no(new VxError(null, `vx ${name} took over ${timeoutMs / 1000} s`));
+      const out = Buffer.concat(parts);
+      if (code === 0) return ok(out);
       let answer: any;
-      try { answer = JSON.parse(out); } catch { /* not JSON: a failure's text, handled below */ }
-      if (code === 0) return ok(answer);
-      no(new VxError(code, `vx ${args[0]} ${args[1]}: ${answer?.reason ?? answer?.why ?? (err.trim() || out.trim() || `exit ${code}`)}`));
+      try { answer = JSON.parse(out.toString()); } catch { /* not JSON: a failure's text, handled below */ }
+      no(new VxError(code, `vx ${name}: ${answer?.reason ?? answer?.why ?? (err.trim() || out.toString().trim() || `exit ${code}`)}`));
     });
   });
 }

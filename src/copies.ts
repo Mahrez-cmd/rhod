@@ -1,9 +1,11 @@
 // Copies: live machines started from a save.
+import { setTimeout as sleep } from 'node:timers/promises';
 import type { Save } from './timeline.ts';
-import { vx, worker } from './vx.ts';
+import { callService, vx, worker } from './vx.ts';
 
 const LABEL = 'rewind=copy'; // marks the machines and disks made here
 const PREFIX = 'rw-copy-';
+const HELPER = 'rewind-helper'; // the guest service in helper/
 const SPARE = 512 * 1024 ** 2; // memory to leave free on the worker
 
 export type Copy = { id: string; name: string; address: string | null; startedInMs: number };
@@ -75,12 +77,13 @@ export async function open(save: Save, freeze: boolean): Promise<Copy> {
     for (const d of point.shape.devices) if (d.kind === 'net') args.push('--net', `${d.name}=${d.network}`);
     const { id } = await vx(['machine', 'create', boot, ...args, '--wait'], 60_000);
 
+    const done = hasHelper(point) ? await claim(id, freeze) : { renamed: false, frozen: false };
     // A copy starts with the original's machine id.
-    await vx(['machine', 'exec', id, '--no-terminal', '--', 'sh', '-c',
+    if (!done.renamed) await vx(['machine', 'exec', id, '--no-terminal', '--', 'sh', '-c',
       'cat /proc/sys/kernel/random/uuid | tr -d - > /etc/machine-id']);
-    // Pauses the whole machine. SIGSTOP from inside would not do: Linux ignores it for
-    // process 1, which is what the app is.
-    if (freeze) await vx(['machine', 'pause', id, '--wait']);
+    // Pauses the whole machine. SIGSTOP over exec would not do: Linux ignores it for
+    // process 1, which is what the app is, when it comes from beside it.
+    if (freeze && !done.frozen) await vx(['machine', 'pause', id, '--wait']);
     const startedInMs = Math.round(performance.now() - started);
 
     const { shape } = await vx(['machine', 'get', id]);
@@ -91,9 +94,32 @@ export async function open(save: Save, freeze: boolean): Promise<Copy> {
   }
 }
 
+const hasHelper = (of: any): boolean => (of.inside?.services ?? []).some((s: any) => s.service === HELPER);
+
+/** The helper in a copy has frozen the app and changed the machine id by itself. Tells it to stay
+ *  frozen or to go on, and says what is still to be done from outside when it could not do it all. */
+async function claim(id: string, freeze: boolean): Promise<{ renamed: boolean; frozen: boolean }> {
+  try {
+    for (let i = 0; i < 20; i++) {
+      const s = JSON.parse(await callService(id, HELPER, `/rewind.Helper/${freeze ? 'Hold' : 'Resume'}`));
+      if (s.copy) {
+        if (s.problem) console.error(`the helper in the copy had a problem: ${s.problem}`);
+        return { renamed: s.machineId !== '', frozen: s.frozen };
+      }
+      await sleep(100); // it has not been told yet that this is a copy
+    }
+    throw new Error('it was never told that this is a copy');
+  } catch (e) {
+    console.error(`going on without the helper in the copy: ${(e as Error).message}`);
+    return { renamed: false, frozen: false };
+  }
+}
+
 export async function resume(nameOrId: string): Promise<string> {
   const { id, name } = await findCopy(nameOrId);
-  await vx(['machine', 'resume', id, '--wait']);
+  const machine = await vx(['machine', 'get', id]);
+  if (machine.phase === 'paused' || !hasHelper(machine)) await vx(['machine', 'resume', id, '--wait']);
+  if (hasHelper(machine)) await callService(id, HELPER, '/rewind.Helper/Resume');
   return name;
 }
 

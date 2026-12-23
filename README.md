@@ -125,8 +125,32 @@ a date is the latest one that has passed.
 `rewind resume`. It uses `vx machine pause`, because the app is process 1 in its machine and Linux ignores
 a SIGSTOP sent to that from inside.
 
+If the machine has the [helper](#the-helper), that does both from inside, sooner: it freezes the app and
+changes the machine id as the copy starts, before `rewind` can reach it.
+
 A copy can use as much memory as the original. `open` refuses when the worker has too little left.
 `close` only removes machines labelled `rewind=copy`.
+
+#### The helper
+
+`helper/` is a small Go program that runs inside the recorded machine as a Virtax
+[guest service](https://docs.virtax.dev/setup/services.md). Virtax tells it when a copy starts from a save. It
+then stops the app, writes a new `/etc/machine-id`, and waits for `rewind` to say whether the app should go on
+or stay frozen. If nobody says so within 10 seconds, the app goes on. The original is never frozen.
+
+It is optional: without it, or when it does not answer, `rewind` does the same from outside. It has not run on
+a real cluster yet, only in its own tests. To add it, put it in an image that the cluster can download
+(`helper/Dockerfile`), and add this to `cluster.toml`:
+
+    [[cluster.guest_services]]
+    name = "rewind-helper"
+    image = "registry.example.com/rewind-helper:1"
+    command = ["/rewind-helper"]
+    hooks = ["after-start-from-point"]
+
+Then stop or hibernate every machine and run `virtax-install up cluster.toml`, which restarts the cluster's
+services. `scripts/start-app.sh` gives tinybank the helper when the cluster has it; for another machine use
+`vx machine services MACHINE rewind-helper`. Only saves made after that have it.
 
 ### rewind bisect
 
@@ -201,6 +225,7 @@ Balances are written to `/data/ledger.json` after every change. A restart begins
 ## Tests
 
     npm test             # no cluster needed
+    npm run test:helper  # the helper, needs Go 1.24; one test needs root and is skipped without
     npm run test:live    # against the running tinybank, about 17 minutes; resets it
 
 ## Results
@@ -242,6 +267,7 @@ normal network are only delayed.
     bin/         the rewind command
     src/         recorder, proxy, copies, bisect, blame, timeline, Virtax client
     demo/        tinybank and the load generator
+    helper/      the program inside the machine
     scripts/     create, reset and remove the tinybank machine
     test/        unit tests; test/live needs a cluster
     bench/       benchmarks and their raw results

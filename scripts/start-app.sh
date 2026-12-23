@@ -43,8 +43,13 @@ if [ -z "${DISK:-}" ]; then
   DISK=$(vx --json disk copy "$BASE" --name tinybank-boot --label rewind=demo | jq -r .id); remember DISK "$DISK"
   vx disk wait "$DISK"
 fi
+# The helper of helper/, if this cluster has it.
+SERVICES=()
+if vx --json guest-service list | jq -e '.guestServices[] | select(.name == "rewind-helper")' >/dev/null; then
+  SERVICES=(--service rewind-helper)
+fi
 MACHINE=$(vx --json machine create "$DISK" --name tinybank --label rewind=demo --cpus 1 --memory "$MEMORY" \
-  --net "eth0=$NET" --wait -- \
+  --net "eth0=$NET" "${SERVICES[@]}" --wait -- \
   sh -c 'mkdir -p /app /data; until [ -f /app/server.js ]; do sleep 0.5; done; exec node /app/server.js' | jq -r .id)
 remember MACHINE "$MACHINE"
 vx machine fs write "$MACHINE" /app/server.js --input "$ROOT/demo/server.js"

@@ -63,6 +63,36 @@ test('open, freeze, resume and close touch only copies', () => {
   assert.equal(rewind(['close', '--all']).stdout, 'no copies are open\n');
 });
 
+test('with the helper in the machine, it does the freeze and the machine id', () => {
+  const calls = () => fs.readFileSync(path.join(dir, 'calls'), 'utf8');
+  const has = { FAKE_HELPER: '{}' };
+  let r = rewind(['open', '--index', '1'], has);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(calls(), /(machine call mch_\w+ rewind-helper \/rewind\.Helper\/Resume\n){2}/); // it was not ready at first
+  r = rewind(['open', '--index', '1', '--freeze'], has);
+  assert.match(r.stdout, /^rw-copy-2 .*frozen\n/);
+  assert.match(calls(), /\/rewind\.Helper\/Hold/);
+  assert.doesNotMatch(calls(), /machine (exec|pause)/);
+  assert.equal(rewind(['resume', 'rw-copy-2'], has).status, 0);
+  assert.match(calls().trim().split('\n').at(-1), /\/Resume$/);
+  assert.doesNotMatch(calls(), /machine resume/);
+});
+
+test('what the helper could not do is done from outside', () => {
+  const calls = () => { const f = path.join(dir, 'calls'), text = fs.readFileSync(f, 'utf8'); fs.rmSync(f); return text; };
+  let r = rewind(['open', '--index', '1', '--freeze'], { FAKE_HELPER: '{"frozen":false,"problem":"no app"}' });
+  assert.match(r.stderr, /had a problem: no app/);
+  let c = calls();
+  assert.match(c, /machine pause/);
+  assert.doesNotMatch(c, /machine exec/);
+  r = rewind(['open', '--index', '1', '--freeze'], { FAKE_HELPER: 'silent' });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stderr, /going on without the helper in the copy: vx machine call: no answer/);
+  c = calls();
+  assert.match(c, /machine exec .*machine-id/);
+  assert.match(c, /machine pause/);
+});
+
 test('a failed open leaves nothing behind', () => {
   assert.match(rewind(['open', '--index', '1'], { FAKE_CREATE_FAILS: '1' }).stderr, /no room/);
   assert.deepEqual(read('disks.json'), []);

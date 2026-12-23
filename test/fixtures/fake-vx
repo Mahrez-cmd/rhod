@@ -17,10 +17,10 @@ for (;;) {
 }
 const unlock = () => fs.rmSync(lock, { recursive: true, force: true });
 process.on('exit', unlock);
-fs.appendFileSync(path.join(dir, 'calls'), process.argv.slice(3).join(' ') + '\n');
+const args = process.argv.slice(process.argv[2] === '--json' ? 3 : 2);
+fs.appendFileSync(path.join(dir, 'calls'), args.join(' ') + '\n');
 
 const points = JSON.parse(fs.readFileSync(file, 'utf8'));
-const args = process.argv.slice(3); // without --json
 const cmd = args.slice(0, 2).join(' ');
 const what = args[2];
 const load = (f, none) => { try { return JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch { return none; } };
@@ -29,8 +29,19 @@ const machines = load('machines.json', [{ id: 'mch_1', name: 'bank', labels: {} 
 const disks = load('disks.json', []);
 const label = () => { const [k, v] = (flag('--label') ?? '').split('='); return (x) => !k || x.labels[k] === v; };
 const m = machines.find((x) => x.id === what);
+// $FAKE_HELPER: the machine has the helper, which answers with this JSON after not being ready once.
+const helper = process.env.FAKE_HELPER;
+const inside = { services: helper ? [{ service: 'rewind-helper' }] : [] };
+if (cmd === 'machine call') {
+  if (helper === 'silent') { console.error('no answer'); process.exit(1); }
+  const early = !m.asked;
+  m.asked = true; keep('machines.json', machines);
+  const text = Buffer.from(JSON.stringify(early ? { copy: false, frozen: false, machineId: '' } : { copy: true, frozen: args[4].endsWith('/Hold'), machineId: 'abc', filler: 'x'.repeat(200), ...JSON.parse(helper) }));
+  process.stdout.write(Buffer.concat([Buffer.from([0x0a, (text.length & 0x7f) | 0x80, text.length >> 7]), text]).subarray(0), () => process.exit(0));
+  return;
+}
 if (cmd === 'machine list') say({ machines: machines.filter(label()) });
-if (cmd === 'machine get') say({ ...m, shape: { memory: 1e9, devices: [{ kind: 'net', address: m?.address ?? process.env.FAKE_ADDRESS ?? '10.0.0.9' }] } });
+if (cmd === 'machine get') say({ ...m, inside, shape: { memory: 1e9, devices: [{ kind: 'net', address: m?.address ?? process.env.FAKE_ADDRESS ?? '10.0.0.9' }] } });
 if (cmd === 'machine create') {
   if (process.env.FAKE_CREATE_FAILS) say({ reason: 'no room' }, 1);
   const n = { id: 'mch_' + Math.random().toString(16).slice(2), name: flag('--name'), labels: { rewind: 'copy' }, disk: what, phase: 'running', args };
@@ -46,7 +57,7 @@ if (cmd === 'machine remove') { keep('machines.json', machines.filter((x) => x !
 if (cmd === 'disk copy') { const id = 'dsk_' + Math.random().toString(16).slice(2); keep('disks.json', [...disks, id]); say({ id }); }
 if (cmd === 'disk wait') say({});
 if (cmd === 'disk remove') { keep('disks.json', disks.filter((d) => d !== what)); say({}); }
-if (cmd === 'point get') say({ id: what, disks: [{ name: 'boot', disk: 'dsk_frozen' }], shape: { memory: 1e9, devices: [{ kind: 'block', name: 'boot' }, { kind: 'net', name: 'eth0', network: 'net_1' }] } });
+if (cmd === 'point get') say({ id: what, inside, disks: [{ name: 'boot', disk: 'dsk_frozen' }], shape: { memory: 1e9, devices: [{ kind: 'block', name: 'boot' }, { kind: 'net', name: 'eth0', network: 'net_1' }] } });
 if (cmd === 'node list') say({ members: [{ kind: 'worker', name: 'w' }] });
 if (cmd === 'node get') say({ poolFree: 20e9, memoryTotal: 9e9, memoryInUse: Number(process.env.FAKE_IN_USE ?? 4e9) });
 if (cmd === 'machine capture') {
