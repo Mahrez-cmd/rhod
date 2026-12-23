@@ -64,7 +64,7 @@ rewind is a client of `vx`; it changes nothing in Virtax.
 | Saving | `vx machine capture`, `vx point wait`, `list`, `remove` |
 | Opening a copy | `vx point get`, `vx disk copy`, `vx disk wait`, `vx network create`, `vx machine create --point ... --net ... --egress eth0=none` |
 | In a copy | `vx machine exec` for a new machine id, `vx machine pause`, `resume`, `call` |
-| Removing a copy | `vx machine stop --force`, `vx machine remove --disks all`, `vx network remove` |
+| Removing a copy | `vx machine stop --force`, `vx machine remove --disks all`, `vx disk remove`, `vx network remove` |
 | Checking for room | `vx node list`, `vx node get` |
 | Setting up tinybank | `vx disk from-image`, `vx machine fs write`, `vx machine tunnel`, `vx guest-service list` |
 
@@ -85,7 +85,7 @@ Virtax can take a point of a running machine and start another machine from it. 
 You need:
 
 - Linux on x86-64, with `curl`, `jq`, `tar` and `xz`
-- a Virtax 0.1.18 cluster, with `vx` in `~/.local/bin`
+- a Virtax 0.1.18 cluster, with `vx` in `~/.local/bin` or on the `PATH`
 - 2 GB of memory free on the worker, and up to 45 GB of its pool for the full demo
 - Node 22.18 or later; `setup.sh` gets it if it is missing
 
@@ -105,13 +105,13 @@ To have the helper too, add it to `cluster.toml` before you install Virtax. It i
     hooks = ["after-start-from-point"]
 
 `setup.sh` checks everything but the helper and says what is missing. It puts Node from nodejs.org in `~/.local` if there
-is none that runs TypeScript (Ubuntu's package does not), and links the `rewind` command into
-`~/.local/bin`. It does not use sudo, and there is nothing to `npm install`.
+is none that runs TypeScript (Ubuntu's package does not), and links the `rewind` command of this folder into
+`~/.local/bin`, in place of the link of another folder if there is one. It does not use sudo, and there is nothing to `npm install`.
 
 ## Demo
 
     ./demo.sh          # 3,600 transfers, about 5 minutes
-    ./demo.sh 600      # a short one
+    ./demo.sh 600      # a short one; from 200 to 3600
 
 Each run removes the tinybank of the run before, with its saves, and makes a new one. That also frees
 storage: Virtax keeps a layer of a machine's disk for every save, even a removed one, for as long as the
@@ -147,7 +147,8 @@ Ctrl-C stops the recorder. Then:
 The list of saves is `run/timeline.json`, oldest first. `askedAt` and `readyAt` are in milliseconds.
 A save that Virtax refuses twice, or that is not ready within 30 s, is listed as `failed`. Only points
 labelled `rewind=record` are ever removed. After a crash, the next `rewind record` brings the list back
-in line with the cluster.
+in line with the cluster. The list is of one machine: recording another starts a new one. The saves of the
+first stay in the cluster and are listed again when you record that machine.
 
 A save can take as much pool space as the machine has memory. For a 1 GB machine we saw from 0.3 GB, just
 after it was made, to 1 GB, after hours of use.
@@ -207,7 +208,8 @@ If the machine has the [helper](#the-helper), that does both from inside, sooner
 changes the machine id as the copy starts, before `rewind` can reach it.
 
 A copy can use as much memory as the original. `open` refuses when the worker has too little left.
-`close` only removes machines labelled `rewind=copy`.
+`close` only removes machines labelled `rewind=copy`; `close --all` also removes the disks and networks of
+copies that a crash left. Ctrl-C during `open`, `bisect` or `blame` removes the copies they opened.
 
 #### The helper
 
