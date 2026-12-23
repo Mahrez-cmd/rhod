@@ -105,7 +105,7 @@ To have the helper too, add it to `cluster.toml` before you install Virtax. It i
 
     [[cluster.guest_services]]
     name = "rewind-helper"
-    image = "ghcr.io/mahrez-cmd/rewind-helper:0.1.0"
+    image = "ghcr.io/mahrez-cmd/rewind-helper:0.1.1"
     command = ["/rewind-helper"]
     hooks = ["after-start-from-point"]
 
@@ -223,12 +223,12 @@ copies that a crash left. Ctrl-C during `open`, `bisect` or `blame` removes the 
 then stops the app, writes a new `/etc/machine-id`, and waits for `rewind` to say whether the app should go on
 or stay frozen. If nobody says so within 10 seconds, the app goes on. The original is never frozen.
 
-It is optional: without it, or when it does not answer, `rewind` does the same from outside. It has not run on
-a real cluster yet, only in its own tests. [Setup](#setup) has the lines for `cluster.toml`. To add them to a
+It is optional: without it, or when it does not answer, `rewind` does the same from outside. Use 0.1.1 or
+later: rewind cannot talk to 0.1.0 on a real cluster. [Setup](#setup) has the lines for `cluster.toml`. To add them to a
 cluster that is already there, stop or hibernate every machine first, and then run
 `virtax-install up cluster.toml`, which restarts the cluster's services. With `version = "latest"` in that file
-it also updates Virtax when there is a newer release; put `version = "0.1.18"` there to stay on the one rewind
-was tested with. `scripts/start-app.sh` gives tinybank the helper when the cluster has it; for another machine
+it also updates Virtax when there is a newer release; put `version = "0.1.19"` there to stay on the one the
+helper was tested with. `scripts/start-app.sh` gives tinybank the helper when the cluster has it; for another machine
 use `vx machine services MACHINE rewind-helper`. Only saves made after that have it.
 
 The image, for x86-64, holds only the compiled program. The workflow `helper image` builds and publishes it.
@@ -386,7 +386,6 @@ normal network are only delayed.
 - It has only been tried with tinybank, on one worker, with machines of 256 MB and 1 GB.
 - A copy cannot reach a database or any other machine that the app depends on.
 - Storage limits how far back you can go: up to the machine's memory size per save.
-- The helper has not run on a real cluster yet.
 
 ## Layout
 
