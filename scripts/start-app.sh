@@ -13,6 +13,7 @@ other=$(vx --json machine list | jq -r '[.machines[] | select(.name == "tinybank
 if [ -n "$other" ]; then
   echo "there is already a machine called tinybank, not made from this folder: $other" >&2
   echo "Remove it with scripts/remove-app.sh in the folder that made it, or with: vx machine stop $other; vx machine remove $other --disks all" >&2
+  echo "The second way leaves its saves and its network; find them with vx point list and vx network list, and remove them with vx point remove and vx network remove." >&2
   exit 1
 fi
 
