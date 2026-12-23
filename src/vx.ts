@@ -34,9 +34,10 @@ export async function vx(args: string[], timeoutMs = 20_000): Promise<any> {
 }
 
 /** Calls an operation of a guest service that takes nothing and answers with a text: a gRPC
- *  message whose field 1 is a string. vx passes the message on as bytes. */
+ *  message whose field 1 is a string. vx passes the message on as bytes. It sends none at all when
+ *  its input is empty, which is no valid call, so the request is an empty text. */
 export async function callService(machine: string, service: string, method: string, timeoutMs = 10_000): Promise<string> {
-  const out = await run(['machine', 'call', machine, service, method], timeoutMs);
+  const out = await run(['machine', 'call', machine, service, method], timeoutMs, Buffer.from([0x0a, 0]));
   let at = 1, length = 0;
   for (let shift = 0; ; shift += 7) {
     const byte = out[at++];
@@ -47,15 +48,17 @@ export async function callService(machine: string, service: string, method: stri
   return out.subarray(at, at + length).toString();
 }
 
-function run(args: string[], timeoutMs: number): Promise<Buffer> {
+function run(args: string[], timeoutMs: number, input?: Buffer): Promise<Buffer> {
   const name = args.filter((a) => a !== '--json').slice(0, 2).join(' ');
   return new Promise((ok, no) => {
     // detached: Ctrl-C in the terminal reaches rewind only, which lets vx finish.
-    const p = spawn(VX, args, { env: vxEnv(), detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
+    const p = spawn(VX, args, { env: vxEnv(), detached: true, stdio: [input ? 'pipe' : 'ignore', 'pipe', 'pipe'] });
+    p.stdin?.on('error', () => {}); // vx ended without reading it: its exit code says why
+    p.stdin?.end(input);
     const parts: Buffer[] = [];
     let err = '', late = false;
-    p.stdout.on('data', (d) => { parts.push(d); });
-    p.stderr.on('data', (d) => { err += d; });
+    p.stdout!.on('data', (d) => { parts.push(d); });
+    p.stderr!.on('data', (d) => { err += d; });
     const timer = setTimeout(() => { late = true; p.kill('SIGKILL'); }, timeoutMs);
     p.on('error', (e) => { clearTimeout(timer); no(new VxError(null, (e as NodeJS.ErrnoException).code === 'ENOENT' ? `vx is not installed at ${USUAL} or on the PATH; run ./setup.sh` : `could not run vx: ${e.message}`)); });
     p.on('close', (code) => {

@@ -73,6 +73,9 @@ func serve(t *testing.T, h *helper) func(method string, request []byte) (answer 
 			t.Errorf("%s: %s %v", method, r.Status, r.Header)
 		}
 		if len(body) > 0 {
+			if r.ContentLength != -1 {
+				t.Errorf("%s: the answer has a Content-Length, %d", method, r.ContentLength)
+			}
 			body, err = readFrame(bytes.NewReader(body))
 			if err != nil {
 				t.Fatal(err)

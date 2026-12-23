@@ -48,6 +48,9 @@ func grpcHandler(methods map[string]method) http.Handler {
 			finish(grpcInternal, err.Error())
 			return
 		}
+		// Sent off at once, or Go adds a Content-Length to a short answer, which Virtax does not get past:
+		// vx then reports "error reading a body from connection".
+		w.(http.Flusher).Flush()
 		w.Write(frame(answer))
 		finish(grpcOK, "")
 	})

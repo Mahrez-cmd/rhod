@@ -37,6 +37,7 @@ const helper = process.env.FAKE_HELPER;
 const inside = { services: helper ? [{ service: 'rewind-helper' }] : [] };
 if (cmd === 'machine call') {
   if (helper === 'silent') { console.error('no answer'); process.exit(1); }
+  if (!fs.readFileSync(0).length) { console.error('error: the request has no message'); process.exit(2); }
   const early = !m.asked;
   m.asked = true; keep('machines.json', machines);
   const text = Buffer.from(JSON.stringify(early ? { copy: false, frozen: false, machineId: '' } : { copy: true, frozen: args[4].endsWith('/Hold'), machineId: 'abc', filler: 'x'.repeat(200), ...JSON.parse(helper) }));
