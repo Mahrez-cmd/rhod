@@ -5,7 +5,7 @@ few seconds, memory and disk together, so that you can go back to the moment bef
 
     ./setup.sh && ./demo.sh        # about 5 minutes; ./demo.sh 600 is a short one
 
-Built from 21 to 23 December 2026, during the Virtax hackathon, by [Mahrez, Emma and Wiz](#team).
+Built from 21 to 23 December 2026, during the Virtax hackathon, by [Mahrez](#team).
 
 ## The story
 
@@ -314,7 +314,29 @@ Balances are written to `/data/ledger.json` after every change. A restart begins
 
 ## Results
 
-Measured on one node in VirtualBox on a laptop, so with nested virtualization.
+Measured on one node in VirtualBox on a laptop, so with nested virtualization. The laptop has an Intel Core
+i7-8565U (1.8 GHz, 4 cores); the virtual machine has 4 CPUs, 9.2 GB of memory and an 80 GB disk, and runs
+Ubuntu 26.04 with Linux 7.0.
+
+Five runs of `bench/times.ts` on 23 December, one after the other. Each sends 460 transfers in 23 s to a 1 GB
+tinybank, saves it every 5 s, opens two copies, and then runs bisect and blame:
+
+| 1 GB machine | Median | Worst | Measured |
+| - | - | - | - |
+| App frozen during a save | 0.61 s | 1.27 s | 30 saves |
+| Longest wait for an answer between saves | 0.07 s | 0.39 s | 25 gaps |
+| Save ready | 0.42 s | 0.96 s | 30 saves |
+| Storage counted per save | 291 MB | 291 MB | 5 runs |
+| Copy open | 2.26 s | 2.92 s | 10 copies |
+| Copy open and answering | 2.58 s | 3.17 s | 10 copies |
+| Bisect over 6 saves, 4 checks | 12.7 s | 13.1 s | 5 runs |
+| Blame, 50 to 140 requests replayed | 4.4 s | 5.0 s | 5 runs |
+
+Blame named the right request in all 5. "Frozen" is the longest time without an answer around a save, asking
+again 10 ms after each answer. The raw times are in [bench/results/times.jsonl](bench/results/times.jsonl), and
+`bench/times.ts report` prints this table.
+
+Earlier measurements, most from before copies had a network of their own:
 
 | | |
 | - | - |
@@ -371,7 +393,7 @@ normal network are only delayed.
 
 ## Team
 
-Mahrez, Emma and Wiz.
+Mahrez.
 
 ## License
 
