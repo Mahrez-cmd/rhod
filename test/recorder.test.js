@@ -86,6 +86,16 @@ test('after a crash it takes in its lost saves and drops those that are gone', a
   assert.ok(points().some((x) => x.id === 'pnt_x'));
 });
 
+test('a pid file left by a crash does not block, even when something else of rewind has that pid', async (t) => {
+  const other = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)', 'rewind.ts', 'page']);
+  t.after(() => other.kill());
+  fs.mkdirSync(path.join(dir, 'run'));
+  put('run/recorder.pid', String(other.pid));
+  const p = start('--keep', '5');
+  await until(() => saved(p) >= 1);
+  await ctrlC(p);
+});
+
 test('one recorder at a time, clear errors, and a storage warning', async () => {
   const p = start('--keep', '60');
   await until(() => saved(p) >= 1);

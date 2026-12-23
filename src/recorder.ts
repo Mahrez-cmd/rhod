@@ -183,8 +183,11 @@ function lock(file: string): () => void {
   if (fs.existsSync(file)) {
     const pid = Number(fs.readFileSync(file, 'utf8'));
     let running = false;
-    // The name check: after a restart of the laptop, another program can have that pid.
-    try { running = fs.readFileSync(`/proc/${pid}/cmdline`, 'utf8').includes('rewind'); } catch { /* not running */ }
+    // The name check: after a restart of the laptop, another program can have that pid, rewind page included.
+    try {
+      const words = fs.readFileSync(`/proc/${pid}/cmdline`, 'utf8').split('\0');
+      running = words.includes('record') && words.some((w) => w.includes('rewind'));
+    } catch { /* not running */ }
     if (running) throw new Error(`a recorder is already running (process ${pid})`);
   }
   fs.writeFileSync(file, String(process.pid));
