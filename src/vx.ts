@@ -49,6 +49,14 @@ export async function machineId(name: string): Promise<string> {
   return found[0].id;
 }
 
+/** Where a machine answers on the cluster's network. */
+export async function machineAddress(id: string): Promise<string> {
+  const { shape } = await vx(['machine', 'get', id]);
+  const address = shape.devices.find((d: any) => d.kind === 'net')?.address;
+  if (!address) throw new Error('the machine has no network address');
+  return address;
+}
+
 /** The cluster's worker, with its memory and pool sizes in bytes. */
 export async function worker(): Promise<{ memoryTotal: number; memoryInUse: number; poolFree: number }> {
   const { members } = await vx(['node', 'list']);

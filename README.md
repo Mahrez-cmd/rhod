@@ -68,6 +68,8 @@ Ctrl-C stops the recorder. Then:
 | `--machine` | required | name or id |
 | `--every` | `5s` | time between saves |
 | `--keep` | `60` | how many saves to keep |
+| `--proxy` | off | a port on this computer; see below |
+| `--port` | `8080` | where the app listens in the machine, for `--proxy` |
 
 The list of saves is `run/timeline.json`, oldest first. `askedAt` and `readyAt` are in milliseconds.
 A save that Virtax refuses twice, or that is not ready within 30 s, is listed as `failed`. Only points
@@ -77,6 +79,31 @@ in line with the cluster.
 A save can take as much pool space as the machine has memory. For a 1 GB machine we saw from 0.3 GB, just
 after it was made, to 1 GB, after hours of use.
 Choose `--keep` to fit; `rewind record` warns when it may not.
+
+#### Saving on an error
+
+    rewind record --machine tinybank --proxy 8081
+    demo/load.ts --url http://127.0.0.1:8081
+    curl http://127.0.0.1:8081/verify
+
+With `--proxy`, the recorder also passes HTTP requests on to the app, and saves the machine as soon as the
+app answers one with 500 or above. The timer goes on as before. `rewind list` shows what the error was:
+
+      1  2026-12-23 00:32:32.567  ready
+      2  2026-12-23 00:32:36.723  ready  500 on GET /verify
+
+The last 3 of these saves, each with the save before it, are kept on top of `--keep`. So a bug can still be
+found with `rewind bisect` and `rewind blame` long after it happened, if the error showed before the next
+save on the timer.
+
+- A request that goes on failing is saved once, and again only after it has worked in between. There is at
+  most one such save per `--every`.
+- Only errors that pass through the proxy count. tinybank answers the bad transfer itself with 200; it is
+  `/verify` that fails, so something has to ask for it.
+- The answer is not held back for the save, and a save already in progress is finished first, so a few more
+  requests may get in.
+- If the app does not answer at all, the proxy returns 502 and nothing is saved.
+- It listens on 127.0.0.1 only, and does not do HTTPS or WebSockets.
 
 ### rewind open, resume, close
 
@@ -173,7 +200,7 @@ Balances are written to `/data/ledger.json` after every change. A restart begins
 ## Tests
 
     npm test             # no cluster needed
-    npm run test:live    # against the running tinybank, about 15 minutes; resets it
+    npm run test:live    # against the running tinybank, about 17 minutes; resets it
 
 ## Results
 
@@ -189,6 +216,7 @@ Measured on one node in VirtualBox on a laptop, so with nested virtualization.
 | Bisect over 37 saves, 1 GB machine | 7 checks, 34 to 40 s |
 | Bisect over 60 saves, 1 GB machine, 10 runs | 8 checks, 35.5 s median, 43.2 s slowest |
 | The same with `--ways 4`, 10 runs | 12 checks in 4 rounds, 42.5 s median, 80.5 s slowest |
+| Save on an error, 1 GB machine | asked for 0.2 s after the bad transfer was sent, with `/verify` asked 5 times a second |
 | Blame, 5 rounds with the bug at a random seq | right 5 times of 5; 7 s to replay up to 89 requests |
 | 2 minutes of recording under load, 1 GB machine | 24 saves, 1,282 health checks, none failed, slowest 1.5 s |
 
@@ -211,7 +239,7 @@ normal network are only delayed.
     setup.sh     checks the requirements
     demo.sh      the whole story in one command
     bin/         the rewind command
-    src/         recorder, copies, bisect, blame, timeline, Virtax client
+    src/         recorder, proxy, copies, bisect, blame, timeline, Virtax client
     demo/        tinybank and the load generator
     scripts/     create, reset and remove the tinybank machine
     test/        unit tests; test/live needs a cluster

@@ -13,6 +13,7 @@ const FILE = process.env.REWIND_TIMELINE ?? join(import.meta.dirname, '../run/ti
 const LOG = join(import.meta.dirname, '../run/requests.jsonl');
 const HELP = `Usage:
   rewind record --machine NAME [--every 5s] [--keep 60]   save the machine on a timer; Ctrl-C stops
+                [--proxy 8081] [--port 8080]            --proxy: also save it when the app answers 500 or above
   rewind list                                             show the saves, oldest first
   rewind open --at 14:02:06 | --index N [--freeze]        start a copy from the last save at or before a time, or save N
   rewind resume COPY                                      let a frozen copy run
@@ -37,7 +38,7 @@ function list(saves: Save[]) {
   if (!saves.length) return console.log('No saves.');
   const w = String(saves.length).length < 3 ? 3 : String(saves.length).length;
   console.log(`${'#'.padStart(w)}  ${'TIME'.padEnd(23)}  STATUS`);
-  saves.forEach((s, i) => console.log(`${String(i + 1).padStart(w)}  ${time(s.askedAt)}  ${s.status}`));
+  saves.forEach((s, i) => console.log(`${String(i + 1).padStart(w)}  ${time(s.askedAt)}  ${s.status}${s.error ? `  ${s.error}` : ''}`));
 }
 
 /** Aborts on Ctrl-C, so that work in hand can be finished or cleaned up. */
@@ -169,11 +170,18 @@ async function main() {
   if (command === 'record') {
     const { values: v } = parseArgs({ args, options: {
       machine: { type: 'string' }, every: { type: 'string', default: '5s' }, keep: { type: 'string', default: '60' },
+      proxy: { type: 'string' }, port: { type: 'string', default: '8080' },
     } });
     const keep = Number(v.keep);
     if (!v.machine) throw new Error('--machine is needed');
     if (!Number.isInteger(keep) || keep < 1) throw new Error('--keep must be a whole number from 1');
-    return record({ machine: v.machine, everyMs: duration(v.every!), keep, file: FILE, stop: onStop('stopping, after the save in hand') });
+    const port = (name: string, text: string) => {
+      const n = Number(text);
+      if (!Number.isInteger(n) || n < 1 || n > 65535) throw new Error(`--${name} must be a port, from 1 to 65535`);
+      return n;
+    };
+    const proxy = v.proxy === undefined ? undefined : { listen: port('proxy', v.proxy), port: port('port', v.port!) };
+    return record({ proxy, machine: v.machine, everyMs: duration(v.every!), keep, file: FILE, stop: onStop('stopping, after the save in hand') });
   }
   console.log(HELP);
   if (command && command !== 'help' && command !== '--help') process.exitCode = 2;

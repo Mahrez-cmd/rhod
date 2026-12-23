@@ -9,6 +9,7 @@ export type Save = {
   askedAt: number;        // ms, laptop clock, just before asking for the save
   readyAt: number | null; // ms, laptop clock; null when it failed, or was ready while rewind was not running
   status: 'ready' | 'failed';
+  error?: string;         // "500 on GET /verify", when it was taken because of that answer
 };
 
 /** What the last bisect found, kept beside the timeline for rewind blame. */

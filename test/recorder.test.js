@@ -3,6 +3,7 @@ const { test, beforeEach, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 const { spawn, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
+const http = require('node:http');
 const os = require('node:os');
 const path = require('node:path');
 const { setTimeout: sleep } = require('node:timers/promises');
@@ -93,4 +94,102 @@ test('one recorder at a time, clear errors, and a storage warning', async () => 
   assert.match(run('record', '--machine', 'bank', '--every', 'soon').stderr, /--every/);
   assert.match(run('record', '--machine', 'bank', '--keep', '0').stderr, /--keep/);
   await ctrlC(p);
+});
+
+/** An app on this computer, and a free port for the proxy. `broken` holds the paths that answer 500. */
+async function appBehindProxy(t) {
+  const broken = new Set();
+  const app = http.createServer(async (req, res) => {
+    let text = '';
+    for await (const d of req) text += d;
+    if (req.url === '/cut') { res.writeHead(200, { 'content-length': '10' }).write('half'); return setTimeout(() => res.destroy(), 50); }
+    res.writeHead(broken.has(req.url.split('?')[0]) ? 500 : 200, { 'x-app': 'yes' }).end(`${req.method} ${req.url} ${text}`);
+  });
+  await new Promise((ok) => app.listen(0, '127.0.0.1', ok));
+  t.after(() => { app.closeAllConnections(); app.close(); });
+  const spare = http.createServer().listen(0, '127.0.0.1');
+  await new Promise((ok) => spare.on('listening', ok));
+  const listen = spare.address().port;
+  await new Promise((ok) => spare.close(ok));
+  env.FAKE_ADDRESS = '127.0.0.1';
+  const url = `http://127.0.0.1:${listen}`;
+  return { app, broken, listen, url, args: ['--proxy', String(listen), '--port', String(app.address().port)],
+    get: async (p, init) => { const r = await fetch(url + p, init); return { status: r.status, app: r.headers.get('x-app'), text: await r.text() }; } };
+}
+const errors = () => timeline().filter((s) => s.error);
+
+test('--proxy passes requests on and saves once when a request begins to fail', async (t) => {
+  const { broken, args, get } = await appBehindProxy(t);
+  const p = start('--every', '1m', '--keep', '5', ...args); // the last --every counts
+  await until(() => saved(p) >= 1);
+  assert.deepEqual(await get('/transfer?a=1', { method: 'POST', body: 'hello' }), { status: 200, app: 'yes', text: 'POST /transfer?a=1 hello' });
+  await assert.rejects(get('/cut'));
+  assert.equal(errors().length, 0);
+
+  broken.add('/verify');
+  assert.deepEqual(await get('/verify?x=1'), { status: 500, app: 'yes', text: 'GET /verify?x=1 ' });
+  await until(() => saved(p) >= 2);
+  for (let i = 0; i < 5; i++) await get('/verify');
+  await ctrlC(p);
+  assert.deepEqual(timeline().map((s) => [s.status, s.error]), [['ready', undefined], ['ready', '500 on GET /verify']]);
+  assert.match(p.text, /because of 500 on GET \/verify/);
+  const { stdout } = spawnSync(REWIND, ['list'], { env, encoding: 'utf8' });
+  assert.match(stdout, /2  [\d-]+ [\d:.]+  ready  500 on GET \/verify\n$/);
+});
+
+test('an error save and the one before it outlive --keep, and a repaired request is saved when it fails again', async (t) => {
+  const { broken, args, get } = await appBehindProxy(t);
+  const p = start('--keep', '2', ...args);
+  await until(() => saved(p) >= 2);
+  broken.add('/verify');
+  await get('/verify');
+  await until(() => errors().length === 1);
+  const [before, error] = timeline().slice(timeline().findIndex((s) => s.error) - 1);
+  const n = saved(p);
+  await until(() => saved(p) >= n + 4);
+  await get('/verify'); // still broken: no second save
+  assert.equal(errors().length, 1);
+  assert.deepEqual(timeline().slice(0, 2).map((s) => s.point), [before.point, error.point]);
+
+  broken.clear();
+  await get('/verify');
+  broken.add('/verify');
+  await get('/verify');
+  await until(() => errors().length === 2);
+  await ctrlC(p);
+  const t2 = timeline();
+  assert.deepEqual(t2.map((s) => s.askedAt), t2.map((s) => s.askedAt).sort());
+  assert.deepEqual(points().map((x) => x.id), t2.map((s) => s.point));
+});
+
+test('an error whose save fails is tried again at the next error', async (t) => {
+  const { broken, args, get } = await appBehindProxy(t);
+  put('plan', 'ok\nnever-ready\nok');
+  const p = start('--every', '3s', '--keep', '5', ...args);
+  await until(() => saved(p) >= 1);
+  broken.add('/verify');
+  await until(() => { get('/verify').catch(() => {}); return errors().some((s) => s.status === 'ready'); });
+  await ctrlC(p);
+  assert.deepEqual(errors().map((s) => s.status), ['failed', 'ready']);
+});
+
+test('--proxy: 502 when the app is gone, without a save, and clear errors for ports', async (t) => {
+  const { app, listen, args, get } = await appBehindProxy(t);
+  const p = start('--every', '1m', ...args);
+  await until(() => saved(p) >= 1);
+  app.closeAllConnections();
+  await new Promise((ok) => app.close(ok));
+  const r = await get('/verify');
+  assert.equal(r.status, 502);
+  assert.match(r.text, /no answer from the app/);
+  await ctrlC(p);
+  assert.equal(timeline().length, 1);
+
+  const other = http.createServer().listen(listen, '127.0.0.1');
+  await new Promise((ok) => other.on('listening', ok));
+  t.after(() => other.close());
+  const run = (...a) => spawnSync(REWIND, ['record', '--machine', 'bank', ...a], { env, encoding: 'utf8' });
+  assert.match(run('--proxy', String(listen)).stderr, /port \d+ is in use/);
+  assert.ok(!fs.existsSync(path.join(dir, 'run/recorder.pid')));
+  assert.match(run('--proxy', 'x').stderr, /--proxy must be a port/);
 });

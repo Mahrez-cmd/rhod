@@ -1,44 +1,83 @@
-// The recorder: saves a machine on a timer and removes the oldest saves.
+// The recorder: saves a machine on a timer, and when the app answers with an error, and removes
+// the oldest saves.
 import * as fs from 'node:fs';
 import { dirname, join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { startProxy } from './proxy.ts';
 import { readTimeline, writeTimeline, type Save } from './timeline.ts';
-import { machineId, MISSING, NOT_NOW, vx, VxError, worker } from './vx.ts';
+import { machineAddress, machineId, MISSING, NOT_NOW, vx, VxError, worker } from './vx.ts';
 
 const LABEL = 'rewind=record'; // marks the points that this recorder made
+const ERRORS_KEPT = 3; // error saves that outlive --keep, each with the save before it
 const READY_LIMIT = Number(process.env.REWIND_READY_LIMIT_MS ?? 30_000);
 
-export type RecordOptions = { machine: string; everyMs: number; keep: number; file: string; stop: AbortSignal };
+export type RecordOptions = { machine: string; everyMs: number; keep: number; file: string; stop: AbortSignal; proxy?: { listen: number; port: number } };
 
 const say = (text: string) => console.log(`${new Date().toLocaleTimeString('en-GB')}  ${text}`);
 
-export async function record({ machine, everyMs, keep, file, stop }: RecordOptions) {
+export async function record({ machine, everyMs, keep, file, stop, proxy }: RecordOptions) {
   const id = await machineId(machine);
   const unlock = lock(join(dirname(file), 'recorder.pid'));
+  let stopProxy: Awaited<ReturnType<typeof startProxy>> | undefined;
   try {
     const prefix = `rw-${machine}-`;
     let saves = await reconcile(readTimeline(file), prefix);
     const store = () => writeTimeline(file, saves);
     store();
-    await warnIfTooBig(id, keep, saves.length);
+    await warnIfTooBig(id, keep + (proxy ? 2 * ERRORS_KEPT : 0), saves.length);
     say(`saving ${machine} every ${everyMs / 1000} s, keeping ${keep}; Ctrl-C to stop`);
+
+    let last: Promise<unknown> = Promise.resolve();
+    const add = (error?: string): Promise<Save> => {
+      const mine = last.then(async () => { // one at a time, so the timeline stays in order
+        const save = await take(id, prefix);
+        if (error) save.error = error;
+        saves.push(save);
+        store(); // before any removal: the file never misses a save that exists
+        if (save.status === 'ready') {
+          saves = await prune(saves, keep, store);
+          say(`saved ${save.name}, ready in ${save.readyAt! - save.askedAt} ms; ${saves.filter((s) => s.status === 'ready').length} kept${error ? `; because of ${error}` : ''}`);
+        }
+        return save;
+      });
+      last = mine.catch(() => {}); // whoever asked for it hears of the failure
+      return mine;
+    };
+    if (proxy) {
+      const onAnswer = saveOnError(add, everyMs, stop);
+      stopProxy = await startProxy({ listen: proxy.listen, host: await machineAddress(id), port: proxy.port, onAnswer });
+      say(`send requests to http://127.0.0.1:${proxy.listen} to have errors saved too`);
+    }
 
     let next = performance.now();
     while (!stop.aborted) {
-      const save = await take(id, prefix);
-      saves.push(save);
-      store(); // before any removal: the file never misses a save that exists
-      if (save.status === 'ready') {
-        saves = await prune(saves, keep, store);
-        say(`saved ${save.name}, ready in ${save.readyAt! - save.askedAt} ms; ${saves.filter((s) => s.status === 'ready').length} kept`);
-      }
+      await add();
       next += everyMs;
       // After a slow save, wait for the next regular moment; no burst to catch up.
       while (next < performance.now()) next += everyMs;
       await sleep(next - performance.now(), undefined, { signal: stop }).catch(() => {});
     }
+    await stopProxy?.();
+    await last;
     say(`stopped; ${saves.filter((s) => s.status === 'ready').length} saves in ${file}`);
-  } finally { unlock(); }
+  } finally { await stopProxy?.(0); unlock(); }
+}
+
+/** Decides which answers are worth a save: the first error of a request that was fine before,
+ *  and no more than one per `gapMs`. A page that goes on failing is not saved again and again. */
+function saveOnError(add: (error: string) => Promise<Save>, gapMs: number, stop: AbortSignal) {
+  const failing = new Set<string>();
+  let quietUntil = 0;
+  return (request: string, status: number) => {
+    if (status < 500) { failing.delete(request); return; }
+    if (failing.has(request) || performance.now() < quietUntil || stop.aborted) return;
+    failing.add(request);
+    quietUntil = performance.now() + gapMs;
+    const error = `${status} on ${request}`;
+    add(error).then(
+      (save) => { if (save.status === 'failed') failing.delete(request); }, // so the next error tries again
+      (e) => { failing.delete(request); say(`could not save after ${error}: ${e.message}`); });
+  };
 }
 
 async function take(id: string, prefix: string): Promise<Save> {
@@ -85,16 +124,22 @@ async function removePoint(point: string): Promise<boolean> {
   }
 }
 
-/** Remove the oldest ready saves beyond `keep`, and forget failed ones older than what is left. */
+/** Remove the oldest ready saves beyond `keep`, except the last few error saves and the save before
+ *  each, and forget failed ones from before the `keep` newest. */
 async function prune(saves: Save[], keep: number, store: () => void): Promise<Save[]> {
-  const extra = saves.filter((s) => s.status === 'ready').slice(0, -keep);
+  const ready = saves.filter((s) => s.status === 'ready');
+  const spared = new Set(ready.filter((s) => s.error).slice(-ERRORS_KEPT).flatMap((s) => [s, ready[ready.indexOf(s) - 1]]));
+  const extra = ready.slice(0, -keep).filter((s) => !spared.has(s));
   for (const s of extra) {
     if (!await removePoint(s.point!)) continue; // stays listed, so the next round tries again
     saves.splice(saves.indexOf(s), 1);
     store();
   }
-  const oldest = saves.findIndex((s) => s.status === 'ready');
-  if (oldest > 0) { saves.splice(0, oldest); store(); }
+  const oldest = saves.indexOf(ready.slice(-keep)[0]);
+  const left = saves.filter((s, i) => s.status === 'ready' || i > oldest);
+  if (left.length === saves.length) return saves;
+  saves.splice(0, saves.length, ...left);
+  store();
   return saves;
 }
 
