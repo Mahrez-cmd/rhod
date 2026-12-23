@@ -12,10 +12,14 @@ export type Save = {
   error?: string;         // "500 on GET /verify", when it was taken because of that answer
 };
 
-/** What the last bisect found, kept beside the timeline for rewind blame. */
-export type Found = { good: string; bad: string }; // point ids
+/** The last bisect, kept beside the timeline for rewind blame and the page. Points by id; good
+ *  and bad are missing until it is done. */
+export type Found = { good?: string; bad?: string; checks?: { point: string; healthy: boolean }[] };
+/** What the last blame named, and the two saves it looked between. */
+export type Blamed = { good: string; bad: string; request: { seq: number; sentAt: number; body: unknown } | null };
 
 export const foundFile = (timeline: string) => join(dirname(timeline), 'bisect.json');
+export const blameFile = (timeline: string) => join(dirname(timeline), 'blame.json');
 
 export function readTimeline(file: string): Save[] {
   if (!fs.existsSync(file)) return [];
@@ -23,6 +27,10 @@ export function readTimeline(file: string): Save[] {
 }
 
 export function writeTimeline(file: string, saves: Save[]) { writeJson(file, saves); }
+
+export function readJson<T>(file: string): T | null {
+  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
+}
 
 /** Written whole and then moved into place, so a crash never leaves half a file. */
 export function writeJson(file: string, value: unknown) {

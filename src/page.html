@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'">
+<title>rewind</title>
+<style>
+  :root { color-scheme: light dark; --bg: #fff; --text: #191919; --soft: #666; --line: #ddd; --dot: #b4b4b4; --range: #e4e4e4; --good: #0aac23; --bad: #dc3c3d; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #191919; --text: #efefef; --soft: #9c9c9c; --line: #3a3a3a; --dot: #6a6a6a; --range: #383838; } }
+  body { margin: 0 auto; max-width: 1080px; padding: 40px 24px; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+  h1 { margin: 0; font-size: 28px; line-height: 1.25; text-wrap: balance; }
+  p { margin: 6px 0 0; color: var(--soft); }
+  code { font: 14px ui-monospace, monospace; color: var(--text); overflow-wrap: anywhere; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 32px 0 12px; font-size: 14px; color: var(--soft); }
+  .legend span { display: flex; align-items: center; gap: 6px; }
+  .scroll { overflow-x: auto; }
+  #chart { display: grid; grid-template-columns: 190px 1fr; align-items: center; min-width: 640px; }
+  .name { font-size: 14px; color: var(--soft); }
+  .row { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); height: 26px; align-items: center; justify-items: center; }
+  .saves { height: 44px; }
+  .mark { display: grid; place-items: center; box-sizing: border-box; width: 12px; height: 12px; border-radius: 50%; background: var(--dot); color: #fff; font: 700 11px/1 system-ui, sans-serif; }
+  .mark.healthy, .mark.broken { width: 18px; height: 18px; }
+  .mark.healthy { background: var(--good); } .mark.healthy::before { content: "✓"; }
+  .mark.broken { background: var(--bad); } .mark.broken::before { content: "✕"; }
+  .mark.failed { background: none; border: 2px solid var(--dot); }
+  .mark.error { outline: 2px solid var(--text); outline-offset: 2px; }
+  .save { all: unset; box-sizing: border-box; display: grid; place-items: center; width: 100%; height: 40px; border-radius: 6px; cursor: pointer; }
+  .save:hover, .save[aria-pressed=true] { background: var(--range); }
+  .save:focus-visible, button:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
+  .range { grid-row: 1; align-self: center; justify-self: stretch; height: 6px; border-radius: 3px; background: var(--range); }
+  .row > .mark { grid-row: 1; z-index: 1; }
+  .ends { display: flex; justify-content: space-between; font-size: 13px; color: var(--soft); font-variant-numeric: tabular-nums; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-height: 40px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .bar > span { flex: 1 1 320px; }
+  .button { font: inherit; font-size: 15px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 6px; background: none; color: inherit; cursor: pointer; white-space: nowrap; }
+  .button:hover { border-color: var(--text); } .button:disabled { opacity: .5; cursor: default; }
+  details { margin-top: 28px; } summary { cursor: pointer; color: var(--soft); }
+  table { border-collapse: collapse; margin-top: 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
+  td, th { padding: 4px 20px 4px 0; text-align: left; border-bottom: 1px solid var(--line); font-weight: 400; } th { color: var(--soft); }
+  [hidden] { display: none !important; }
+</style>
+<h1 id="title"></h1>
+<p id="under"></p>
+<div class="legend">
+  <span><i class="mark"></i>save</span>
+  <span><i class="mark healthy"></i>checked, healthy</span>
+  <span><i class="mark broken"></i>checked, broken</span>
+  <span id="errorKey"><i class="mark error"></i>saved because of an error</span>
+  <button class="button" id="play" style="margin-left:auto">Replay the search</button>
+</div>
+<div class="scroll"><div id="chart"></div></div>
+<div class="bar"><span id="about" role="status">Click a save to go back to it.</span><button class="button" id="open" hidden>Open a copy</button><button class="button" id="close" hidden>Close the copy</button></div>
+<details><summary>All saves as a table</summary><table id="table"></table></details>
+<script type="application/json" id="data">DATA</script>
+<script>
+const live = LIVE; // served by rewind page, so copies can be opened and the data changes
+let data = JSON.parse(document.getElementById('data').textContent);
+let shown = Infinity, picked = null, copy = null, busy = false, timer = null; // shown: how many checks to draw
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const time = (ms, long) => new Date(ms).toLocaleTimeString('en-GB') + (long ? '.' + String(new Date(ms).getMilliseconds()).padStart(3, '0') : '');
+const word = (healthy) => healthy ? 'healthy' : 'broken';
+
+function draw() {
+  const { saves, blame } = data, n = saves.length;
+  const steps = data.steps.slice(0, shown), all = shown >= data.steps.length;
+  $('title').textContent = !n ? 'No saves yet'
+    : all && blame && data.good ? `Request ${blame.seq} broke ${data.machine}`
+    : all && data.good ? `${data.machine} broke between save ${data.good} and save ${data.bad}`
+    : data.steps.length ? `Looking for the moment ${data.machine} broke` : `${n} saves of ${data.machine}`;
+  const under = $('under'); under.textContent = '';
+  if (all && blame && data.good) {
+    under.append(`Sent at ${time(blame.sentAt, true)}, between save ${data.good} and save ${data.bad}: `, el('code', '', JSON.stringify(blame.body)));
+  } else if (steps.length) under.textContent = `${steps.length} of ${n} saves checked.`;
+  else if (n) under.textContent = `From ${time(saves[0].at)} to ${time(saves[n - 1].at)}.`;
+
+  const chart = $('chart'), focus = document.activeElement?.dataset?.n;
+  chart.textContent = ''; chart.style.setProperty('--n', Math.max(n, 1));
+  const line = (name, cls = '') => { const r = el('div', 'row ' + cls); chart.append(el('div', 'name', name), r); return r; };
+  const known = new Map(steps.map((s) => [s.save, s.healthy]));
+  const main = line('Saves', 'saves');
+  for (const s of saves) {
+    const b = el('button', 'save'), checked = known.has(s.n) ? word(known.get(s.n)) : '';
+    b.append(el('i', ['mark', checked, s.ready ? '' : 'failed', s.error ? 'error' : ''].join(' ')));
+    b.dataset.n = s.n; b.title = `Save ${s.n}, ${time(s.at, true)}${checked && ', ' + checked}${s.error ? ', ' + s.error : ''}`;
+    b.setAttribute('aria-label', b.title); b.setAttribute('aria-pressed', picked === s.n);
+    b.onclick = () => { picked = s.n; copy = null; draw(); };
+    main.append(b);
+    if (focus === String(s.n)) b.focus();
+  }
+  if (n) { const ends = el('div', 'ends'); ends.append(el('span', '', time(saves[0].at)), el('span', '', time(saves[n - 1].at))); chart.append(el('div'), ends); }
+  // One line for each check: where the moment can still be after it.
+  let low = 1, high = n;
+  steps.forEach((s, i) => {
+    if (s.healthy) low = Math.max(low, s.save); else high = Math.min(high, s.save);
+    const r = line(`Check ${i + 1}: save ${s.save} ${word(s.healthy)}`);
+    const range = el('i', 'range'); range.style.gridColumn = `${low} / ${high + 1}`;
+    const mark = el('i', 'mark ' + word(s.healthy)); mark.style.gridColumn = s.save;
+    r.append(range, mark);
+  });
+
+  $('play').hidden = !data.good; $('play').disabled = timer !== null;
+  $('errorKey').hidden = !saves.some((s) => s.error);
+  const s = saves[picked - 1];
+  if (s && !busy && !copy) {
+    $('about').textContent = `Save ${s.n}, ${time(s.at, true)}${s.error ? ', saved because of ' + s.error : ''}.${s.ready ? '' : ' It failed, so it cannot be opened.'}`;
+    if (!live && s.ready) $('about').append(' Go back to it with ', el('code', '', `rewind open --index ${s.n}`));
+  }
+  $('open').hidden = !live || !s || !s.ready || !!copy; $('open').disabled = busy;
+  $('close').hidden = !copy; $('close').disabled = busy;
+
+  const table = $('table'); table.textContent = '';
+  const tr = (tag, cells) => { const r = el('tr'); for (const c of cells) r.append(el(tag, '', c)); table.append(r); };
+  tr('th', ['Save', 'Time', 'Status', 'Check', 'Error']);
+  for (const s of saves) tr('td', [s.n, time(s.at, true), s.ready ? 'ready' : 'failed', known.has(s.n) ? word(known.get(s.n)) : '', s.error ?? '']);
+}
+
+$('play').onclick = () => {
+  shown = 0;
+  timer = setInterval(() => { shown++; if (shown > data.steps.length) { clearInterval(timer); timer = null; shown = Infinity; } draw(); }, 900);
+  draw();
+};
+
+async function ask(path, body, waiting) {
+  busy = true; $('about').textContent = waiting; draw();
+  try {
+    const r = await fetch(path, { method: 'POST', headers: { 'x-rewind': 'page' }, body: JSON.stringify(body) });
+    const answer = await r.json();
+    if (!r.ok) throw new Error(answer.error);
+    return answer;
+  } catch (e) { $('about').textContent = `That did not work: ${e.message}`; } finally { busy = false; }
+}
+$('open').onclick = async () => {
+  const save = data.saves[picked - 1], answer = await ask('/open', { point: save.point }, `Opening a copy of save ${save.n}…`);
+  if (!answer) { $('open').disabled = false; return; }
+  copy = answer;
+  $('about').textContent = `${copy.name} is running from save ${save.n}, at ${copy.address ?? 'no address'}. It started in ${(copy.startedInMs / 1000).toFixed(1)} s.`;
+  draw();
+};
+$('close').onclick = async () => {
+  const name = copy.name, answer = await ask('/close', { name }, `Closing ${name}…`);
+  if (!answer) { $('close').disabled = false; return; }
+  copy = null; picked = null; draw(); $('about').textContent = `Closed ${name}.`;
+};
+
+if (live) setInterval(async () => {
+  if (busy || timer) return;
+  try {
+    const next = await (await fetch('/data')).json();
+    if (JSON.stringify(next) === JSON.stringify(data)) return;
+    const point = data.saves[picked - 1]?.point; // rows move when old saves are removed
+    data = next; picked = data.saves.find((s) => s.point === point)?.n ?? null; draw();
+  } catch { /* rewind page was stopped */ }
+}, 1000);
+draw();
+</script>
+</html>

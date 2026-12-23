@@ -1,13 +1,13 @@
 #!/usr/bin/env -S node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON
-import * as fs from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { bisect, NothingBroken } from '../src/bisect.ts';
 import { blame } from '../src/blame.ts';
 import { close, open, parseTime, resume, saveAt, saveByIndex } from '../src/copies.ts';
 import { record } from '../src/recorder.ts';
+import { savePage, servePage } from '../src/page.ts';
 import { requestsBetween } from '../src/requests.ts';
-import { foundFile, readTimeline, writeJson, type Found, type Save } from '../src/timeline.ts';
+import { blameFile, foundFile, readJson, readTimeline, writeJson, type Blamed, type Found, type Save } from '../src/timeline.ts';
 
 const FILE = process.env.REWIND_TIMELINE ?? join(import.meta.dirname, '../run/timeline.json');
 const LOG = join(import.meta.dirname, '../run/requests.jsonl');
@@ -20,13 +20,20 @@ const HELP = `Usage:
   rewind close COPY | --all                               stop and remove a copy, or every copy
   rewind bisect [--from N] [--to N] [--path /verify]      find the two saves between which the machine broke
                 [--ways 4] [--port 8080] [--log FILE]           --ways: how many copies to check at once
-  rewind blame [--good N --bad N] [--send-to /transfer]   name the request that broke it, by replaying the log on a copy`;
+  rewind blame [--good N --bad N] [--send-to /transfer]   name the request that broke it, by replaying the log on a copy
+  rewind page [--port 8082] | --save FILE                 show the saves and the search in a browser, or save that as a file`;
 
 function duration(text: string): number {
   const m = /^(\d+(?:\.\d+)?)(ms|s|m)$/.exec(text);
   const ms = m ? Number(m[1]) * { ms: 1, s: 1000, m: 60_000 }[m[2] as 'ms' | 's' | 'm'] : NaN;
   if (!(ms >= 100)) throw new Error(`--every must be a time such as 5s or 1m, not ${text}`);
   return ms;
+}
+
+function portNumber(option: string, text: string): number {
+  const n = Number(text);
+  if (!Number.isInteger(n) || n < 1 || n > 65535) throw new Error(`--${option} must be a port, from 1 to 65535`);
+  return n;
 }
 
 function time(ms: number): string {
@@ -65,17 +72,20 @@ async function runBisect(all: Save[], from: number, to: number, { path, port, wa
   if (![from, to].every(Number.isInteger) || from < 1 || to > all.length || from > to) throw new Error('--from and --to must be rows of rewind list');
   const saves = all.slice(from - 1, to).filter((s) => s.status === 'ready');
   const started = performance.now();
-  let checks = 0;
+  const checks: NonNullable<Found['checks']> = [];
+  const store = (found: Found) => writeJson(foundFile(FILE), { ...found, checks });
+  store({});
   const found = await bisect({ saves, ways, path, port, stop, onRound: (round, copies) => {
     if (ways > 1) console.log(`round ${round}: ${copies} ${copies === 1 ? 'copy' : 'copies at once'}`);
   }, onCheck: ({ save, healthy, status }) => {
-    checks++;
+    checks.push({ point: save.point!, healthy });
+    store({}); // the page shows the search as it goes
     console.log(`save ${String(row(all, save)).padStart(3)}  ${time(save.askedAt)}  ${healthy ? 'healthy' : 'broken '}  (${status})`);
   } });
   const { good, bad } = found;
-  writeJson(foundFile(FILE), { good: good.point, bad: bad.point } as Found);
+  store({ good: good.point!, bad: bad.point! });
   console.log(`\nIt broke between save ${row(all, good)} (${time(good.askedAt)}) and save ${row(all, bad)} (${time(bad.askedAt)}).`);
-  console.log(`Checked ${checks} of ${saves.length} saves in ${ways > 1 ? `${found.rounds} rounds, ` : ''}${secondsSince(started)}.`);
+  console.log(`Checked ${checks.length} of ${saves.length} saves in ${ways > 1 ? `${found.rounds} rounds, ` : ''}${secondsSince(started)}.`);
   return found;
 }
 
@@ -87,11 +97,9 @@ async function pairForBlame(all: Save[], good: string | undefined, bad: string |
     if (pair.good.askedAt >= pair.bad.askedAt) throw new Error('--good must be an earlier save than --bad');
     return pair;
   }
-  if (fs.existsSync(foundFile(FILE))) {
-    const found: Found = JSON.parse(fs.readFileSync(foundFile(FILE), 'utf8'));
-    const [g, b] = [found.good, found.bad].map((p) => all.find((s) => s.point === p));
-    if (g && b) return { good: g, bad: b };
-  }
+  const found = readJson<Found>(foundFile(FILE));
+  const [g, b] = [found?.good, found?.bad].map((p) => all.find((s) => p && s.point === p));
+  if (g && b) return { good: g, bad: b };
   const pair = await runBisect(all, 1, all.length, where);
   console.log();
   return pair;
@@ -110,6 +118,8 @@ async function runBlame(good: string | undefined, bad: string | undefined, sendT
   console.log(`Replaying seq ${requests[0].seq} to ${requests.at(-1)!.seq} on a copy of save ${row(all, pair.good)} (${time(pair.good.askedAt)}).`);
   const started = performance.now();
   const { culprit, answer, replayed } = await blame({ good: pair.good, requests, sendTo, ...where });
+  writeJson(blameFile(FILE), { good: pair.good.point, bad: pair.bad.point,
+    request: culprit && { seq: culprit.seq, sentAt: culprit.sentAt, body: culprit.body } } as Blamed);
   if (culprit) {
     console.log(`\nSeq ${culprit.seq} broke the data, sent at ${time(culprit.sentAt)}:`);
     console.log(`  ${JSON.stringify(culprit.body)}`);
@@ -167,6 +177,11 @@ async function main() {
     } });
     return runBlame(v.good, v.bad, v['send-to']!, where(v));
   }
+  if (command === 'page') {
+    const { values: v } = parseArgs({ args, options: { port: { type: 'string', default: '8082' }, save: { type: 'string' } } });
+    if (v.save !== undefined) { savePage(FILE, v.save); return console.log(`wrote ${v.save}`); }
+    return servePage(FILE, portNumber('port', v.port!), onStop('stopping'));
+  }
   if (command === 'record') {
     const { values: v } = parseArgs({ args, options: {
       machine: { type: 'string' }, every: { type: 'string', default: '5s' }, keep: { type: 'string', default: '60' },
@@ -175,12 +190,7 @@ async function main() {
     const keep = Number(v.keep);
     if (!v.machine) throw new Error('--machine is needed');
     if (!Number.isInteger(keep) || keep < 1) throw new Error('--keep must be a whole number from 1');
-    const port = (name: string, text: string) => {
-      const n = Number(text);
-      if (!Number.isInteger(n) || n < 1 || n > 65535) throw new Error(`--${name} must be a port, from 1 to 65535`);
-      return n;
-    };
-    const proxy = v.proxy === undefined ? undefined : { listen: port('proxy', v.proxy), port: port('port', v.port!) };
+    const proxy = v.proxy === undefined ? undefined : { listen: portNumber('proxy', v.proxy), port: portNumber('port', v.port!) };
     return record({ proxy, machine: v.machine, everyMs: duration(v.every!), keep, file: FILE, stop: onStop('stopping, after the save in hand') });
   }
   console.log(HELP);
