@@ -3,12 +3,48 @@
 A dashcam for virtual machines. rewind saves a running [Virtax](https://docs.virtax.dev) machine every
 few seconds, memory and disk together, so that you can go back to the moment before a bug.
 
-    ./setup.sh && ./demo.sh
+    ./setup.sh && ./demo.sh        # about 5 minutes; ./demo.sh 600 is a short one
 
-The demo starts a small bank with a planted bug, records it for 3 minutes under load, notices that money
-has appeared from nowhere, finds the exact request that did it, and opens the bank as it was just before.
+Built from 21 to 23 December 2026, during the Virtax hackathon, by [Mahrez, Emma and Wiz](#team).
+
+## The story
+
+tinybank is a small bank: 10 accounts, 10,000 in all. Transfers move money around, so the total must never
+change. One afternoon it is 10,137. Nothing crashed, every request was answered with 200, and thousands of
+transfers have gone in since. Which one did it?
+
+rewind was recording. It opens copies of the bank from its saves, asks each whether the total is right, and
+after a handful of them knows the two saves between which it went wrong. Then it replays the requests of
+those few seconds on a copy, one at a time, and names the one:
+
+    Seq 277 broke the data, sent at 2026-12-23 00:49:33.076:
+      {"seq":277,"from":4,"to":2,"amount":137}
+    After it, /verify answered 500 {"ok":false,"total":10137,"expected":10000}
+
+The bank itself keeps running all the while, and a copy from just before the bug is one command away.
+`./demo.sh` plays this from start to end. The bug is planted: a transfer of exactly 137 from account 4 pays
+the receiver without charging the sender.
 
 ## How it works
+
+                requests
+                   |
+                   v
+            +--------------+   a save every 5 s: memory and disk
+            |   tinybank   |------------------------------------------.
+            |  (original)  |                                          |
+            +--------------+                                          v
+                   |            time -->   o   o   o   o   o   o   o   o   o
+                   |                       1   2   3   4   5   6   7   8   9
+         every request, with               |       |   |   |           |
+         its number and time              ok      ok  ok  BAD         BAD   <- bisect: a copy of
+                   |                                   |   |                   each save it checks
+                   v                                   |   |
+             request log ------ those from 4 to 5 -----+---'
+                                       |
+                                       v
+                          a copy of save 4, cut off from
+                          everything: replay one at a time   -->  "Seq 277 broke the data"
 
 1. `rewind record` captures a Virtax point (a snapshot with memory) on a timer and removes the oldest
    ones. The machine pauses for a fraction of a second per save.
@@ -19,15 +55,42 @@ has appeared from nowhere, finds the exact request that did it, and opens the ba
    names the one that broke it.
 6. Saves and requests share one clock, so for any save you know which requests came after it.
 
-The demo app is tinybank, a bank with 10 accounts whose total must always be 10,000. It has a bug
-planted on purpose: a transfer of exactly 137 from account 4 pays the receiver without charging the
-sender.
+### What it uses of Virtax
+
+rewind is a client of `vx`; it changes nothing in Virtax.
+
+| For | Commands |
+| - | - |
+| Saving | `vx machine capture`, `vx point wait`, `list`, `remove` |
+| Opening a copy | `vx point get`, `vx disk copy`, `vx disk wait`, `vx network create`, `vx machine create --point ... --net ... --egress eth0=none` |
+| In a copy | `vx machine exec` for a new machine id, `vx machine pause`, `resume`, `call` |
+| Removing a copy | `vx machine stop --force`, `vx machine remove --disks all`, `vx network remove` |
+| Checking for room | `vx node list`, `vx node get` |
+| Setting up tinybank | `vx disk from-image`, `vx machine fs write`, `vx machine tunnel`, `vx guest-service list` |
+
+### What is new
+
+Virtax can take a point of a running machine and start another machine from it. What rewind adds:
+
+- a recording: points on a timer and at the moment of an error, listed with their times, the old ones removed;
+- a search through running machines instead of through commits: `git bisect`, but for the state of a live
+  app, memory included;
+- the exact request, by replaying what was really sent from the last healthy moment on;
+- copies that are safe to poke at: cut off from the original, each other and the internet from their start,
+  with an identity of their own;
+- a page that shows the recording and how the search narrowed down.
 
 ## Setup
 
-You need Linux on x86-64, a Virtax 0.1.18 cluster with `vx` in `~/.local/bin`, `curl`, `jq` and `xz`. The
-scripts expect the API at `10.0.2.15` and its key in `~/virtax-one/.virtax-state/api-key`; set `VIRTAX_API`
-and `VIRTAX_API_KEY` to use another cluster.
+You need:
+
+- Linux on x86-64, with `curl`, `jq`, `tar` and `xz`
+- a Virtax 0.1.18 cluster, with `vx` in `~/.local/bin`
+- 2 GB of memory free on the worker, and up to 45 GB of its pool for the full demo
+- Node 22.18 or later; `setup.sh` gets it if it is missing
+
+The scripts expect the API at `10.0.2.15` and its key in `~/virtax-one/.virtax-state/api-key`; set
+`VIRTAX_API` and `VIRTAX_API_KEY` to use another cluster.
 
     git clone https://github.com/Mahrez-cmd/rewind && cd rewind
     ./setup.sh
@@ -56,7 +119,8 @@ machine exists. The first run takes about a minute longer, to prepare a disk wit
 
 A full run used about 10 GB of the pool in our tests and can need up to 45 GB. It also needs 2 GB of free
 memory. tinybank and its saves are left for
-you to look at; `scripts/remove-app.sh` removes them, and with `--all` the prepared disk too.
+you to look at; `scripts/remove-app.sh` removes them, and with `--all` the prepared disk too. To see the run
+as a picture, start `rewind page` afterwards.
 
 ## Usage
 
@@ -208,6 +272,18 @@ applied. The original machine is not touched and the copy is always removed.
 
 It takes `--path`, `--port`, `--log` and `--ways` like bisect, and `--send-to` (`/transfer`), where the requests go.
 
+### rewind page
+
+    rewind page                   # http://127.0.0.1:8082, or --port
+    rewind page --save run.html   # the same as one file, to send to somebody
+
+Every save is a dot. Under them is a line for each check of the last bisect, with the stretch in which the
+moment could still be, so you see it narrow down to two saves; "Replay the search" plays that again. Once
+`rewind blame` has run, the request it named is the title. Click a save to open a copy of it, and to close
+that copy again. The page follows a recording or a search while it is going on.
+
+It listens on 127.0.0.1 only. A saved file shows everything but cannot open copies.
+
 ### demo/load.ts
 
 | Option | Default | |
@@ -268,17 +344,34 @@ Details of the 256 MB measurements are in [bench/points/RESULTS.md](bench/points
 While a machine is being saved, `vx machine tunnel` refuses new connections. Open connections and the
 normal network are only delayed.
 
+## Limits
+
+- It needs a health check that tells right from wrong, and a machine that stays broken once it broke. A bug
+  that comes and goes, or that `/verify` does not see, is not found.
+- `rewind blame` needs a log like that of `demo/load.ts`: requests with a number, sent one at a time as POST
+  with a JSON body. The app has to ignore a number it has already applied. `rewind record --proxy` does not write such a log.
+- A bug that needs two requests at the same moment, or the time of day, may not show up in the replay.
+- The app stands still for a moment at every save; see [Results](#results). That may be too much for some.
+- It has only been tried with tinybank, on one worker, with machines of 256 MB and 1 GB.
+- A copy cannot reach a database or any other machine that the app depends on.
+- Storage limits how far back you can go: up to the machine's memory size per save.
+- The helper has not run on a real cluster yet.
+
 ## Layout
 
     setup.sh     checks the requirements
     demo.sh      the whole story in one command
     bin/         the rewind command
-    src/         recorder, proxy, copies, bisect, blame, timeline, Virtax client
+    src/         recorder, proxy, copies, bisect, blame, timeline, page, Virtax client
     demo/        tinybank and the load generator
     helper/      the program inside the machine
     scripts/     create, reset and remove the tinybank machine
     test/        unit tests; test/live needs a cluster
     bench/       benchmarks and their raw results
+
+## Team
+
+Mahrez, Emma and Wiz.
 
 ## License
 
