@@ -32,7 +32,16 @@ and `VIRTAX_API_KEY` to use another cluster.
     git clone https://github.com/Mahrez-cmd/rewind && cd rewind
     ./setup.sh
 
-`setup.sh` checks all of that and says what is missing. It puts Node from nodejs.org in `~/.local` if there
+To have the helper too, add it to `cluster.toml` before you install Virtax. It is optional; see
+[The helper](#the-helper).
+
+    [[cluster.guest_services]]
+    name = "rewind-helper"
+    image = "ghcr.io/mahrez-cmd/rewind-helper:0.1.0"
+    command = ["/rewind-helper"]
+    hooks = ["after-start-from-point"]
+
+`setup.sh` checks everything but the helper and says what is missing. It puts Node from nodejs.org in `~/.local` if there
 is none that runs TypeScript (Ubuntu's package does not), and links the `rewind` command into
 `~/.local/bin`. It does not use sudo, and there is nothing to `npm install`.
 
@@ -139,18 +148,12 @@ then stops the app, writes a new `/etc/machine-id`, and waits for `rewind` to sa
 or stay frozen. If nobody says so within 10 seconds, the app goes on. The original is never frozen.
 
 It is optional: without it, or when it does not answer, `rewind` does the same from outside. It has not run on
-a real cluster yet, only in its own tests. To add it, put it in an image that the cluster can download
-(`helper/Dockerfile`), and add this to `cluster.toml`:
-
-    [[cluster.guest_services]]
-    name = "rewind-helper"
-    image = "registry.example.com/rewind-helper:1"
-    command = ["/rewind-helper"]
-    hooks = ["after-start-from-point"]
-
-Then stop or hibernate every machine and run `virtax-install up cluster.toml`, which restarts the cluster's
-services. `scripts/start-app.sh` gives tinybank the helper when the cluster has it; for another machine use
+a real cluster yet, only in its own tests. [Setup](#setup) has the lines for `cluster.toml`. To add them to a
+cluster that is already there, stop or hibernate every machine first, and then run
+`virtax-install up cluster.toml`, which restarts the cluster's services. `scripts/start-app.sh` gives tinybank the helper when the cluster has it; for another machine use
 `vx machine services MACHINE rewind-helper`. Only saves made after that have it.
+
+The image, for x86-64, holds only the compiled program. The workflow `helper image` builds and publishes it.
 
 ### rewind bisect
 
