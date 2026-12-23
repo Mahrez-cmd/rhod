@@ -86,7 +86,8 @@ You need:
 
 - Linux on x86-64, with `curl`, `jq`, `tar` and `xz`
 - a Virtax 0.1.18 cluster, with `vx` in `~/.local/bin` or on the `PATH`
-- 2 GB of memory free on the worker, and up to 45 GB of its pool for the full demo
+- 2.5 GB of memory free on the worker, for tinybank, a copy of it and 0.5 GB to spare, and up to 45 GB of its
+  pool for the full demo
 - Node 22.18 or later; `setup.sh` gets it if it is missing
 
 The scripts expect the API at `10.0.2.15` and its key in `~/virtax-one/.virtax-state/api-key`; set
@@ -104,9 +105,10 @@ To have the helper too, add it to `cluster.toml` before you install Virtax. It i
     command = ["/rewind-helper"]
     hooks = ["after-start-from-point"]
 
-`setup.sh` checks everything but the helper and says what is missing. It puts Node from nodejs.org in `~/.local` if there
-is none that runs TypeScript (Ubuntu's package does not), and links the `rewind` command of this folder into
-`~/.local/bin`, in place of the link of another folder if there is one. It does not use sudo, and there is nothing to `npm install`.
+`setup.sh` checks everything but the helper, the free memory and the free storage, and says what is missing. It
+puts Node from nodejs.org in `~/.local` if there is none that runs TypeScript (Ubuntu's package does not), and
+links the `rewind` command of this folder into `~/.local/bin`, in place of the link of another folder if there
+is one. It does not use sudo, and there is nothing to `npm install`.
 
 ## Demo
 
@@ -117,10 +119,9 @@ Each run removes the tinybank of the run before, with its saves, and makes a new
 storage: Virtax keeps a layer of a machine's disk for every save, even a removed one, for as long as the
 machine exists. The first run takes about a minute longer, to prepare a disk with Node on it.
 
-A full run used about 10 GB of the pool in our tests and can need up to 45 GB. It also needs 2 GB of free
-memory. tinybank and its saves are left for
-you to look at; `scripts/remove-app.sh` removes them, and with `--all` the prepared disk too. To see the run
-as a picture, start `rewind page` afterwards.
+A full run used about 10 GB of the pool in our tests and can need up to 45 GB. It also needs 2.5 GB of free
+memory. tinybank and its saves are left for you to look at; `scripts/remove-app.sh` removes them, and with
+`--all` the prepared disk too. To see the run as a picture, start `rewind page` afterwards.
 
 ## Usage
 
@@ -221,8 +222,10 @@ or stay frozen. If nobody says so within 10 seconds, the app goes on. The origin
 It is optional: without it, or when it does not answer, `rewind` does the same from outside. It has not run on
 a real cluster yet, only in its own tests. [Setup](#setup) has the lines for `cluster.toml`. To add them to a
 cluster that is already there, stop or hibernate every machine first, and then run
-`virtax-install up cluster.toml`, which restarts the cluster's services. `scripts/start-app.sh` gives tinybank the helper when the cluster has it; for another machine use
-`vx machine services MACHINE rewind-helper`. Only saves made after that have it.
+`virtax-install up cluster.toml`, which restarts the cluster's services. With `version = "latest"` in that file
+it also updates Virtax when there is a newer release; put `version = "0.1.18"` there to stay on the one rewind
+was tested with. `scripts/start-app.sh` gives tinybank the helper when the cluster has it; for another machine
+use `vx machine services MACHINE rewind-helper`. Only saves made after that have it.
 
 The image, for x86-64, holds only the compiled program. The workflow `helper image` builds and publishes it.
 
