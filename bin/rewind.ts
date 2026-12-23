@@ -48,11 +48,18 @@ function list(saves: Save[]) {
   saves.forEach((s, i) => console.log(`${String(i + 1).padStart(w)}  ${time(s.askedAt)}  ${s.status}${s.error ? `  ${s.error}` : ''}`));
 }
 
-/** Aborts on Ctrl-C, so that work in hand can be finished or cleaned up. */
+/** Aborts on Ctrl-C, so that work in hand can be finished or cleaned up. A second Ctrl-C quits at once. */
 function onStop(message: string): AbortSignal {
   const stop = new AbortController();
   for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) {
-    process.on(s, () => { if (!stop.signal.aborted) console.log(`\n${message}`); stop.abort(); });
+    process.on(s, () => {
+      if (stop.signal.aborted) {
+        console.error('\nquitting now; rewind close --all removes any copy that is left');
+        process.exit(130);
+      }
+      console.log(`\n${message} (Ctrl-C again to quit at once)`);
+      stop.abort();
+    });
   }
   return stop.signal;
 }

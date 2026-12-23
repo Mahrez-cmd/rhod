@@ -30,6 +30,7 @@ function html(timeline: string, live: boolean): string {
 export function savePage(timeline: string, file: string) { fs.writeFileSync(file, html(timeline, false)); }
 
 export async function servePage(timeline: string, port: number, stop: AbortSignal) {
+  const mine = new Set<string>(); // copies opened from the page, removed when it stops
   const server = http.createServer(async (req, res) => {
     const reply = (status: number, type: string, body: string) => {
       res.writeHead(status, { 'content-type': type, 'cache-control': 'no-store' }).end(body);
@@ -49,11 +50,15 @@ export async function servePage(timeline: string, port: number, stop: AbortSigna
       const asked = JSON.parse(text);
       if (route === 'POST /close') {
         if (typeof asked.name !== 'string') return json(400, { error: 'which copy?' });
-        return json(200, await close(asked.name));
+        const closed = await close(asked.name);
+        mine.delete(asked.name);
+        return json(200, closed);
       }
       const save = readTimeline(timeline).find((s) => s.status === 'ready' && s.point === asked.point);
       if (!save) return json(404, { error: 'this save is gone' });
-      return json(200, await open(save, false));
+      const copy = await open(save, false);
+      mine.add(copy.name);
+      return json(200, copy);
     } catch (e) { json(500, { error: (explain(e) as Error).message }); }
   });
   await new Promise<void>((ok, no) => {
@@ -64,4 +69,7 @@ export async function servePage(timeline: string, port: number, stop: AbortSigna
   if (!stop.aborted) await new Promise((ok) => stop.addEventListener('abort', ok));
   server.closeIdleConnections();
   await new Promise((ok) => server.close(ok)); // a copy that is being opened is finished first
+  for (const name of mine) {
+    await close(name).then(() => console.log(`closed ${name}`), (e) => console.error(`could not close ${name}: ${(e as Error).message}`));
+  }
 }

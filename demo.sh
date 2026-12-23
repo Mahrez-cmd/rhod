@@ -34,8 +34,11 @@ echo "/verify: $(curl -s -m 20 "$BANK/verify")"
 
 step "Record it while $COUNT transfers go in"
 "$REWIND" record --machine tinybank --every 5s --keep $KEEP > "$OUT/record.txt" 2>&1 & REC=$!
+waited=0
 until grep -q ' saved rw-' "$OUT/record.txt"; do
   kill -0 $REC 2>/dev/null || { cat "$OUT/record.txt"; exit 1; }
+  # Every save failing would otherwise wait here for ever.
+  [ $((waited += 1)) -lt 300 ] || { echo "no save in 60 s:" >&2; cat "$OUT/record.txt"; exit 1; }
   sleep 0.2
 done
 demo/load.ts --count "$COUNT" > "$OUT/load.txt" 2>&1 & LOAD=$!

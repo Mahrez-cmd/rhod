@@ -71,6 +71,13 @@ test('open, freeze, resume and close touch only copies', () => {
   assert.deepEqual(read('networks.json').map((n) => n.name), ['rw-copy-8', 'mine']);
 });
 
+test('resume of a copy that runs already asks nothing of the machine', () => {
+  assert.equal(rewind(['open', '--index', '1']).status, 0);
+  const r = rewind(['resume', 'rw-copy-1']);
+  assert.equal(r.status, 0, r.stderr);
+  assert.doesNotMatch(fs.readFileSync(path.join(dir, 'calls'), 'utf8'), /machine resume/);
+});
+
 test('with the helper in the machine, it does the freeze and the machine id', () => {
   const calls = () => fs.readFileSync(path.join(dir, 'calls'), 'utf8');
   const has = { FAKE_HELPER: '{}' };
@@ -118,7 +125,7 @@ test('Ctrl-C while a copy starts removes it', async () => {
   while (!calls().includes('machine create')) await new Promise((ok) => setTimeout(ok, 20));
   p.kill('SIGINT');
   assert.equal(await done, 1);
-  assert.match(text, /removing the copy\nerror: stopped\n$/);
+  assert.match(text, /removing the copy \(Ctrl-C again to quit at once\)\nerror: stopped\n$/);
   assert.deepEqual(names(), ['bank', 'web-1']);
   assert.deepEqual(read('disks.json'), []);
   assert.deepEqual(read('networks.json'), []);

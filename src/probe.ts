@@ -22,7 +22,10 @@ export async function withCopy<T>(save: Save, port: number, stop: AbortSignal, w
     if (!copy.address) throw new Error(`${copy.name} has no network address`);
     const base = `http://${copy.address}:${port}`;
     return await work((path, init) => ask(base + path, init, stop));
-  } finally { await close(copy.id); }
+  } finally {
+    // A copy that cannot be removed must not hide what it answered: say so, and go on.
+    await close(copy.id).catch((e) => console.error(`could not remove ${copy.name}, run rewind close --all: ${(e as Error).message}`));
+  }
 }
 
 /** Repeats until there is an answer, whatever its status. No answer at all is an error

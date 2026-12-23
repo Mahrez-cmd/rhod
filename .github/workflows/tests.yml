@@ -1,0 +1,28 @@
+# The unit tests, on every push and pull request. No cluster is needed: a pretend vx stands in.
+name: tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  node:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22   # the newest 22, which runs TypeScript by itself (22.18 or later)
+      - run: node --test
+  helper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: helper/go.mod
+      - name: vet and test
+        working-directory: helper
+        run: go vet . && go test -race -v .

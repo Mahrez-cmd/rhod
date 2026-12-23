@@ -21,7 +21,9 @@ beforeEach(async () => {
   app = http.createServer((req, res) => {
     const open = copies();
     most = Math.max(most, open.length);
-    const { args } = open.find((m) => m.address === req.socket.localAddress);
+    const copy = open.find((m) => m.address === req.socket.localAddress);
+    if (!copy) return req.socket.destroy(); // not listed yet: no answer, so rewind asks again
+    const { args } = copy;
     const n = Number(args[args.indexOf('--point') + 1].slice(4));
     if (silent === true || silent === n) return;
     res.writeHead(req.url === '/verify' && n < brokenFrom ? 200 : 500).end();

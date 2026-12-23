@@ -122,26 +122,26 @@ const hasHelper = (of: any): boolean => (of.inside?.services ?? []).some((s: any
 /** The helper in a copy has frozen the app and changed the machine id by itself. Tells it to stay
  *  frozen or to go on, and says what is still to be done from outside when it could not do it all. */
 async function claim(id: string, freeze: boolean): Promise<{ renamed: boolean; frozen: boolean }> {
-  try {
-    for (let i = 0; i < 20; i++) {
+  let why = 'it was never told that this is a copy';
+  for (let i = 0; i < 20; i++) {
+    try {
       const s = JSON.parse(await callService(id, HELPER, `/rewind.Helper/${freeze ? 'Hold' : 'Resume'}`));
       if (s.copy) {
         if (s.problem) console.error(`the helper in the copy had a problem: ${s.problem}`);
         return { renamed: s.machineId !== '', frozen: s.frozen };
       }
-      await sleep(100); // it has not been told yet that this is a copy
-    }
-    throw new Error('it was never told that this is a copy');
-  } catch (e) {
-    console.error(`going on without the helper in the copy: ${(e as Error).message}`);
-    return { renamed: false, frozen: false };
+    } catch (e) { why = (e as Error).message; } // it may not be listening yet, just after the start
+    await sleep(100); // or it has not been told yet that this is a copy
   }
+  console.error(`going on without the helper in the copy: ${why}`);
+  return { renamed: false, frozen: false };
 }
 
 export async function resume(nameOrId: string): Promise<string> {
   const { id, name } = await findCopy(nameOrId);
   const machine = await vx(['machine', 'get', id]);
-  if (machine.phase === 'paused' || !hasHelper(machine)) await vx(['machine', 'resume', id, '--wait']);
+  // Resuming a machine that runs already is refused; a copy without --freeze runs from the start.
+  if (machine.phase === 'paused') await vx(['machine', 'resume', id, '--wait']);
   if (hasHelper(machine)) await callService(id, HELPER, '/rewind.Helper/Resume');
   return name;
 }

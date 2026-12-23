@@ -47,8 +47,8 @@ the receiver without charging the sender.
                           everything: replay one at a time   -->  "Seq 277 broke the data"
 
 1. `rewind record` captures a Virtax point (a snapshot with memory) on a timer and removes the oldest
-   ones. The machine pauses for a fraction of a second per save.
-2. Requests to the app are logged with a sequence number and the time they were sent.
+   ones. The app stands still for about half a second per save, at worst a little over one (see [Results](#results)).
+2. The load generator, `demo/load.ts`, logs every request it sends with a sequence number and the time.
 3. `rewind open` starts a live copy of the machine from any save, beside the original.
 4. `rewind bisect` halves its way through the saves to find the two between which the machine broke.
 5. `rewind blame` replays the logged requests on a copy of the last healthy save, one at a time, and
@@ -91,8 +91,11 @@ You need:
   pool for the full demo
 - Node 22.18 or later; `setup.sh` gets it if it is missing
 
-The scripts expect the API at `10.0.2.15` and its key in `~/virtax-one/.virtax-state/api-key`; set
-`VIRTAX_API` and `VIRTAX_API_KEY` to use another cluster.
+The scripts expect the API at `10.0.2.15` (Virtax inside a VirtualBox machine) and its key in
+`~/virtax-one/.virtax-state/api-key`. On any other setup, set both first, for example in `~/.bashrc`:
+
+    export VIRTAX_API=192.168.1.20        # where your cluster's API answers
+    export VIRTAX_API_KEY=$(cat /path/to/api-key)
 
     git clone https://github.com/Mahrez-cmd/rewind && cd rewind
     ./setup.sh
@@ -314,8 +317,8 @@ Balances are written to `/data/ledger.json` after every change. A restart begins
 
 ## Tests
 
-    npm test             # no cluster needed
-    npm run test:helper  # the helper, needs Go 1.24; one test needs root and is skipped without
+    npm test             # no cluster needed; also runs on GitHub with every push
+    npm run test:helper  # the helper, needs Go 1.24; one test needs a pid namespace and is skipped where Linux forbids that
     npm run test:live    # against the running tinybank, about 17 minutes; resets it
 
 ## Results

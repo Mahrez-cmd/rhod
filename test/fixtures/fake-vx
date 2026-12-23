@@ -9,7 +9,9 @@ const dir = process.env.FAKE_DIR;
 const file = path.join(dir, 'points.json');
 const flag = (n) => { const i = process.argv.indexOf(n); return i < 0 ? undefined : process.argv[i + 1]; };
 const say = (o, code = 0) => { console.log(JSON.stringify(o)); process.exit(code); };
-const write = () => fs.writeFileSync(file, JSON.stringify(points));
+// Written whole and then moved into place: a test may read these files while a fake vx writes them.
+const put = (f, text) => { fs.writeFileSync(f + '.tmp', text); fs.renameSync(f + '.tmp', f); };
+const write = () => put(file, JSON.stringify(points));
 // One at a time, as several copies may be opened side by side.
 const lock = path.join(dir, 'lock');
 for (;;) {
@@ -24,7 +26,7 @@ const points = JSON.parse(fs.readFileSync(file, 'utf8'));
 const cmd = args.slice(0, 2).join(' ');
 const what = args[2];
 const load = (f, none) => { try { return JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch { return none; } };
-const keep = (f, v) => fs.writeFileSync(path.join(dir, f), JSON.stringify(v));
+const keep = (f, v) => put(path.join(dir, f), JSON.stringify(v));
 const machines = load('machines.json', [{ id: 'mch_1', name: 'bank', labels: {} }, { id: 'mch_2', name: 'web-1', labels: {} }]);
 const disks = load('disks.json', []);
 const networks = load('networks.json', []);
