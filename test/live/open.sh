@@ -8,6 +8,13 @@ check() { if [[ "$3" == $2 ]]; then echo "ok    $1: $3"; else echo "FAIL  $1: wa
 address() { vx --json machine list | jq -r --arg n "$1" '.machines[] | select(.name == $n) | .shape.devices[] | select(.kind == "net") | .address'; }
 get() { curl -s -m "${2:-5}" -w ' %{http_code}' "http://$1" | tr -d '\n' || true; }
 machine_id() { vx machine exec "$1" --no-terminal -- cat /etc/machine-id </dev/null; }
+# Can the machine $1 open a connection to $2, port $3?
+reaches() {
+  timeout 20 vx machine exec "$1" --no-terminal -- node -e '
+    const s = require("net").connect({ host: process.argv[1], port: Number(process.argv[2]), timeout: 3000 });
+    const end = (text) => { console.log(text); process.exit(0); };
+    s.on("connect", () => end("yes")).on("timeout", () => end("no")).on("error", () => end("no"));' "$2" "$3" </dev/null
+}
 REC=; trap '[ -z "$REC" ] || kill $REC 2>/dev/null || true; "$REWIND" close --all >/dev/null || true' EXIT
 
 "$REWIND" close --all >/dev/null
@@ -41,7 +48,15 @@ wait $ASK
 check "and is answered after resume" '*10000*200' "$(cat "$OUT/frozen.txt")"
 check "original is unchanged" '*10137*500' "$(get "$BANK/verify")"
 
+ID2=$(vx --json machine list | jq -r --arg n "$C2" '.machines[] | select(.name == $n) | .id')
+check "the original reaches the outside" yes "$(reaches "$MACHINE" 1.1.1.1 443)"
+check "a copy reaches the outside" no "$(reaches "$ID" 1.1.1.1 443)"
+check "a copy reaches the original" no "$(reaches "$ID" "${BANK%:*}" 8080)"
+check "a copy reaches another copy" no "$(reaches "$ID" "${A2%:*}" 8080)"
+check "a copy reaches itself" yes "$(reaches "$ID2" 127.0.0.1 8080)"
+
 "$REWIND" close --all
+check "copy networks left" 0 "$(vx --json network list | jq '[.networks[] | select(.labels.rewind == "copy")] | length')"
 check "copies left" 0 "$(vx --json machine list | jq '[.machines[] | select(.name | startswith("rw-copy-"))] | length')"
 check "copy disks left" 0 "$(vx --json disk list | jq '[.disks[] | select(.labels.rewind == "copy")] | length')"
 exit $fails

@@ -123,9 +123,14 @@ save on the timer.
     rewind resume rw-copy-1
     rewind close rw-copy-1        # or --all
 
-A copy is a new machine, `rw-copy-<number>`, on the same network as the original, with its own address,
-disk and `/etc/machine-id`. The original is not touched, and a copy keeps working when its save is
-removed. `open` prints the copy's name, its address and how long it took to start.
+A copy is a new machine, `rw-copy-<number>`, with its own address, disk and `/etc/machine-id`. The original
+is not touched, and a copy keeps working when its save is removed.
+
+A copy cannot reach the original, other copies or the internet, so it cannot send anything real. It is on a
+network of its own, and nothing is let out of it (`--egress eth0=none`) from the moment it starts. This computer can still
+send it requests. An app that needs another machine, such as a database, does not find it in a copy.
+
+`open` prints the copy's name, its address and how long it took to start.
 
 `--at` takes local time, with optional date and milliseconds (`"2026-12-22 14:02:06.250"`). A time without
 a date is the latest one that has passed.

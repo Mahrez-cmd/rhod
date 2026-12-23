@@ -1,9 +1,9 @@
 // Copies: live machines started from a save.
 import { setTimeout as sleep } from 'node:timers/promises';
 import type { Save } from './timeline.ts';
-import { callService, vx, worker } from './vx.ts';
+import { callService, MISSING, NOT_NOW, vx, VxError, worker } from './vx.ts';
 
-const LABEL = 'rewind=copy'; // marks the machines and disks made here
+const LABEL = 'rewind=copy'; // marks the machines, disks and networks made here
 const PREFIX = 'rw-copy-';
 const HELPER = 'rewind-helper'; // the guest service in helper/
 const SPARE = 512 * 1024 ** 2; // memory to leave free on the worker
@@ -62,7 +62,7 @@ export async function open(save: Save, freeze: boolean): Promise<Copy> {
   await checkMemory(point.shape.memory);
 
   const name = nextName(existing);
-  const disks: string[] = [];
+  const disks: string[] = [], networks = new Map<string, string>(); // networks: the original's, and the copy's in its place
   try {
     const args = ['--point', save.point!, '--name', name, '--label', LABEL];
     let boot = '';
@@ -74,7 +74,12 @@ export async function open(save: Save, freeze: boolean): Promise<Copy> {
       const mountAt = point.shape.devices.find((d: any) => d.name === device)?.mountAt;
       args.push('--block', `${device}=${id}${mountAt ? `:${mountAt}` : ''}`);
     }
-    for (const d of point.shape.devices) if (d.kind === 'net') args.push('--net', `${d.name}=${d.network}`);
+    // A copy must not reach anything real: it gets networks of its own, with nothing let out.
+    for (const d of point.shape.devices) {
+      if (d.kind !== 'net') continue;
+      if (!networks.has(d.network)) networks.set(d.network, (await vx(['network', 'create', '--name', name, '--label', LABEL])).id);
+      args.push('--net', `${d.name}=${networks.get(d.network)}`, '--egress', `${d.name}=none`);
+    }
     const { id } = await vx(['machine', 'create', boot, ...args, '--wait'], 60_000);
 
     const done = hasHelper(point) ? await claim(id, freeze) : { renamed: false, frozen: false };
@@ -89,7 +94,7 @@ export async function open(save: Save, freeze: boolean): Promise<Copy> {
     const { shape } = await vx(['machine', 'get', id]);
     return { id, name, address: shape.devices.find((d: any) => d.kind === 'net')?.address ?? null, startedInMs };
   } catch (e) {
-    await discard(name, disks);
+    await discard(name, disks, [...networks.values()]);
     throw e;
   }
 }
@@ -123,25 +128,44 @@ export async function resume(nameOrId: string): Promise<string> {
   return name;
 }
 
-/** Stops and removes one copy, or all of them, with their disks. Returns the names. */
+/** Stops and removes one copy, or all of them, with their disks and networks. Returns the names. */
 export async function close(nameOrId: string | null): Promise<string[]> {
   const found = nameOrId === null ? await copies() : [await findCopy(nameOrId)];
-  for (const m of found) await remove(m.id);
+  for (const m of found) await remove(m.id, m.name);
+  if (nameOrId === null) await removeNetworks(() => true); // also those a crash left behind
   return found.map((m) => m.name);
 }
 
-async function remove(id: string) {
+async function remove(id: string, name: string) {
   // --force: a paused machine cannot shut down by itself, and nothing in a copy is kept.
   await vx(['machine', 'stop', id, '--force', '--wait'], 60_000);
   await vx(['machine', 'remove', id, '--disks', 'all']);
+  await removeNetworks((n) => n.name === name);
+}
+
+async function removeNetworks(which: (network: any) => boolean) {
+  const { networks } = await vx(['network', 'list', '--label', LABEL]);
+  for (const n of networks.filter((n: any) => n.name.startsWith(PREFIX) && which(n))) await removeNetwork(n.id);
+}
+
+async function removeNetwork(id: string) {
+  for (let tries = 1; ; tries++) {
+    try { return await vx(['network', 'remove', id]); } catch (e) {
+      if (e instanceof VxError && e.code === MISSING) return;
+      // Its machine may not have let it go yet.
+      if (!(e instanceof VxError && e.code === NOT_NOW) || tries === 20) throw e;
+    }
+    await sleep(100);
+  }
 }
 
 /** Clean up after a failed open. */
-async function discard(name: string, disks: string[]) {
+async function discard(name: string, disks: string[], networks: string[]) {
   try {
     const half = (await copies()).find((m) => m.name === name);
-    if (half) return await remove(half.id);
+    if (half) return await remove(half.id, name);
     for (const d of disks) await vx(['disk', 'remove', d]);
+    for (const n of networks) await removeNetwork(n);
   } catch (e) { console.error(`could not clean up ${name}: ${(e as Error).message}`); }
 }
 

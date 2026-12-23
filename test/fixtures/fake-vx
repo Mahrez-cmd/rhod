@@ -27,6 +27,7 @@ const load = (f, none) => { try { return JSON.parse(fs.readFileSync(path.join(di
 const keep = (f, v) => fs.writeFileSync(path.join(dir, f), JSON.stringify(v));
 const machines = load('machines.json', [{ id: 'mch_1', name: 'bank', labels: {} }, { id: 'mch_2', name: 'web-1', labels: {} }]);
 const disks = load('disks.json', []);
+const networks = load('networks.json', []);
 const label = () => { const [k, v] = (flag('--label') ?? '').split('='); return (x) => !k || x.labels[k] === v; };
 const m = machines.find((x) => x.id === what);
 // $FAKE_HELPER: the machine has the helper, which answers with this JSON after not being ready once.
@@ -58,6 +59,13 @@ if (cmd === 'disk copy') { const id = 'dsk_' + Math.random().toString(16).slice(
 if (cmd === 'disk wait') say({});
 if (cmd === 'disk remove') { keep('disks.json', disks.filter((d) => d !== what)); say({}); }
 if (cmd === 'point get') say({ id: what, inside, disks: [{ name: 'boot', disk: 'dsk_frozen' }], shape: { memory: 1e9, devices: [{ kind: 'block', name: 'boot' }, { kind: 'net', name: 'eth0', network: 'net_1' }] } });
+if (cmd === 'network create') { const n = { id: 'net_' + Math.random().toString(16).slice(2), name: flag('--name'), labels: { rewind: 'copy' } }; keep('networks.json', [...networks, n]); say(n); }
+if (cmd === 'network list') say({ networks: networks.filter(label()) });
+if (cmd === 'network remove') {
+  const n = networks.find((x) => x.id === what);
+  if (!n.asked) { n.asked = true; keep('networks.json', networks); say({ reason: 'still in use' }, 4); } // let go a moment later
+  keep('networks.json', networks.filter((x) => x !== n)); say({});
+}
 if (cmd === 'node list') say({ members: [{ kind: 'worker', name: 'w' }] });
 if (cmd === 'node get') say({ poolFree: 20e9, memoryTotal: 9e9, memoryInUse: Number(process.env.FAKE_IN_USE ?? 4e9) });
 if (cmd === 'machine capture') {

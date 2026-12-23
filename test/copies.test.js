@@ -44,7 +44,10 @@ test('open, freeze, resume and close touch only copies', () => {
   assert.match(r.stdout, /^rw-copy-1  10\.0\.0\.9  started in [\d.]+ s\nfrom save 2, 2026-12-22 14:02:05\.250\n$/);
   const { args } = read('machines.json').at(-1);
   assert.equal(args[args.indexOf('--point') + 1], 'pnt_2');
-  assert.equal(args[args.indexOf('--net') + 1], 'eth0=net_1');
+  const [own] = read('networks.json');
+  assert.equal(own.name, 'rw-copy-1');
+  assert.equal(args[args.indexOf('--net') + 1], `eth0=${own.id}`); // not net_1, the original's
+  assert.equal(args[args.indexOf('--egress') + 1], 'eth0=none');
   assert.match(fs.readFileSync(path.join(dir, 'calls'), 'utf8'), /machine exec mch_\w+ .*machine-id/);
 
   r = rewind(['open', '--at', '2026-12-22 14:02:20', '--freeze']);
@@ -56,11 +59,16 @@ test('open, freeze, resume and close touch only copies', () => {
   assert.match(rewind(['close', 'web-1']).stderr, /no copy called web-1/);
   assert.match(rewind(['resume', 'bank']).stderr, /no copy called bank/);
   assert.equal(rewind(['close', 'rw-copy-1']).stdout, 'closed rw-copy-1\n');
+  assert.deepEqual(read('networks.json').map((n) => n.name), ['rw-copy-2']);
   assert.deepEqual(names(), ['bank', 'web-1', 'rw-copy-2']);
   assert.equal(rewind(['close', '--all']).stdout, 'closed rw-copy-2\n');
   assert.deepEqual(names(), ['bank', 'web-1']);
   assert.deepEqual(read('disks.json'), []);
-  assert.equal(rewind(['close', '--all']).stdout, 'no copies are open\n');
+  assert.deepEqual(read('networks.json'), []);
+  const net = (name, rewind) => ({ id: `net_${name}`, name, labels: { rewind } });
+  fs.writeFileSync(path.join(dir, 'networks.json'), JSON.stringify([net('rw-copy-7', 'copy'), net('rw-copy-8', 'demo'), net('mine', 'copy')]));
+  assert.equal(rewind(['close', '--all']).stdout, 'no copies are open\n'); // and removes what a crash left
+  assert.deepEqual(read('networks.json').map((n) => n.name), ['rw-copy-8', 'mine']);
 });
 
 test('with the helper in the machine, it does the freeze and the machine id', () => {
@@ -95,6 +103,7 @@ test('what the helper could not do is done from outside', () => {
 
 test('a failed open leaves nothing behind', () => {
   assert.match(rewind(['open', '--index', '1'], { FAKE_CREATE_FAILS: '1' }).stderr, /no room/);
+  assert.deepEqual(read('networks.json'), []);
   assert.deepEqual(read('disks.json'), []);
   assert.match(rewind(['open', '--index', '1'], { FAKE_IN_USE: '8e9' }).stderr, /not enough memory/);
   assert.deepEqual(read('disks.json'), []);
