@@ -38,8 +38,11 @@ export function parseTime(text: string, now = Date.now()): number {
 
 const taken = new Set<number>(); // numbers given out by this process, for copies opened side by side
 
-function nextName(existing: any[]): string {
-  let n = Math.max(0, ...existing.map((m) => Number(m.name.slice(PREFIX.length)) || 0)) + 1;
+/** The next free number. Disks and networks count too: they are there before their machine is, when
+ *  another rewind is just opening a copy, and may be left of one that crashed. */
+async function nextName(): Promise<string> {
+  const lists = await Promise.all([copies(), labelled('disk'), labelled('network')]);
+  let n = Math.max(0, ...lists.flat().map((x) => parseInt(x.name.slice(PREFIX.length), 10) || 0)) + 1;
   while (taken.has(n)) n++;
   taken.add(n);
   return PREFIX + n;
@@ -50,23 +53,31 @@ async function copies(): Promise<any[]> {
   return machines.filter((m: any) => m.name.startsWith(PREFIX));
 }
 
+/** The disks or networks made here. */
+async function labelled(kind: 'disk' | 'network'): Promise<any[]> {
+  const all = (await vx([kind, 'list', '--label', LABEL]))[`${kind}s`];
+  return all.filter((x: any) => x.name.startsWith(PREFIX));
+}
+
 async function findCopy(nameOrId: string): Promise<any> {
   const found = (await copies()).find((m) => m.name === nameOrId || m.id === nameOrId);
   if (!found) throw new Error(`there is no copy called ${nameOrId}`);
   return found;
 }
 
-export async function open(save: Save, freeze: boolean): Promise<Copy> {
+/** Starts a copy. When it fails, or `stop` aborts before it is ready, nothing of it is left. */
+export async function open(save: Save, freeze: boolean, stop?: AbortSignal): Promise<Copy> {
   const started = performance.now();
-  const [point, existing] = await Promise.all([vx(['point', 'get', save.point!]), copies()]);
+  const goOn = () => { if (stop?.aborted) throw new Error('stopped'); };
+  const [point, name] = await Promise.all([vx(['point', 'get', save.point!]), nextName()]);
   await checkMemory(point.shape.memory);
 
-  const name = nextName(existing);
   const disks: string[] = [], networks = new Map<string, string>(); // networks: the original's, and the copy's in its place
   try {
     const args = ['--point', save.point!, '--name', name, '--label', LABEL];
     let boot = '';
     for (const { name: device, disk } of point.disks) {
+      goOn();
       const { id } = await vx(['disk', 'copy', disk, '--name', `${name}-${device}`, '--label', LABEL]);
       disks.push(id);
       await vx(['disk', 'wait', id]);
@@ -80,7 +91,9 @@ export async function open(save: Save, freeze: boolean): Promise<Copy> {
       if (!networks.has(d.network)) networks.set(d.network, (await vx(['network', 'create', '--name', name, '--label', LABEL])).id);
       args.push('--net', `${d.name}=${networks.get(d.network)}`, '--egress', `${d.name}=none`);
     }
+    goOn();
     const { id } = await vx(['machine', 'create', boot, ...args, '--wait'], 60_000);
+    goOn();
 
     const done = hasHelper(point) ? await claim(id, freeze) : { renamed: false, frozen: false };
     // A copy starts with the original's machine id.
@@ -92,6 +105,7 @@ export async function open(save: Save, freeze: boolean): Promise<Copy> {
     const startedInMs = Math.round(performance.now() - started);
 
     const { shape } = await vx(['machine', 'get', id]);
+    goOn();
     return { id, name, address: shape.devices.find((d: any) => d.kind === 'net')?.address ?? null, startedInMs };
   } catch (e) {
     await discard(name, disks, [...networks.values()]);
@@ -130,23 +144,38 @@ export async function resume(nameOrId: string): Promise<string> {
 
 /** Stops and removes one copy, or all of them, with their disks and networks. Returns the names. */
 export async function close(nameOrId: string | null): Promise<string[]> {
-  const found = nameOrId === null ? await copies() : [await findCopy(nameOrId)];
-  for (const m of found) await remove(m.id, m.name);
-  if (nameOrId === null) await removeNetworks(() => true); // also those a crash left behind
+  if (nameOrId !== null) {
+    const { id, name } = await findCopy(nameOrId);
+    await remove(id, name);
+    return [name];
+  }
+  const found = await copies();
+  // One that cannot be removed must not keep the others.
+  await each(found, (m) => remove(m.id, m.name));
+  // And what a crash left behind.
+  await each(await labelled('disk'), (d) => removeDisk(d.id));
+  await each(await labelled('network'), (n) => removeNetwork(n.id));
   return found.map((m) => m.name);
 }
 
-async function remove(id: string, name: string) {
-  // --force: a paused machine cannot shut down by itself, and nothing in a copy is kept.
-  await vx(['machine', 'stop', id, '--force', '--wait'], 60_000);
-  await vx(['machine', 'remove', id, '--disks', 'all']);
-  await removeNetworks((n) => n.name === name);
+/** Does all of them, and only then fails if one did. */
+async function each<T>(items: T[], work: (item: T) => Promise<unknown>) {
+  const problems: string[] = [];
+  for (const item of items) await work(item).catch((e) => { problems.push((e as Error).message); });
+  if (problems.length) throw new Error([...new Set(problems)].join('; '));
 }
 
-async function removeNetworks(which: (network: any) => boolean) {
-  const { networks } = await vx(['network', 'list', '--label', LABEL]);
-  for (const n of networks.filter((n: any) => n.name.startsWith(PREFIX) && which(n))) await removeNetwork(n.id);
+const unlessMissing = (e: unknown) => { if (!(e instanceof VxError && e.code === MISSING)) throw e; };
+
+async function remove(id: string, name: string) {
+  // --force: a paused machine cannot shut down by itself, and nothing in a copy is kept.
+  // It may be gone already, when the page or another rewind closed it.
+  await vx(['machine', 'stop', id, '--force', '--wait'], 60_000).catch(unlessMissing);
+  await vx(['machine', 'remove', id, '--disks', 'all']).catch(unlessMissing);
+  await each((await labelled('network')).filter((n) => n.name === name), (n) => removeNetwork(n.id));
 }
+
+const removeDisk = (id: string) => vx(['disk', 'remove', id]).catch(unlessMissing);
 
 async function removeNetwork(id: string) {
   for (let tries = 1; ; tries++) {
@@ -163,10 +192,12 @@ async function removeNetwork(id: string) {
 async function discard(name: string, disks: string[], networks: string[]) {
   try {
     const half = (await copies()).find((m) => m.name === name);
-    if (half) return await remove(half.id, name);
-    for (const d of disks) await vx(['disk', 'remove', d]);
-    for (const n of networks) await removeNetwork(n);
-  } catch (e) { console.error(`could not clean up ${name}: ${(e as Error).message}`); }
+    await each([
+      ...(half ? [() => remove(half.id, name)] : []),
+      ...disks.map((d) => () => removeDisk(d)),
+      ...networks.map((n) => () => removeNetwork(n)),
+    ], (step) => step());
+  } catch (e) { console.error(`could not clean up ${name}, try rewind close --all: ${(e as Error).message}`); }
 }
 
 async function freeMemory(): Promise<number> {

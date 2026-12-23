@@ -144,7 +144,7 @@ async function main() {
     if ((v.at === undefined) === (v.index === undefined)) throw new Error('give either --at or --index');
     const saves = readTimeline(FILE);
     const save = v.at !== undefined ? saveAt(saves, parseTime(v.at)) : saveByIndex(saves, Number(v.index));
-    const copy = await open(save, v.freeze!);
+    const copy = await open(save, v.freeze!, onStop('stopping, and removing the copy'));
     console.log(`${copy.name}  ${copy.address ?? 'no address'}  started in ${(copy.startedInMs / 1000).toFixed(2)} s${v.freeze ? ', frozen' : ''}`);
     console.log(`from save ${saves.indexOf(save) + 1}, ${time(save.askedAt)}`);
     return;
@@ -152,11 +152,13 @@ async function main() {
   if (command === 'resume') {
     const { positionals } = parseArgs({ args, options: {}, allowPositionals: true });
     if (positionals.length !== 1) throw new Error('give the name of one copy');
+    onStop('one moment');
     return console.log(`${await resume(positionals[0])} is running`);
   }
   if (command === 'close') {
     const { values: v, positionals } = parseArgs({ args, options: { all: { type: 'boolean', default: false } }, allowPositionals: true });
     if (positionals.length !== (v.all ? 0 : 1)) throw new Error('give the name of one copy, or --all');
+    onStop('stopping, once this is closed');
     const names = await close(v.all ? null : positionals[0]);
     return console.log(names.length ? `closed ${names.join(', ')}` : 'no copies are open');
   }

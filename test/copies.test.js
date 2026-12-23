@@ -1,7 +1,7 @@
 'use strict';
 const { test, beforeEach, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
-const { spawnSync } = require('node:child_process');
+const { spawn, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -107,6 +107,37 @@ test('a failed open leaves nothing behind', () => {
   assert.deepEqual(read('disks.json'), []);
   assert.match(rewind(['open', '--index', '1'], { FAKE_IN_USE: '8e9' }).stderr, /not enough memory/);
   assert.deepEqual(read('disks.json'), []);
+});
+
+test('Ctrl-C while a copy starts removes it', async () => {
+  const p = spawn(REWIND, ['open', '--index', '1'], { env: { ...env, FAKE_SLOW_CREATE: '1' } });
+  let text = '';
+  for (const s of [p.stdout, p.stderr]) s.on('data', (d) => { text += d; });
+  const done = new Promise((ok) => p.on('close', ok));
+  const calls = () => { try { return fs.readFileSync(path.join(dir, 'calls'), 'utf8'); } catch { return ''; } };
+  while (!calls().includes('machine create')) await new Promise((ok) => setTimeout(ok, 20));
+  p.kill('SIGINT');
+  assert.equal(await done, 1);
+  assert.match(text, /removing the copy\nerror: stopped\n$/);
+  assert.deepEqual(names(), ['bank', 'web-1']);
+  assert.deepEqual(read('disks.json'), []);
+  assert.deepEqual(read('networks.json'), []);
+});
+
+test('close --all goes on after a copy it cannot remove, and removes disks a crash left', () => {
+  for (let i = 0; i < 3; i++) assert.equal(rewind(['open', '--index', '1']).status, 0);
+  const lost = (name, rewind) => ({ id: `dsk_${name}`, name, labels: { rewind } });
+  fs.writeFileSync(path.join(dir, 'disks.json'), JSON.stringify([...read('disks.json'), lost('rw-copy-9-boot', 'copy'), lost('rw-copy-8-boot', 'demo')]));
+  const r = rewind(['close', '--all'], { FAKE_STUCK: 'rw-copy-1' });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /rw-copy-1 is stuck/);
+  assert.deepEqual(names(), ['bank', 'web-1', 'rw-copy-1']);
+  assert.equal(rewind(['close', '--all']).status, 0);
+  assert.deepEqual(names(), ['bank', 'web-1']);
+  assert.deepEqual(read('disks.json').map((d) => d.name), ['rw-copy-8-boot']);
+  // The number of a disk that is there without its machine is not used again.
+  fs.writeFileSync(path.join(dir, 'disks.json'), JSON.stringify([lost('rw-copy-9-boot', 'copy')]));
+  assert.match(rewind(['open', '--index', '1']).stdout, /^rw-copy-10 /);
 });
 
 test('wrong choices are explained', () => {

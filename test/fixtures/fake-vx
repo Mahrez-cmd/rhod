@@ -44,6 +44,8 @@ if (cmd === 'machine call') {
 if (cmd === 'machine list') say({ machines: machines.filter(label()) });
 if (cmd === 'machine get') say({ ...m, inside, shape: { memory: 1e9, devices: [{ kind: 'net', address: m?.address ?? process.env.FAKE_ADDRESS ?? '10.0.0.9' }] } });
 if (cmd === 'machine create') {
+  // $FAKE_SLOW_CREATE: time for a test to press Ctrl-C.
+  if (process.env.FAKE_SLOW_CREATE) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 600);
   if (process.env.FAKE_CREATE_FAILS) say({ reason: 'no room' }, 1);
   const n = { id: 'mch_' + Math.random().toString(16).slice(2), name: flag('--name'), labels: { rewind: 'copy' }, disk: what, phase: 'running', args };
   // Each copy at an address of its own, all of them this computer.
@@ -52,17 +54,23 @@ if (cmd === 'machine create') {
 }
 if (cmd === 'machine exec') say({});
 if (['machine pause', 'machine resume', 'machine stop'].includes(cmd)) {
+  if (process.env.FAKE_STUCK === m.name && args[1] === 'stop') say({ reason: `${m.name} is stuck` }, 1);
   m.phase = { pause: 'paused', resume: 'running', stop: 'stopped' }[args[1]]; keep('machines.json', machines); say(m);
 }
-if (cmd === 'machine remove') { keep('machines.json', machines.filter((x) => x !== m)); keep('disks.json', disks.filter((d) => d !== m.disk)); say({}); }
-if (cmd === 'disk copy') { const id = 'dsk_' + Math.random().toString(16).slice(2); keep('disks.json', [...disks, id]); say({ id }); }
+if (cmd === 'machine remove') { keep('machines.json', machines.filter((x) => x !== m)); keep('disks.json', disks.filter((d) => d.id !== m.disk)); say({}); }
+if (cmd === 'disk copy') { const d = { id: 'dsk_' + Math.random().toString(16).slice(2), name: flag('--name'), labels: { rewind: 'copy' } }; keep('disks.json', [...disks, d]); say(d); }
+if (cmd === 'disk list') say({ disks: disks.filter(label()) });
 if (cmd === 'disk wait') say({});
-if (cmd === 'disk remove') { keep('disks.json', disks.filter((d) => d !== what)); say({}); }
+if (cmd === 'disk remove') {
+  if (!disks.some((d) => d.id === what)) say({ failure: 'missing', reason: 'no such disk' }, 3);
+  keep('disks.json', disks.filter((d) => d.id !== what)); say({});
+}
 if (cmd === 'point get') say({ id: what, inside, disks: [{ name: 'boot', disk: 'dsk_frozen' }], shape: { memory: 1e9, devices: [{ kind: 'block', name: 'boot' }, { kind: 'net', name: 'eth0', network: 'net_1' }] } });
 if (cmd === 'network create') { const n = { id: 'net_' + Math.random().toString(16).slice(2), name: flag('--name'), labels: { rewind: 'copy' } }; keep('networks.json', [...networks, n]); say(n); }
 if (cmd === 'network list') say({ networks: networks.filter(label()) });
 if (cmd === 'network remove') {
   const n = networks.find((x) => x.id === what);
+  if (!n) say({ failure: 'missing', reason: 'no such network' }, 3);
   if (!n.asked) { n.asked = true; keep('networks.json', networks); say({ reason: 'still in use' }, 4); } // let go a moment later
   keep('networks.json', networks.filter((x) => x !== n)); say({});
 }

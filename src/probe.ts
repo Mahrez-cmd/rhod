@@ -17,7 +17,7 @@ export function explain(e: unknown): unknown {
 export async function withCopy<T>(save: Save, port: number, stop: AbortSignal, work: (ask: Ask) => Promise<T>): Promise<T> {
   if (stop.aborted) throw new Error('stopped');
   let copy;
-  try { copy = await open(save, false); } catch (e) { throw explain(e); }
+  try { copy = await open(save, false, stop); } catch (e) { throw explain(e); }
   try {
     if (!copy.address) throw new Error(`${copy.name} has no network address`);
     const base = `http://${copy.address}:${port}`;
