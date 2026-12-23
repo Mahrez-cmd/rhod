@@ -28,9 +28,13 @@ export function saveAt(saves: Save[], at: number): Save {
 /** "14:02:06", "14:02:06.250" or "2026-12-22 14:02:06", local time. A time alone is its latest occurrence. */
 export function parseTime(text: string, now = Date.now()): number {
   const m = /^(?:(\d{4})-(\d\d)-(\d\d)[ T])?(\d\d):(\d\d):(\d\d)(?:\.(\d{1,3}))?$/.exec(text);
-  if (!m) throw new Error(`--at must be a time such as 14:02:06, not ${text}`);
+  const wrong = new Error(`--at must be a time such as 14:02:06, not ${text}`);
+  if (!m || Number(m[4]) > 23 || Number(m[5]) > 59 || Number(m[6]) > 59) throw wrong;
   const d = new Date(now);
-  if (m[1]) d.setFullYear(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  if (m[1]) {
+    d.setFullYear(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    if (d.getMonth() !== Number(m[2]) - 1 || d.getDate() !== Number(m[3])) throw wrong; // such as 31 February
+  }
   d.setHours(Number(m[4]), Number(m[5]), Number(m[6]), Number((m[7] ?? '0').padEnd(3, '0')));
   if (!m[1] && d.getTime() > now) d.setDate(d.getDate() - 1);
   return d.getTime();

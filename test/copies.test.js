@@ -29,7 +29,7 @@ test('times and which save they mean', async () => {
   assert.equal(parseTime('14:02:05.25', now), at(14, 2, 5, 250));
   assert.equal(parseTime('16:00:00', now), at(16, 0, 0) - 86_400_000);
   assert.equal(parseTime('2026-12-22 16:00:00', now), at(16, 0, 0));
-  assert.throws(() => parseTime('2pm', now), /--at/);
+  for (const t of ['2pm', '25:00:00', '14:75:00', '2026-02-31 10:00:00']) assert.throws(() => parseTime(t, now), /--at/);
   const saves = read('timeline.json');
   assert.equal(saveAt(saves, at(14, 2, 6)).point, 'pnt_2');
   assert.equal(saveAt(saves, at(14, 2, 5, 250)).point, 'pnt_2');

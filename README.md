@@ -65,6 +65,7 @@ rewind is a client of `vx`; it changes nothing in Virtax.
 | Opening a copy | `vx point get`, `vx disk copy`, `vx disk wait`, `vx network create`, `vx machine create --point ... --net ... --egress eth0=none` |
 | In a copy | `vx machine exec` for a new machine id, `vx machine pause`, `resume`, `call` |
 | Removing a copy | `vx machine stop --force`, `vx machine remove --disks all`, `vx disk remove`, `vx network remove` |
+| Finding the machine and its address | `vx machine list`, `vx machine get` |
 | Checking for room | `vx node list`, `vx node get` |
 | Setting up tinybank | `vx disk from-image`, `vx machine fs write`, `vx machine tunnel`, `vx guest-service list` |
 
