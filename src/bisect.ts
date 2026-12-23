@@ -1,33 +1,67 @@
-// Finds where a machine broke: halves the list of saves, checking a copy of one save at a time.
-import { withCopy } from './probe.ts';
+// Finds where a machine broke: narrows the list of saves round by round, checking copies of
+// one or more saves at the same time.
+import { copiesThatFit } from './copies.ts';
+import { explain, withCopy } from './probe.ts';
 import type { Save } from './timeline.ts';
 
 export type Check = { save: Save; healthy: boolean; status: number };
 export type BisectOptions = {
   saves: Save[]; // ready ones, oldest first
+  ways: number;  // copies per round
   path: string;
   port: number;
   stop: AbortSignal;
+  onRound: (round: number, copies: number) => void;
   onCheck: (check: Check) => void;
 };
+export type BisectResult = { good: Save; bad: Save; rounds: number };
 
 export class NothingBroken extends Error {}
 
 /** The last healthy save and the first broken one, which are neighbours. Assumes that
  *  once broken the machine stays broken. */
-export async function bisect({ saves, path, port, stop, onCheck }: BisectOptions): Promise<{ good: Save; bad: Save }> {
+export async function bisect({ saves, ways, path, port, stop, onRound, onCheck }: BisectOptions): Promise<BisectResult> {
   if (saves.length < 2) throw new Error('bisect needs at least two ready saves; see rewind list');
-  const healthy = async (save: Save) => {
-    const { status } = await withCopy(save, port, stop, (ask) => ask(path));
-    onCheck({ save, healthy: status === 200, status });
-    return status === 200;
-  };
-  let good = 0, bad = saves.length - 1;
-  if (await healthy(saves[bad])) throw new NothingBroken('the newest save is healthy, so there is nothing to find');
-  if (!await healthy(saves[good])) throw new Error('the oldest save is already broken: it broke before the recording, or before the saves that were kept');
-  while (bad - good > 1) {
-    const middle = Math.floor((good + bad) / 2);
-    if (await healthy(saves[middle])) good = middle; else bad = middle;
+  const known = new Map<number, boolean>(); // row in `saves`: healthy?
+  let rounds = 0;
+
+  async function check(wanted: number[]) {
+    const rows = wanted.slice(0, await copiesThatFit(saves[wanted[0]], wanted.length).catch((e) => { throw explain(e); }));
+    onRound(++rounds, rows.length);
+    // When one check fails, stop the others and wait until their copies are gone too.
+    const failed = new AbortController();
+    const either = AbortSignal.any([stop, failed.signal]);
+    let reason: unknown;
+    await Promise.all(rows.map(async (row) => {
+      try {
+        const { status } = await withCopy(saves[row], port, either, (ask) => ask(path));
+        known.set(row, status === 200);
+        onCheck({ save: saves[row], healthy: status === 200, status });
+      } catch (e) { reason ??= e; failed.abort(); }
+    }));
+    if (reason) throw reason;
   }
-  return { good: saves[good], bad: saves[bad] };
+
+  let good = 0, bad = saves.length - 1;
+  // Both ends first: the search makes no sense without them. Spare copies start on the middle.
+  const start = [bad, good, ...between(good, bad, ways - 2)];
+  while (!known.has(good) || !known.has(bad)) {
+    await check(start.filter((row) => !known.has(row)).slice(0, ways));
+    if (known.get(bad)) throw new NothingBroken('the newest save is healthy, so there is nothing to find');
+    if (known.get(good) === false) throw new Error('the oldest save is already broken: it broke before the recording, or before the saves that were kept');
+  }
+  for (;;) {
+    for (const row of [...known.keys()].sort((a, b) => a - b)) {
+      if (row <= good || row >= bad) continue;
+      if (known.get(row)) good = row; else { bad = row; break; }
+    }
+    if (bad - good === 1) return { good: saves[good], bad: saves[bad], rounds };
+    await check(between(good, bad, ways));
+  }
+}
+
+/** Up to `count` rows strictly between two rows, spread evenly. */
+export function between(low: number, high: number, count: number): number[] {
+  const n = Math.max(0, Math.min(count, high - low - 1));
+  return Array.from({ length: n }, (_, i) => low + Math.floor((high - low) * (i + 1) / (n + 1)));
 }

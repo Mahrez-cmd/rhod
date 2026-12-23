@@ -7,12 +7,19 @@ const fs = require('node:fs');
 const path = require('node:path');
 const dir = process.env.FAKE_DIR;
 const file = path.join(dir, 'points.json');
-const points = JSON.parse(fs.readFileSync(file, 'utf8'));
 const flag = (n) => { const i = process.argv.indexOf(n); return i < 0 ? undefined : process.argv[i + 1]; };
 const say = (o, code = 0) => { console.log(JSON.stringify(o)); process.exit(code); };
 const write = () => fs.writeFileSync(file, JSON.stringify(points));
+// One at a time, as several copies may be opened side by side.
+const lock = path.join(dir, 'lock');
+for (;;) {
+  try { fs.mkdirSync(lock); break; } catch { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 5); }
+}
+const unlock = () => fs.rmSync(lock, { recursive: true, force: true });
+process.on('exit', unlock);
 fs.appendFileSync(path.join(dir, 'calls'), process.argv.slice(3).join(' ') + '\n');
 
+const points = JSON.parse(fs.readFileSync(file, 'utf8'));
 const args = process.argv.slice(3); // without --json
 const cmd = args.slice(0, 2).join(' ');
 const what = args[2];
@@ -23,10 +30,12 @@ const disks = load('disks.json', []);
 const label = () => { const [k, v] = (flag('--label') ?? '').split('='); return (x) => !k || x.labels[k] === v; };
 const m = machines.find((x) => x.id === what);
 if (cmd === 'machine list') say({ machines: machines.filter(label()) });
-if (cmd === 'machine get') say({ ...m, shape: { memory: 1e9, devices: [{ kind: 'net', address: process.env.FAKE_ADDRESS ?? '10.0.0.9' }] } });
+if (cmd === 'machine get') say({ ...m, shape: { memory: 1e9, devices: [{ kind: 'net', address: m?.address ?? process.env.FAKE_ADDRESS ?? '10.0.0.9' }] } });
 if (cmd === 'machine create') {
   if (process.env.FAKE_CREATE_FAILS) say({ reason: 'no room' }, 1);
   const n = { id: 'mch_' + Math.random().toString(16).slice(2), name: flag('--name'), labels: { rewind: 'copy' }, disk: what, phase: 'running', args };
+  // Each copy at an address of its own, all of them this computer.
+  if (process.env.FAKE_ADDRESS === 'each') n.address = `127.0.1.${n.name.split('-').at(-1)}`;
   keep('machines.json', [...machines, n]); say(n);
 }
 if (cmd === 'machine exec') say({});
@@ -56,6 +65,7 @@ if (cmd === 'point list') {
 if (cmd === 'point wait') {
   const p = points.find((x) => x.id === what);
   if (p.ready) say(p);
+  unlock();
   setTimeout(() => {}, 60_000);
 } else if (cmd === 'point remove') {
   const i = points.findIndex((x) => x.id === what);

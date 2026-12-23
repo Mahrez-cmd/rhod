@@ -1,8 +1,8 @@
 node_modules/
 run/
 .cache/
-benchmarks/app
-benchmarks/state.json
+bench/points/app
+bench/points/state.json
 __pycache__/
 *.log
 .env*

@@ -9,18 +9,20 @@ const ANSWER_LIMIT = Number(process.env.REWIND_ANSWER_LIMIT_MS ?? 60_000);
 export type Answer = { status: number; text: string };
 export type Ask = (path: string, init?: RequestInit) => Promise<Answer>;
 
+/** A save can only go missing when the recorder removes it. */
+export function explain(e: unknown): unknown {
+  return e instanceof VxError && e.code === MISSING ? new Error('a save is gone; stop rewind record before searching') : e;
+}
+
 export async function withCopy<T>(save: Save, port: number, stop: AbortSignal, work: (ask: Ask) => Promise<T>): Promise<T> {
   if (stop.aborted) throw new Error('stopped');
   let copy;
-  try { copy = await open(save, false); } catch (e) {
-    if (e instanceof VxError && e.code === MISSING) throw new Error(`the save ${save.name} is gone; stop rewind record before searching`);
-    throw e;
-  }
+  try { copy = await open(save, false); } catch (e) { throw explain(e); }
   try {
     if (!copy.address) throw new Error(`${copy.name} has no network address`);
     const base = `http://${copy.address}:${port}`;
     return await work((path, init) => ask(base + path, init, stop));
-  } finally { await close(copy.name); }
+  } finally { await close(copy.id); }
 }
 
 /** Repeats until there is an answer, whatever its status. No answer at all is an error

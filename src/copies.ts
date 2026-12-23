@@ -34,6 +34,15 @@ export function parseTime(text: string, now = Date.now()): number {
   return d.getTime();
 }
 
+const taken = new Set<number>(); // numbers given out by this process, for copies opened side by side
+
+function nextName(existing: any[]): string {
+  let n = Math.max(0, ...existing.map((m) => Number(m.name.slice(PREFIX.length)) || 0)) + 1;
+  while (taken.has(n)) n++;
+  taken.add(n);
+  return PREFIX + n;
+}
+
 async function copies(): Promise<any[]> {
   const { machines } = await vx(['machine', 'list', '--label', LABEL]);
   return machines.filter((m: any) => m.name.startsWith(PREFIX));
@@ -50,7 +59,7 @@ export async function open(save: Save, freeze: boolean): Promise<Copy> {
   const [point, existing] = await Promise.all([vx(['point', 'get', save.point!]), copies()]);
   await checkMemory(point.shape.memory);
 
-  const name = PREFIX + (Math.max(0, ...existing.map((m) => Number(m.name.slice(PREFIX.length)) || 0)) + 1);
+  const name = nextName(existing);
   const disks: string[] = [];
   try {
     const args = ['--point', save.point!, '--name', name, '--label', LABEL];
@@ -110,9 +119,21 @@ async function discard(name: string, disks: string[]) {
   } catch (e) { console.error(`could not clean up ${name}: ${(e as Error).message}`); }
 }
 
-async function checkMemory(needed: number) {
+async function freeMemory(): Promise<number> {
   const { memoryTotal, memoryInUse } = await worker();
-  const free = memoryTotal - memoryInUse;
+  return memoryTotal - memoryInUse;
+}
+
+/** How many copies of this save, at most `wanted`, the worker has the memory for. Never less
+ *  than one: opening that one explains what is wrong. */
+export async function copiesThatFit(save: Save, wanted: number): Promise<number> {
+  if (wanted === 1) return 1;
+  const [{ shape }, free] = await Promise.all([vx(['point', 'get', save.point!]), freeMemory()]);
+  return Math.max(1, Math.min(wanted, Math.floor((free - SPARE) / shape.memory)));
+}
+
+async function checkMemory(needed: number) {
+  const free = await freeMemory();
   if (free < needed + SPARE) {
     const gb = (n: number) => (n / 1024 ** 3).toFixed(1);
     throw new Error(`not enough memory: a copy can use ${gb(needed)} GB and ${gb(free)} GB is free; close another copy first`);

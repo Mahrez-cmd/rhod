@@ -18,7 +18,7 @@ const HELP = `Usage:
   rewind resume COPY                                      let a frozen copy run
   rewind close COPY | --all                               stop and remove a copy, or every copy
   rewind bisect [--from N] [--to N] [--path /verify]      find the two saves between which the machine broke
-                [--port 8080] [--log FILE]
+                [--ways 4] [--port 8080] [--log FILE]           --ways: how many copies to check at once
   rewind blame [--good N --bad N] [--send-to /transfer]   name the request that broke it, by replaying the log on a copy`;
 
 function duration(text: string): number {
@@ -51,26 +51,30 @@ function onStop(message: string): AbortSignal {
 
 const SEARCH = {
   path: { type: 'string', default: '/verify' }, port: { type: 'string', default: '8080' }, log: { type: 'string', default: LOG },
+  ways: { type: 'string', default: '1' },
 } as const;
 
-type Where = { path: string; port: number; log: string; stop: AbortSignal };
+type Where = { path: string; port: number; log: string; ways: number; stop: AbortSignal };
 
 const row = (all: Save[], s: Save) => all.indexOf(s) + 1;
 const secondsSince = (start: number) => `${((performance.now() - start) / 1000).toFixed(0)} s`;
 
-async function runBisect(all: Save[], from: number, to: number, { path, port, stop }: Where) {
+async function runBisect(all: Save[], from: number, to: number, { path, port, ways, stop }: Where) {
+  if (!Number.isInteger(ways) || ways < 1 || ways > 16) throw new Error('--ways must be from 1 to 16');
   if (![from, to].every(Number.isInteger) || from < 1 || to > all.length || from > to) throw new Error('--from and --to must be rows of rewind list');
   const saves = all.slice(from - 1, to).filter((s) => s.status === 'ready');
   const started = performance.now();
   let checks = 0;
-  const found = await bisect({ saves, path, port, stop, onCheck: ({ save, healthy, status }) => {
+  const found = await bisect({ saves, ways, path, port, stop, onRound: (round, copies) => {
+    if (ways > 1) console.log(`round ${round}: ${copies} ${copies === 1 ? 'copy' : 'copies at once'}`);
+  }, onCheck: ({ save, healthy, status }) => {
     checks++;
     console.log(`save ${String(row(all, save)).padStart(3)}  ${time(save.askedAt)}  ${healthy ? 'healthy' : 'broken '}  (${status})`);
   } });
   const { good, bad } = found;
   writeJson(foundFile(FILE), { good: good.point, bad: bad.point } as Found);
   console.log(`\nIt broke between save ${row(all, good)} (${time(good.askedAt)}) and save ${row(all, bad)} (${time(bad.askedAt)}).`);
-  console.log(`Checked ${checks} of ${saves.length} saves in ${secondsSince(started)}.`);
+  console.log(`Checked ${checks} of ${saves.length} saves in ${ways > 1 ? `${found.rounds} rounds, ` : ''}${secondsSince(started)}.`);
   return found;
 }
 
@@ -113,8 +117,8 @@ async function runBlame(good: string | undefined, bad: string | undefined, sendT
   console.log(`Replayed ${replayed} of ${requests.length} requests in ${secondsSince(started)}.`);
 }
 
-const where = (v: { path?: string; port?: string; log?: string }): Where =>
-  ({ path: v.path!, port: Number(v.port), log: v.log!, stop: onStop('stopping, and removing the copy') });
+const where = (v: { path?: string; port?: string; log?: string; ways?: string }): Where =>
+  ({ path: v.path!, port: Number(v.port), log: v.log!, ways: Number(v.ways), stop: onStop('stopping, and removing what is open') });
 
 async function main() {
   const [command, ...args] = process.argv.slice(2);

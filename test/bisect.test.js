@@ -9,23 +9,25 @@ const path = require('node:path');
 
 const REWIND = path.join(__dirname, '../bin/rewind.ts');
 const T0 = new Date(2026, 11, 22, 14, 0, 0).getTime();
-let dir, env, app, brokenFrom, silent;
+let dir, env, app, brokenFrom, silent, most;
 
 const read = (f) => { try { return JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch { return []; } };
-const copyNow = () => read('machines.json').find((m) => m.labels.rewind === 'copy');
+const copies = () => read('machines.json').filter((m) => m.labels.rewind === 'copy');
 
 // Stands in for the app in whichever copy is open: broken from save `brokenFrom` on.
 beforeEach(async () => {
   dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bisect-'));
-  silent = false;
+  [silent, most] = [false, 0];
   app = http.createServer((req, res) => {
-    if (silent) return;
-    const { args } = copyNow();
+    const open = copies();
+    most = Math.max(most, open.length);
+    const { args } = open.find((m) => m.address === req.socket.localAddress);
     const n = Number(args[args.indexOf('--point') + 1].slice(4));
+    if (silent === true || silent === n) return;
     res.writeHead(req.url === '/verify' && n < brokenFrom ? 200 : 500).end();
   });
-  await new Promise((ok) => app.listen(0, '127.0.0.1', ok));
-  env = { ...process.env, REWIND_VX: path.join(__dirname, 'fixtures/fake-vx'), FAKE_DIR: dir, FAKE_ADDRESS: '127.0.0.1', REWIND_TIMELINE: path.join(dir, 'timeline.json') };
+  await new Promise((ok) => app.listen(0, '0.0.0.0', ok));
+  env = { ...process.env, REWIND_VX: path.join(__dirname, 'fixtures/fake-vx'), FAKE_DIR: dir, FAKE_ADDRESS: 'each', REWIND_TIMELINE: path.join(dir, 'timeline.json') };
   fs.writeFileSync(path.join(dir, 'points.json'), '[]');
 });
 afterEach(async () => { app.closeAllConnections(); await new Promise((ok) => app.close(ok)); fs.rmSync(dir, { recursive: true }); });
@@ -43,7 +45,7 @@ function bisect(...args) {
   p.done = new Promise((ok) => p.on('close', (code) => ok({ code, text: p.text })));
   return p;
 }
-const clean = () => { assert.equal(copyNow(), undefined); assert.deepEqual(read('disks.json'), []); };
+const clean = () => { assert.deepEqual(copies(), []); assert.deepEqual(read('disks.json'), []); };
 
 test('finds the break wherever it is, in few checks, and leaves no copies', async () => {
   saves(16);
@@ -96,6 +98,49 @@ test('no answer is not taken for broken, and Ctrl-C removes the copy', async () 
   const p = bisect();
   await asked;
   p.kill('SIGINT');
-  assert.match((await p.done).text, /stopping, and removing the copy/);
+  assert.match((await p.done).text, /stopping, and removing what is open/);
+  clean();
+});
+
+test('--ways 4 finds the same break in fewer rounds, four copies at a time', async () => {
+  saves(60);
+  for (const at of [2, 31, 60]) {
+    brokenFrom = at;
+    most = 0;
+    const { code, text } = await bisect('--ways', '4').done;
+    assert.equal(code, 0, text);
+    assert.match(text, new RegExp(`between save ${at - 1} .* and save ${at} `));
+    assert.ok((text.match(/^round /gm)).length <= 4, text);
+    assert.ok(most > 1 && most <= 4, `${most} at once`);
+    clean();
+  }
+});
+
+test('--ways 4 on a short list, and with room for fewer copies', async () => {
+  for (const count of [2, 3, 5]) {
+    saves(count);
+    brokenFrom = count;
+    assert.match((await bisect('--ways', '4').done).text, new RegExp(`between save ${count - 1} .* and save ${count} `));
+  }
+  saves(16);
+  brokenFrom = 9;
+  env.FAKE_IN_USE = '6e9'; // 3 GB free: two copies of 1 GB and some to spare
+  most = 0;
+  const { text } = await bisect('--ways', '4').done;
+  assert.match(text, /between save 8 .* and save 9 /);
+  assert.match(text, /2 copies at once/);
+  assert.ok(most <= 2, `${most} at once`);
+  clean();
+  assert.match((await bisect('--ways', '0').done).text, /--ways must be/);
+});
+
+test('--ways 4: one copy that does not answer ends the search and every copy is removed', async () => {
+  saves(16);
+  brokenFrom = 9;
+  silent = 16;
+  env.REWIND_ANSWER_LIMIT_MS = '1500';
+  const r = await bisect('--ways', '4').done;
+  assert.equal(r.code, 1);
+  assert.match(r.text, /did not answer/);
   clean();
 });

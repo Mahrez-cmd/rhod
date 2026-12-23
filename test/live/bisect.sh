@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Records tinybank through the planted bug, then has rewind bisect find it.
+# Records tinybank through the planted bug, then has rewind bisect find it, with one copy at a time and
+# with several.
 set -euo pipefail
 . "$(dirname "$0")/../../scripts/env.sh"
 : "${MACHINE:?run scripts/start-app.sh first}"
@@ -16,14 +17,16 @@ sleep 1.5
 wait $LOAD
 kill -INT $REC; wait $REC; REC=
 
-"$REWIND" bisect | tee "$OUT/bisect.txt"
 # The truth, from the request log and the times of the saves.
 sent=$(jq -r --argjson s "$BUG" 'select(.seq == $s) | .sentAt' "$ROOT/run/requests.jsonl")
 want=$(jq -r --argjson t "$sent" '[.[] | select(.askedAt <= $t)] | length' "$ROOT/run/timeline.json")
-got=$(sed -n 's/^It broke between save \([0-9]*\) .* and save \([0-9]*\) .*/\1 \2/p' "$OUT/bisect.txt")
-read -r first last < <(sed -n 's/^Requests sent in between: seq \([0-9]*\) to \([0-9]*\) .*/\1 \2/p' "$OUT/bisect.txt")
-check "bug $BUG is between these saves" "$want $((want + 1))" "$got"
-check "bug $BUG is among the requests named ($first to $last)" 1 "$(( first <= BUG && BUG <= last ))"
+for ways in 1 4; do
+  "$REWIND" bisect --ways $ways | tee "$OUT/bisect.txt"
+  got=$(sed -n 's/^It broke between save \([0-9]*\) .* and save \([0-9]*\) .*/\1 \2/p' "$OUT/bisect.txt")
+  read -r first last < <(sed -n 's/^Requests sent in between: seq \([0-9]*\) to \([0-9]*\) .*/\1 \2/p' "$OUT/bisect.txt")
+  check "--ways $ways: bug $BUG is between these saves" "$want $((want + 1))" "$got"
+  check "--ways $ways: bug $BUG is among the requests named ($first to $last)" 1 "$(( first <= BUG && BUG <= last ))"
+done
 check "copies left" 0 "$(vx --json machine list | jq '[.machines[] | select(.name | startswith("rw-copy-"))] | length')"
 check "copy disks left" 0 "$(vx --json disk list | jq '[.disks[] | select(.labels.rewind == "copy")] | length')"
 exit $fails

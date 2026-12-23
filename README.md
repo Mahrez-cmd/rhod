@@ -120,6 +120,7 @@ answer is broken; no answer within a minute ends the search, since it says nothi
 | Option | Default | |
 | - | - | - |
 | `--from`, `--to` | all | rows of `rewind list` to search |
+| `--ways` | `1` | how many copies to check at once, up to 16 |
 | `--path`, `--port` | `/verify`, `8080` | what to ask |
 | `--log` | `run/requests.jsonl` | the request log |
 
@@ -128,6 +129,12 @@ If the app was reset during the recording, use `--from` and `--to`. Stop `rewind
 remove a save that is still to be checked.
 
 The list of requests may hold a few too many, because a save is taken a moment after it is asked for.
+
+`--ways 4` checks up to four saves per round, which cuts what is left into five pieces instead of two. That
+takes fewer rounds but more checks, so it only pays off where copies start side by side without slowing
+each other down. In our VirtualBox setup it has not been faster than the default; see
+[Results](#results). Every copy needs as much memory as the original, and a round opens no more copies than
+the worker has room for.
 
 ### rewind blame
 
@@ -139,7 +146,7 @@ the first broken one, in order, and asks for `/verify` after each. The first req
 not 200 is the culprit. Requests the save already holds do no harm, because the app ignores a seq it has
 applied. The original machine is not touched and the copy is always removed.
 
-It takes `--path`, `--port` and `--log` like bisect, and `--send-to` (`/transfer`), where the requests go.
+It takes `--path`, `--port`, `--log` and `--ways` like bisect, and `--send-to` (`/transfer`), where the requests go.
 
 ### demo/load.ts
 
@@ -180,10 +187,21 @@ Measured on one node in VirtualBox on a laptop, so with nested virtualization.
 | Bisect over 9 saves, 1 GB machine | 5 checks, 24 s |
 | `./demo.sh`, 3 runs in a row | the right request every time, 265 to 271 s each |
 | Bisect over 37 saves, 1 GB machine | 7 checks, 34 to 40 s |
+| Bisect over 60 saves, 1 GB machine, 10 runs | 8 checks, 35.5 s median, 43.2 s slowest |
+| The same with `--ways 4`, 10 runs | 12 checks in 4 rounds, 42.5 s median, 80.5 s slowest |
 | Blame, 5 rounds with the bug at a random seq | right 5 times of 5; 7 s to replay up to 89 requests |
 | 2 minutes of recording under load, 1 GB machine | 24 saves, 1,282 health checks, none failed, slowest 1.5 s |
 
-Details are in [benchmarks/RESULTS.md](benchmarks/RESULTS.md).
+The 60-save runs took turns, and all 20 found the right pair of saves. `--ways 4` was slower in every turn,
+with room for only 3 copies at once. The laptop sped up partway, for a reason we did not find: `--ways 4`
+took 79 to 81 s in the first four turns and 41 to 43 s in the other six, against 39 to 43 s and 29 to 39 s
+for one copy at a time. The raw times are in [bench/results/bisect.jsonl](bench/results/bisect.jsonl), and
+`bench/bisect.sh` repeats the measurement.
+
+After a restart of the laptop's virtual machine everything was faster: one search of 9 saves took 9 s, and
+10 s with `--ways 4`, which then had room for 4 copies. The 60-save runs have not been repeated since.
+
+Details of the 256 MB measurements are in [bench/points/RESULTS.md](bench/points/RESULTS.md).
 
 While a machine is being saved, `vx machine tunnel` refuses new connections. Open connections and the
 normal network are only delayed.
@@ -197,7 +215,7 @@ normal network are only delayed.
     demo/        tinybank and the load generator
     scripts/     create, reset and remove the tinybank machine
     test/        unit tests; test/live needs a cluster
-    benchmarks/  point capture benchmark
+    bench/       benchmarks and their raw results
 
 ## License
 
