@@ -27,6 +27,7 @@ export async function record({ machine, everyMs, keep, file, stop, proxy }: Reco
     await warnIfTooBig(id, keep + (proxy ? 2 * ERRORS_KEPT : 0), saves.length);
     say(`saving ${machine} every ${everyMs / 1000} s, keeping ${keep}; Ctrl-C to stop`);
 
+    const began = Date.now();
     let last: Promise<unknown> = Promise.resolve();
     const add = (error?: string): Promise<Save> => {
       const mine = last.then(async () => { // one at a time, so the timeline stays in order
@@ -35,7 +36,7 @@ export async function record({ machine, everyMs, keep, file, stop, proxy }: Reco
         saves.push(save);
         store(); // before any removal: the file never misses a save that exists
         if (save.status === 'ready') {
-          saves = await prune(saves, keep, store);
+          saves = await prune(saves, keep, began, store);
           say(`saved ${save.name}, ready in ${save.readyAt! - save.askedAt} ms; ${saves.filter((s) => s.status === 'ready').length} kept${error ? `; because of ${error}` : ''}`);
         }
         return save;
@@ -124,11 +125,12 @@ async function removePoint(point: string): Promise<boolean> {
   }
 }
 
-/** Remove the oldest ready saves beyond `keep`, except the last few error saves and the save before
- *  each, and forget failed ones from before the `keep` newest. */
-async function prune(saves: Save[], keep: number, store: () => void): Promise<Save[]> {
+/** Remove the oldest ready saves beyond `keep`, except the last few error saves since `began` and
+ *  the save before each. Older error saves are of another recording, and would confuse a search.
+ *  Also forget failed saves from before the `keep` newest. */
+async function prune(saves: Save[], keep: number, began: number, store: () => void): Promise<Save[]> {
   const ready = saves.filter((s) => s.status === 'ready');
-  const spared = new Set(ready.filter((s) => s.error).slice(-ERRORS_KEPT).flatMap((s) => [s, ready[ready.indexOf(s) - 1]]));
+  const spared = new Set(ready.filter((s) => s.error && s.askedAt >= began).slice(-ERRORS_KEPT).flatMap((s) => [s, ready[ready.indexOf(s) - 1]]));
   const extra = ready.slice(0, -keep).filter((s) => !spared.has(s));
   for (const s of extra) {
     if (!await removePoint(s.point!)) continue; // stays listed, so the next round tries again

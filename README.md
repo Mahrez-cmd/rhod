@@ -92,7 +92,8 @@ app answers one with 500 or above. The timer goes on as before. `rewind list` sh
       1  2026-12-23 00:32:32.567  ready
       2  2026-12-23 00:32:36.723  ready  500 on GET /verify
 
-The last 3 of these saves, each with the save before it, are kept on top of `--keep`. So a bug can still be
+The last 3 of these saves, each with the save before it, are kept on top of `--keep` until the next
+`rewind record`, which lets them go like any other. So a bug can still be
 found with `rewind bisect` and `rewind blame` long after it happened, if the error showed before the next
 save on the timer.
 

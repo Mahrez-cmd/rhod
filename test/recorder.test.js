@@ -160,6 +160,12 @@ test('an error save and the one before it outlive --keep, and a repaired request
   const t2 = timeline();
   assert.deepEqual(t2.map((s) => s.askedAt), t2.map((s) => s.askedAt).sort());
   assert.deepEqual(points().map((x) => x.id), t2.map((s) => s.point));
+
+  const next = start('--keep', '2'); // the next recording lets them go
+  await until(() => saved(next) >= 3);
+  await ctrlC(next);
+  assert.equal(timeline().length, 2);
+  assert.equal(errors().length, 0);
 });
 
 test('an error whose save fails is tried again at the next error', async (t) => {
