@@ -158,7 +158,10 @@ async function take(ids: string[], prefix: string, front?: Proxy, guard?: Guard)
     const askedAt = Date.now();
     const save: Save = { point: null, name: prefix + askedAt, machine: id, askedAt, readyAt: null, status: 'failed' };
     try {
-      if (front) save.holds = await front.hold();
+      if (front) {
+        const { holds, open } = await front.hold();
+        Object.assign(save, { holds }, open.length && { open });
+      }
       Object.assign(save, await capture(ids, save.name, guard));
     } catch (e) {
       front?.release();

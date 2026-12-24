@@ -189,3 +189,16 @@ test('says so when requests may be missing, or one was too big to keep', async (
   assert.equal(big.code, 1);
   assert.match(big.text, /request 112, PUT .* was too big to be recorded/);
 });
+
+test('says what is not certain about a replay: requests half in the save, never answered, or answered otherwise', async () => {
+  recorded();
+  const log = path.join(dir, 'recorded.jsonl');
+  const answers = [...Array(30).keys()].filter((i) => i !== 11).map((i) => ({ seq: 101 + i, status: i === 12 ? 409 : 200 }));
+  fs.appendFileSync(log, answers.map((r) => JSON.stringify(r) + '\n').join(''));
+  fs.writeFileSync(env.RHOD_TIMELINE, JSON.stringify(read('timeline.json').map((s) => ({ ...s, open: [103] }))));
+  const { text } = await plain('blame', '--good', '3', '--bad', '4');
+  assert.match(text, /still being answered when this save was made.*: 103 \(PUT \/plain\?n=2\)/);
+  assert.match(text, /never answered in the recording.*: 112 \(PUT/);
+  assert.match(text, /answered 1 of them with another status.*: 113\n/);
+  assert.match(text, /Request 114 broke the data/);
+});

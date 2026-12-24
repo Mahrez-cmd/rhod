@@ -3,9 +3,11 @@ import * as fs from 'node:fs';
 import type { Save } from './timeline.ts';
 
 /** body: what is shown, and what a block fix looks at. sent: there when the recorder wrote it down, and then sent again as it was. */
-export type LoggedRequest = { seq: number; sentAt: number; body: unknown; sent?: Recorded };
+export type LoggedRequest = { seq: number; sentAt: number; body: unknown; sent?: Recorded; status?: number | null };
 /** One line of run/recorded.jsonl. raw: the body in base64, or null when it was too big to keep. */
 export type Recorded = { seq: number; sentAt: number; method: string; url: string; headers: Record<string, string | string[] | undefined>; raw: string | null };
+/** Its answer, on a line of its own. null: there was none. No such line: the recorder ended before. */
+export type Answered = { seq: number; status: number | null };
 
 export const LOST = 'not recorded'; // in place of a method: requests from about here may be missing
 
@@ -35,8 +37,10 @@ function fields(r: Recorded): unknown {
 
 /** All of a log, in the order in which the app got them. */
 export function readRequests(log: string): LoggedRequest[] {
-  return readLines<LoggedRequest | Recorded>(log)
-    .map((r) => 'method' in r ? { seq: r.seq, sentAt: r.sentAt, body: fields(r), sent: r } : r)
+  const lines = readLines<LoggedRequest | Recorded | Answered>(log), answers = new Map<number, number | null>();
+  for (const r of lines) if (!('sentAt' in r)) answers.set(r.seq, r.status);
+  return lines.filter((r) => 'sentAt' in r)
+    .map((r) => 'method' in r ? { seq: r.seq, sentAt: r.sentAt, body: fields(r), sent: r, status: answers.get(r.seq) } : r)
     .sort((a, b) => a.seq - b.seq);
 }
 
@@ -49,6 +53,10 @@ export function requestsBetween(log: string, good: Save, bad: Save | null, margi
     if (good.holds === undefined) return [];
     const some = all.filter((r) => r.seq > good.holds! && (bad?.holds !== undefined ? r.seq <= bad.holds : r.sentAt <= until));
     if (some.some((r) => r.sent!.method === LOST)) console.error('warning: rhod record was not running all the time between these saves, so requests may be missing');
+    const name = (n: number) => { const r = all.find((x) => x.seq === n)?.sent; return `${n}${r ? ` (${r.method} ${r.url})` : ''}`; };
+    if (good.open?.length) console.error(`warning: still being answered when this save was made, so it may hold only part of what they did, and they are not sent again: ${good.open.map(name).join(', ')}`);
+    const unanswered = some.filter((r) => r.sent!.method !== LOST && r.status == null);
+    if (unanswered.length) console.error(`warning: never answered in the recording, so nobody knows whether the app did them; they are sent all the same: ${unanswered.map((r) => name(r.seq)).join(', ')}`);
     return some.filter((r) => r.sent!.method !== LOST);
   }
   const first = all.findIndex((r) => r.sentAt >= good.askedAt - marginMs);

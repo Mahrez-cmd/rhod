@@ -28,6 +28,8 @@ for ((i = 1; i <= ${1:-2}; i++)); do
     check "round $i, visits in save $row" "$want" "$have"
     "$RHOD" close --all >/dev/null
   done
+  # From save 3 on, the recorded requests must lead a copy to exactly what save 9 holds: INCR counts one that is sent twice, or not at all.
+  check "round $i, visits after replaying from save 3 to 9" "$want" "$("$ROOT/test/live/replay-count.ts" 3 9)"
 done
 check "copies left" 0 "$(vx --json machine list | jq '[.machines[] | select(.name | startswith("rhod-copy-"))] | length')"
 exit $fails

@@ -146,7 +146,7 @@ async function runBlame(good: string | undefined, bad: string | undefined, sendT
   console.log(`Replaying ${word.toLowerCase()} ${requests[0].seq} to ${requests.at(-1)!.seq} on a copy of save ${row(all, pair.good)} (${time(pair.good.askedAt)}).`);
   const started = performance.now();
   let after = '';
-  const { culprit, answer, replayed } = await blame({ good: pair.good, requests, sendTo, ...where });
+  const { culprit, answer, replayed, differed } = await blame({ good: pair.good, requests, sendTo, ...where });
   writeJson(blameFile(FILE), { good: pair.good.point, bad: pair.bad.point,
     request: culprit && { seq: culprit.seq, sentAt: culprit.sentAt, body: culprit.body } } as Blamed);
   if (culprit) {
@@ -158,6 +158,7 @@ async function runBlame(good: string | undefined, bad: string | undefined, sendT
       ...(where.path.startsWith('$ ') ? ['--check', where.path.slice(2)] : where.path !== SEARCH.path.default ? ['--path', where.path] : []), ...(String(where.port) !== SEARCH.port.default ? ['--port', String(where.port)] : []),
       ...(where.log ? ['--log', where.log] : [])]);
   } else console.log('\nNo request broke the data: the copy was healthy after every one.');
+  if (differed.length) console.log(`The copy answered ${differed.length} of them with another status than the original did, so the replay went another way: ${differed.slice(0, 5).map((r) => r.seq).join(', ')}${differed.length > 5 ? '...' : ''}`);
   console.log(`Replayed ${replayed} of ${requests.length} requests in ${secondsSince(started)}.${after}`);
 }
 

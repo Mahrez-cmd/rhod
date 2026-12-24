@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Kills rhod record with SIGKILL at a random moment while it saves two machines, ROUNDS times. The machines must never be left
+# Kills rhod record with SIGKILL while it holds two machines for a save, ROUNDS times. The machines must never be left
 # standing still, and the next recorder must start as if nothing had happened. Usage: kill.sh [ROUNDS]   (10, about 8 s each)
 set -euo pipefail
 . "$(dirname "$0")/../../scripts/env.sh"
@@ -12,7 +12,7 @@ held=0
 for ((i = 1; i <= ${1:-10}; i++)); do
   "$RHOD" record --machine splitbank --machine splitbank-db --every 400ms --keep 5 > "$OUT/record-$i.txt" 2>&1 & REC=$!
   until grep -q ' saved rhod-' "$OUT/record-$i.txt"; do kill -0 $REC || { cat "$OUT/record-$i.txt"; exit 1; }; sleep 0.05; done
-  sleep "0.$((RANDOM % 900 + 100))"
+  for _ in {1..200}; do [ "$(phase "$APP")" != paused ] || break; done
   { kill -9 $REC; wait $REC; } 2>/dev/null || true; REC=
   now="$(phase "$APP") $(phase "$DB")"; [[ $now != *paused* ]] || held=$((held + 1))
   sleep 6

@@ -298,7 +298,8 @@ test('--proxy: 502 and one save when the app is gone, none when the client leave
 
 test('--proxy writes every request down, and keeps new ones out until the save is ready', async (t) => {
   const { args, get } = await appBehindProxy(t);
-  const lines = () => fs.readFileSync(path.join(dir, 'run/recorded.jsonl'), 'utf8').trim().split('\n').map(JSON.parse);
+  const all = () => fs.readFileSync(path.join(dir, 'run/recorded.jsonl'), 'utf8').trim().split('\n').map(JSON.parse);
+  const lines = () => all().filter((r) => r.sentAt);
   env.RHOD_READY_LIMIT_MS = '1500';
   put('plan', 'ok\nnever-ready');
   const p = start('--every', '2s', '--keep', '5', ...args);
@@ -310,6 +311,7 @@ test('--proxy writes every request down, and keeps new ones out until the save i
   assert.deepEqual([big.seq, big.raw], [2, null]);
   assert.equal(fs.statSync(path.join(dir, 'run/recorded.jsonl')).mode & 0o777, 0o600);
   assert.equal(timeline()[0].holds, 0);
+  assert.deepEqual(all().filter((r) => !r.sentAt), [{ seq: 1, status: 200 }, { seq: 2, status: 200 }]);
 
   // The second save never becomes ready: a request meanwhile waits until that is given up, and then goes through.
   await until(() => points().length === 2);
@@ -352,3 +354,21 @@ for (const [how, signal, limit] of [['is killed', 'SIGKILL', '60000'], ['hangs',
     await until(() => phases().length === 2 && phases().every((x) => x === 'running'));
   });
 }
+
+test('--proxy: a save tells which requests were still being answered, and what is not plain HTTP is refused', async (t) => {
+  const { args, get, listen } = await appBehindProxy(t);
+  const p = start('--every', '1500ms', '--keep', '5', ...args);
+  await until(() => saved(p) >= 1);
+  const long = get('/hang').catch(() => {});
+  await until(() => saved(p) >= 3);
+  await get('/after');
+  await until(() => saved(p) >= 5);
+  const t1 = timeline();
+  assert.equal(t1[0].open, undefined);
+  assert.deepEqual([t1[2].holds, t1[2].open], [1, [1]]);
+  assert.deepEqual([t1.at(-1).holds, t1.at(-1).open], [2, [1]]);
+  const status = await new Promise((ok) => http.get({ port: listen, headers: { connection: 'upgrade', upgrade: 'websocket' }, agent: false }, (r) => { r.resume(); ok(r.statusCode); }));
+  assert.equal(status, 501);
+  await ctrlC(p);
+  await long;
+});

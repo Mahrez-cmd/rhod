@@ -13,6 +13,7 @@ export type Save = {
   readyAt: number | null; // ms, laptop clock; null when it failed, or was ready while rhod was not running
   status: 'ready' | 'failed';
   holds?: number;         // with --proxy: the number of the last recorded request that the machine had got
+  open?: number[];        // and of those before it that were still being answered
   layers?: number;        // how many saves the machine has had since it last had none; virtax has a limit
   error?: string;         // "500 on GET /verify" or "no answer on GET /verify", when it was taken because of that
 };

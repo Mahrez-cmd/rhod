@@ -15,8 +15,9 @@ export type ProxyOptions = {
   onAnswer: (request: string, status: number | null) => void; // request: "GET /verify", without the query; null: no answer
 };
 export type Proxy = {
-  /** Lets no request in, waits for the answers of those that are, and resolves to the number of the last one. */
-  hold: () => Promise<number>;
+  /** Lets no request in, waits for the answers of those that are, and resolves to the number of the last one, and of those that
+   *  went on for too long to wait for. */
+  hold: () => Promise<{ holds: number; open: number[] }>;
   release: () => void;
   /** No new requests, and those in hand get `graceMs` to end. */
   stop: (graceMs?: number) => Promise<void>;
@@ -40,14 +41,16 @@ export async function startProxy({ listen, host, port, journal, onAnswer }: Prox
     const up = http.request({ host, port, method: req.method, path: req.url, headers, agent: false }, (answer) => {
       const status = answer.statusCode!;
       onAnswer(request, status);
+      journal.write({ seq, status });
       const { connection, 'keep-alive': _, ...rest } = answer.headers;
       res.writeHead(status, answer.statusMessage, rest);
       answer.on('error', () => res.destroy()); // cut off halfway: the client must see that too
       answer.pipe(res);
     });
-    up.on('close', () => inHand.delete(seq));
+    up.on('close', () => inHand.delete(seq)); // answered in full, or never will be
     up.on('error', (e) => {
       if (res.headersSent) return res.destroy();
+      journal.write({ seq, status: null });
       if (left) return;
       onAnswer(request, null);
       res.writeHead(502, { 'content-type': 'text/plain' }).end(`rhod: no answer from the app: ${e.message}\n`);
@@ -55,6 +58,8 @@ export async function startProxy({ listen, host, port, journal, onAnswer }: Prox
     res.on('close', () => { if (left) up.destroy(); });
     req.pipe(up);
   });
+  // Such as a WebSocket: what goes over it could not be written down.
+  server.on('upgrade', (_, socket) => socket.end('HTTP/1.1 501 Not Implemented\r\nconnection: close\r\n\r\nrhod record --proxy passes on plain HTTP only\n'));
   await new Promise<void>((ok, no) => {
     server.once('error', (e: NodeJS.ErrnoException) =>
       no(e.code === 'EADDRINUSE' ? new Error(`port ${listen} is in use; give another one to --proxy`) : e));
@@ -65,7 +70,7 @@ export async function startProxy({ listen, host, port, journal, onAnswer }: Prox
       gate = new Promise((ok) => { open = ok; });
       // One that takes longer, such as a stream of events, is in the app already and goes on in a copy.
       while ([...inHand.values()].some((since) => performance.now() - since < PATIENCE_MS)) await sleep(1);
-      return journal.last;
+      return { holds: journal.last, open: [...inHand.keys()] };
     },
     release: () => { gate = null; open(); },
     stop: (graceMs = 2000) => new Promise((ok) => {

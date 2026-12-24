@@ -13,10 +13,12 @@ REC= WATCH= LOAD=; trap 'kill $REC $WATCH $LOAD 2>/dev/null || true' EXIT
 "$ROOT/scripts/reset-app.sh" >/dev/null
 "$RHOD" record --machine tinybank --every 5s --keep $KEEP --proxy $PORT > "$OUT/record.txt" 2>&1 & REC=$!
 until grep -q ' saved rhod-' "$OUT/record.txt"; do kill -0 $REC || { cat "$OUT/record.txt"; exit 1; }; sleep 0.2; done
-( while :; do curl -s -m 10 -o /dev/null -w "%{http_code}\n" http://127.0.0.1:$PORT/verify || true; sleep 0.2; done ) > "$OUT/verify.txt" & WATCH=$!
+# It ends by itself: killed, it would leave a request behind that the recorder then cuts off as it stops.
+rm -f "$OUT/enough"
+( while [ ! -e "$OUT/enough" ]; do curl -s -m 10 -o /dev/null -w "%{http_code}\n" http://127.0.0.1:$PORT/verify || true; sleep 0.2; done ) > "$OUT/verify.txt" & WATCH=$!
 "$ROOT/demo/load.ts" --url http://127.0.0.1:$PORT --count 900 --bug-at "$BUG" > "$OUT/load.txt" 2>&1 & LOAD=$!
 if wait $LOAD; then load=0; else load=$?; fi; LOAD=
-kill $WATCH; wait $WATCH 2>/dev/null || true; WATCH=
+touch "$OUT/enough"; wait $WATCH; WATCH=
 kill -INT $REC; if wait $REC; then code=0; else code=$?; fi; REC=
 
 "$RHOD" list

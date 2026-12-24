@@ -14,7 +14,8 @@ export type BlameOptions = {
   stop: AbortSignal;
   diskOnly?: boolean; // a copy without the memory of the save
 };
-export type Blame = { culprit: LoggedRequest | null; answer: Answer; replayed: number };
+/** differed: requests that the copy answered with another status than the original did. */
+export type Blame = { culprit: LoggedRequest | null; answer: Answer; replayed: number; differed: LoggedRequest[] };
 
 /** In a log of numbered requests some may be from before the save: the app ignores a seq it already applied. */
 export function blame({ good, requests, path, sendTo, port, stop, diskOnly = false }: BlameOptions): Promise<Blame> {
@@ -22,12 +23,14 @@ export function blame({ good, requests, path, sendTo, port, stop, diskOnly = fal
     let answer = await ask(path);
     if (answer.status !== 200) throw new Error('the save to start from is already broken; run rhod bisect again');
     let replayed = 0;
+    const differed: LoggedRequest[] = [];
     for (const request of requests) {
-      await send(request, sendTo);
+      const { status } = await send(request, sendTo);
+      if (request.sent && request.status != null && status !== request.status) differed.push(request);
       replayed++;
       answer = await ask(path);
-      if (answer.status !== 200) return { culprit: request, answer, replayed };
+      if (answer.status !== 200) return { culprit: request, answer, replayed, differed };
     }
-    return { culprit: null, answer, replayed };
+    return { culprit: null, answer, replayed, differed };
   });
 }
