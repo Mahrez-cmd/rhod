@@ -17,7 +17,7 @@ trap 'kill $WATCH $LOAD $REC 2>/dev/null || true' EXIT
 before=$(free)
 ( while :; do curl -s -m 5 -o /dev/null -w '%{http_code} %{time_total} %{errormsg}\n' $APP/verify || true; sleep 0.04; done ) > "$OUT/verify.txt" & WATCH=$!
 "$ROOT/demo/load.ts" --count 2300 --bug-at 0 > "$OUT/load.txt" 2>&1 & LOAD=$!
-"$ROOT/bin/rewind.ts" record --machine tinybank --every 5s --keep $KEEP > "$OUT/record.txt" 2>&1 & REC=$!
+"$ROOT/bin/rhod.ts" record --machine tinybank --every 5s --keep $KEEP > "$OUT/record.txt" 2>&1 & REC=$!
 sleep 120
 kill -INT $REC; if wait $REC; then code=0; else code=$?; fi; REC=
 kill $WATCH; wait $WATCH 2>/dev/null || true; WATCH=
@@ -28,9 +28,9 @@ check "saves in virtax" $KEEP "$(vx --json point list --machine "$MACHINE" | jq 
 check "entries in timeline.json" $KEEP "$(jq length "$T")"
 check "same saves in both" "$(vx --json point list --machine "$MACHINE" | jq -c '[.points[].id] | sort')" "$(jq -c '[.[].point] | sort' "$T")"
 check "all ready, in time order" true "$(jq '(all(.[]; .status == "ready")) and ([.[].askedAt] | . == sort)' "$T")"
-check "rewind list rows" "$((KEEP + 1))" "$("$ROOT/bin/rewind.ts" list | wc -l)"
+check "rhod list rows" "$((KEEP + 1))" "$("$ROOT/bin/rhod.ts" list | wc -l)"
 check "/verify answers other than 200" 0 "$(grep -vc '^200 ' "$OUT/verify.txt" || true)"
 check "all transfers accepted" 0 "$load"
 awk '{n++; if ($2>m) m=$2} END {printf "      /verify asked %d times, slowest answer %.2f s\n", n, m}' "$OUT/verify.txt"
-echo "      saves taken: $(grep -c ' saved rw-' "$OUT/record.txt"); change in pool use: $(( (before - $(free)) / 1000000 )) MB"
+echo "      saves taken: $(grep -c ' saved rhod-' "$OUT/record.txt"); change in pool use: $(( (before - $(free)) / 1000000 )) MB"
 exit $fails

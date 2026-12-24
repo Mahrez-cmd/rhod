@@ -7,12 +7,12 @@ const http = require('node:http');
 const os = require('node:os');
 const path = require('node:path');
 
-const REWIND = path.join(__dirname, '../bin/rewind.ts');
+const RHOD = path.join(__dirname, '../bin/rhod.ts');
 const T0 = new Date(2026, 11, 22, 14, 0, 0).getTime();
 let dir, env, app, brokenFrom, silent, most;
 
 const read = (f) => { try { return JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch { return []; } };
-const copies = () => read('machines.json').filter((m) => m.labels.rewind === 'copy');
+const copies = () => read('machines.json').filter((m) => m.labels.rhod === 'copy');
 
 // Stands in for the app in whichever copy is open: broken from save `brokenFrom` on.
 beforeEach(async () => {
@@ -22,26 +22,26 @@ beforeEach(async () => {
     const open = copies();
     most = Math.max(most, open.length);
     const copy = open.find((m) => m.address === req.socket.localAddress);
-    if (!copy) return req.socket.destroy(); // not listed yet: no answer, so rewind asks again
+    if (!copy) return req.socket.destroy(); // not listed yet: no answer, so rhod asks again
     const { args } = copy;
     const n = Number(args[args.indexOf('--point') + 1].slice(4));
     if (silent === true || silent === n) return;
     res.writeHead(req.url === '/verify' && n < brokenFrom ? 200 : 500).end();
   });
   await new Promise((ok) => app.listen(0, '0.0.0.0', ok));
-  env = { ...process.env, REWIND_VX: path.join(__dirname, 'fixtures/fake-vx'), FAKE_DIR: dir, VIRTAX_API: dir, FAKE_ADDRESS: 'each', REWIND_TIMELINE: path.join(dir, 'timeline.json') };
+  env = { ...process.env, RHOD_VX: path.join(__dirname, 'fixtures/fake-vx'), FAKE_DIR: dir, VIRTAX_API: dir, FAKE_ADDRESS: 'each', RHOD_TIMELINE: path.join(dir, 'timeline.json') };
   fs.writeFileSync(path.join(dir, 'points.json'), '[]');
 });
 afterEach(async () => { app.closeAllConnections(); await new Promise((ok) => app.close(ok)); fs.rmSync(dir, { recursive: true }); });
 
 function saves(count, failed = []) {
-  fs.writeFileSync(env.REWIND_TIMELINE, JSON.stringify(Array.from({ length: count }, (_, i) => {
+  fs.writeFileSync(env.RHOD_TIMELINE, JSON.stringify(Array.from({ length: count }, (_, i) => {
     const askedAt = T0 + i * 5000, bad = failed.includes(i + 1);
-    return { point: `pnt_${i + 1}`, name: `rw-bank-${askedAt}`, machine: 'mch_1', askedAt, readyAt: bad ? null : askedAt + 300, status: bad ? 'failed' : 'ready' };
+    return { point: `pnt_${i + 1}`, name: `rhod-bank-${askedAt}`, machine: 'mch_1', askedAt, readyAt: bad ? null : askedAt + 300, status: bad ? 'failed' : 'ready' };
   })));
 }
 function bisect(...args) {
-  const p = spawn(REWIND, ['bisect', '--port', String(app.address().port), '--log', path.join(dir, 'requests.jsonl'), ...args], { env });
+  const p = spawn(RHOD, ['bisect', '--port', String(app.address().port), '--log', path.join(dir, 'requests.jsonl'), ...args], { env });
   p.text = '';
   for (const s of [p.stdout, p.stderr]) s.on('data', (d) => { p.text += d; });
   p.done = new Promise((ok) => p.on('close', (code) => ok({ code, text: p.text })));
@@ -83,19 +83,19 @@ test('says so when there is nothing to find', async () => {
   assert.match(r.text, /oldest save is already broken/);
   clean();
   assert.match((await bisect('--from', '4').done).text, /at least two/);
-  assert.match((await bisect('--to', '9').done).text, /rows of rewind list/);
+  assert.match((await bisect('--to', '9').done).text, /rows of rhod list/);
 });
 
 test('no answer is not taken for broken, and Ctrl-C removes the copy', async () => {
   saves(4);
   silent = true;
-  env.REWIND_ANSWER_LIMIT_MS = '500';
+  env.RHOD_ANSWER_LIMIT_MS = '500';
   const r = await bisect().done;
   assert.equal(r.code, 1);
   assert.match(r.text, /did not answer/);
   clean();
 
-  env.REWIND_ANSWER_LIMIT_MS = '30000';
+  env.RHOD_ANSWER_LIMIT_MS = '30000';
   const asked = new Promise((ok) => app.once('request', ok));
   const p = bisect();
   await asked;
@@ -140,7 +140,7 @@ test('--ways 4: one copy that does not answer ends the search and every copy is 
   saves(16);
   brokenFrom = 9;
   silent = 16;
-  env.REWIND_ANSWER_LIMIT_MS = '1500';
+  env.RHOD_ANSWER_LIMIT_MS = '1500';
   const r = await bisect('--ways', '4').done;
   assert.equal(r.code, 1);
   assert.match(r.text, /did not answer/);

@@ -8,9 +8,9 @@ import { startProxy } from './proxy.ts';
 import { pointsOf, readTimeline, writeTimeline, type Save } from './timeline.ts';
 import { findMachine, machineAddress, MISSING, NOT_NOW, poolRoom, vx, VxError } from './vx.ts';
 
-const LABEL = 'rewind=record'; // marks the points that this recorder made
+const LABEL = 'rhod=record'; // marks the points that this recorder made
 const ERRORS_KEPT = 3; // error saves that outlive --keep, each with the save before it
-const READY_LIMIT = Number(process.env.REWIND_READY_LIMIT_MS ?? 30_000);
+const READY_LIMIT = Number(process.env.RHOD_READY_LIMIT_MS ?? 30_000);
 
 export type RecordOptions = { machines: string[]; // the first is the one that is asked for its health
   everyMs: number; keep: number; file: string; stop: AbortSignal; proxy?: { listen: number; port: number } };
@@ -30,7 +30,7 @@ export async function record({ machines, everyMs, keep, file, stop, proxy }: Rec
   const unlock = await lock(join(dirname(file), 'recorder.pid'));
   let stopProxy: Awaited<ReturnType<typeof startProxy>> | undefined;
   try {
-    const prefix = `rw-${machine}-`;
+    const prefix = `rhod-${machine}-`;
     let saves = await reconcile(readTimeline(file), ids);
     const store = () => writeTimeline(file, saves);
     store();
@@ -205,7 +205,7 @@ async function prune(saves: Save[], keep: number, began: number, store: () => vo
  *  gone, and take in points this recorder made but did not get to write down. The timeline
  *  is of one machine, or of the same few: saves of others are left out, and come back when those are recorded. */
 async function reconcile(saves: Save[], [id, ...others]: string[]): Promise<Save[]> {
-  const askedAt = (p: any) => Number(/^rw-.+-(\d+)$/.exec(p.name)?.[1]);
+  const askedAt = (p: any) => Number(/^rhod-.+-(\d+)$/.exec(p.name)?.[1]);
   const all = (await vx(['point', 'list', '--label', LABEL])).points.filter(askedAt);
   const together = (p: any) => all.filter((q: any) => q.name === p.name && q.of !== id);
   const same = (machines: string[]) => machines.length === others.length && others.every((o) => machines.includes(o));

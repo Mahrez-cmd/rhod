@@ -22,7 +22,7 @@ export class NothingBroken extends Error {}
 /** The last healthy save and the first broken one, which are neighbours. Assumes that
  *  once broken the machine stays broken. */
 export async function bisect({ saves, ways, path, port, stop, diskOnly = false, onRound, onCheck }: BisectOptions): Promise<BisectResult> {
-  if (saves.length < 2) throw new Error('bisect needs at least two ready saves; see rewind list');
+  if (saves.length < 2) throw new Error('bisect needs at least two ready saves; see rhod list');
   const known = new Map<number, boolean>(); // row in `saves`: healthy?
   let oldest = 0; // the oldest save's answer
   let rounds = 0;

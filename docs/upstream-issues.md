@@ -1,6 +1,6 @@
 # Drafts of issues for Virtax
 
-Three problems found while writing rewind's helper, a guest service, on Virtax 0.1.19. **None of these is filed.**
+Three problems found while writing Rhod's helper, a guest service, on Virtax 0.1.19. **None of these is filed.**
 Virtax takes issues and no pull requests from outside
 ([CONTRIBUTING.md](https://github.com/boxd-sh/virtax/blob/v0.1.19/CONTRIBUTING.md)), so each patch is a suggestion to
 put in the issue.

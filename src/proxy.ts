@@ -27,7 +27,7 @@ export async function startProxy({ listen, host, port, onAnswer }: ProxyOptions)
       if (res.headersSent) return res.destroy();
       if (left) return;
       onAnswer(request, null);
-      res.writeHead(502, { 'content-type': 'text/plain' }).end(`rewind: no answer from the app: ${e.message}\n`);
+      res.writeHead(502, { 'content-type': 'text/plain' }).end(`rhod: no answer from the app: ${e.message}\n`);
     });
     res.on('close', () => { if (!res.writableFinished) { left = true; up.destroy(); } });
     req.pipe(up);

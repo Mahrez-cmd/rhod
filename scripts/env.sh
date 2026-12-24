@@ -39,3 +39,10 @@ wait_verify() {
   done
   echo "the app did not answer /verify" >&2; timeout 10 vx machine logs "$MACHINE" >&2; return 1
 }
+# Sets SERVICES to the options that give a new machine the helper of helper/, if this cluster has it. It may still
+# have it under its old name.
+find_helper() {
+  local name; SERVICES=()
+  name=$(vx --json guest-service list | jq -r '[.guestServices[].name | select(. == "rhod-helper" or . == "rewind-helper")] | sort | last // empty')
+  [ -z "$name" ] || SERVICES=(--service "$name")
+}

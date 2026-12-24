@@ -8,30 +8,30 @@ const os = require('node:os');
 const path = require('node:path');
 const { setTimeout: sleep } = require('node:timers/promises');
 
-const REWIND = path.join(__dirname, '../bin/rewind.ts');
+const RHOD = path.join(__dirname, '../bin/rhod.ts');
 let dir, env, running;
 beforeEach(() => {
   dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rec-'));
-  env = { ...process.env, REWIND_VX: path.join(__dirname, 'fixtures/fake-vx'), FAKE_DIR: dir, REWIND_TIMELINE: path.join(dir, 'run/timeline.json'), REWIND_READY_LIMIT_MS: '1000' };
+  env = { ...process.env, RHOD_VX: path.join(__dirname, 'fixtures/fake-vx'), FAKE_DIR: dir, RHOD_TIMELINE: path.join(dir, 'run/timeline.json'), RHOD_READY_LIMIT_MS: '1000' };
   put('points.json', []);
 });
 afterEach(() => { running?.kill('SIGKILL'); running = undefined; fs.rmSync(dir, { recursive: true, force: true }); });
 
 const put = (f, v) => fs.writeFileSync(path.join(dir, f), typeof v === 'string' ? v : JSON.stringify(v));
 const points = () => JSON.parse(fs.readFileSync(path.join(dir, 'points.json'), 'utf8'));
-const timeline = () => { try { return JSON.parse(fs.readFileSync(env.REWIND_TIMELINE, 'utf8')); } catch { return []; } };
+const timeline = () => { try { return JSON.parse(fs.readFileSync(env.RHOD_TIMELINE, 'utf8')); } catch { return []; } };
 function start(...args) {
-  running = spawn(REWIND, ['record', '--machine', 'bank', '--every', '200ms', ...args], { env });
+  running = spawn(RHOD, ['record', '--machine', 'bank', '--every', '200ms', ...args], { env });
   running.text = '';
   for (const s of [running.stdout, running.stderr]) s.on('data', (d) => { running.text += d; });
   return running;
 }
 async function until(what) { for (let i = 0; i < 300; i++) { if (what()) return; await sleep(50); } assert.fail('waited too long: ' + running?.text); }
 async function ctrlC(p) { const end = new Promise((ok) => p.on('exit', ok)); p.kill('SIGINT'); assert.equal(await end, 0, p.text); }
-const saved = (p) => (p.text.match(/ saved rw-/g) ?? []).length;
+const saved = (p) => (p.text.match(/ saved rhod-/g) ?? []).length;
 
 test('keeps the newest saves only, and Ctrl-C leaves a correct timeline', async () => {
-  put('points.json', [{ id: 'pnt_other', name: 'rw-bank-5', of: 'mch_1', labels: {}, ready: true }]);
+  put('points.json', [{ id: 'pnt_other', name: 'rhod-bank-5', of: 'mch_1', labels: {}, ready: true }]);
   const p = start('--keep', '3');
   await until(() => saved(p) >= 6);
   await ctrlC(p);
@@ -40,13 +40,13 @@ test('keeps the newest saves only, and Ctrl-C leaves a correct timeline', async 
   assert.deepEqual(t.map((s) => s.askedAt), t.map((s) => s.askedAt).sort());
   for (const s of t) {
     assert.equal(s.status, 'ready');
-    assert.equal(s.name, `rw-bank-${s.askedAt}`);
+    assert.equal(s.name, `rhod-bank-${s.askedAt}`);
     assert.ok(s.readyAt >= s.askedAt);
   }
-  // a point that rewind did not make is untouched, whatever its name
+  // a point that rhod did not make is untouched, whatever its name
   assert.deepEqual(points().map((x) => x.id), ['pnt_other', ...t.map((s) => s.point)]);
   assert.ok(!fs.existsSync(path.join(dir, 'run/recorder.pid')));
-  const { stdout } = spawnSync(REWIND, ['list'], { env, encoding: 'utf8' });
+  const { stdout } = spawnSync(RHOD, ['list'], { env, encoding: 'utf8' });
   assert.match(stdout, /#\s+TIME\s+STATUS\n\s+1  [\d-]+ [\d:.]+  ready\n\s+2 .*\n\s+3 .*ready\n$/);
 });
 
@@ -72,11 +72,11 @@ test('a save that never becomes ready is marked failed and removed', async () =>
 });
 
 test('after a crash it takes in its lost saves and drops those that are gone', async () => {
-  const lab = { rewind: 'record' };
-  put('points.json', [{ id: 'pnt_b', name: 'rw-bank-2000', of: 'mch_1', labels: lab, ready: true }, { id: 'pnt_x', name: 'rw-other-1', of: 'mch_9', labels: lab, ready: true }]);
+  const lab = { rhod: 'record' };
+  put('points.json', [{ id: 'pnt_b', name: 'rhod-bank-2000', of: 'mch_1', labels: lab, ready: true }, { id: 'pnt_x', name: 'rhod-other-1', of: 'mch_9', labels: lab, ready: true }]);
   fs.mkdirSync(path.join(dir, 'run'));
-  put('run/timeline.json', [{ point: 'pnt_a', name: 'rw-bank-1000', machine: 'mch_1', askedAt: 1000, readyAt: 1001, status: 'ready' },
-    { point: 'pnt_x', name: 'rw-other-1', machine: 'mch_9', askedAt: 1, readyAt: 2, status: 'ready' }]);
+  put('run/timeline.json', [{ point: 'pnt_a', name: 'rhod-bank-1000', machine: 'mch_1', askedAt: 1000, readyAt: 1001, status: 'ready' },
+    { point: 'pnt_x', name: 'rhod-other-1', machine: 'mch_9', askedAt: 1, readyAt: 2, status: 'ready' }]);
   put('run/recorder.pid', '999999999');
   const p = start('--keep', '10');
   await until(() => saved(p) >= 1);
@@ -86,8 +86,8 @@ test('after a crash it takes in its lost saves and drops those that are gone', a
   assert.ok(points().some((x) => x.id === 'pnt_x'));
 });
 
-test('a pid file left by a crash does not block, even when something else of rewind has that pid', async (t) => {
-  const other = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)', 'rewind.ts', 'page']);
+test('a pid file left by a crash does not block, even when something else of rhod has that pid', async (t) => {
+  const other = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)', 'rhod.ts', 'page']);
   t.after(() => other.kill());
   fs.mkdirSync(path.join(dir, 'run'));
   put('run/recorder.pid', String(other.pid));
@@ -100,7 +100,7 @@ test('of several recorders started at once, one runs, also when a crash left a p
   fs.mkdirSync(path.join(dir, 'run'));
   put('run/recorder.pid', '999999999');
   const all = Array.from({ length: 6 }, () => {
-    const p = spawn(REWIND, ['record', '--machine', 'bank', '--every', '200ms', '--keep', '5'], { env });
+    const p = spawn(RHOD, ['record', '--machine', 'bank', '--every', '200ms', '--keep', '5'], { env });
     p.text = '';
     for (const s of [p.stdout, p.stderr]) s.on('data', (d) => { p.text += d; });
     p.on('exit', () => { p.over = true; });
@@ -117,7 +117,7 @@ test('one recorder at a time, clear errors, and a storage warning', async () => 
   const p = start('--keep', '60');
   await until(() => saved(p) >= 1);
   assert.match(p.text, /warning: 60 saves can need up to 61 GB/);
-  const run = (...a) => spawnSync(REWIND, a, { env, encoding: 'utf8' });
+  const run = (...a) => spawnSync(RHOD, a, { env, encoding: 'utf8' });
   assert.match(run('record', '--machine', 'bank').stderr, /already running/);
   assert.match(run('record', '--machine', 'nope').stderr, /no machine is called nope/);
   assert.match(run('record', '--machine', 'bank', '--every', 'soon').stderr, /--every/);
@@ -127,10 +127,10 @@ test('one recorder at a time, clear errors, and a storage warning', async () => 
 
 test('it stops by itself before the storage is full, counting what virtax keeps back', () => {
   // 20 GB is free and the machine has 1 GB.
-  const r = spawnSync(REWIND, ['record', '--machine', 'bank', '--every', '200ms', '--keep', '5'], { env: { ...env, FAKE_RESERVE: '18.5e9' }, encoding: 'utf8', timeout: 20_000 });
+  const r = spawnSync(RHOD, ['record', '--machine', 'bank', '--every', '200ms', '--keep', '5'], { env: { ...env, FAKE_RESERVE: '18.5e9' }, encoding: 'utf8', timeout: 20_000 });
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /warning: 5 saves can need up to 6 GB of storage and 2 GB is left/);
-  assert.equal(r.stdout.split(' saved rw-').length - 1, 1);
+  assert.equal(r.stdout.split(' saved rhod-').length - 1, 1);
   assert.match(r.stdout, /stopping: the storage is almost full \(1\.5 GB left\).*\n.*stopped; 1 saves/);
 });
 
@@ -152,7 +152,7 @@ test('several machines: all stand still while each is captured, and their points
   assert.match(p.text, /2 machines captured within \d+ ms, held for \d+ ms/);
 
   // A crash before the last one was written down: it is taken in whole. Recording one of them alone leaves all of these be.
-  fs.writeFileSync(env.REWIND_TIMELINE, JSON.stringify(t.slice(0, 1)));
+  fs.writeFileSync(env.RHOD_TIMELINE, JSON.stringify(t.slice(0, 1)));
   const again = start('--machine', 'web-1', '--keep', '9');
   await until(() => saved(again) >= 1);
   await ctrlC(again);
@@ -202,7 +202,7 @@ test('--proxy passes requests on and saves once when a request begins to fail', 
   await ctrlC(p);
   assert.deepEqual(timeline().map((s) => [s.status, s.error]), [['ready', undefined], ['ready', '500 on GET /verify']]);
   assert.match(p.text, /because of 500 on GET \/verify/);
-  const { stdout } = spawnSync(REWIND, ['list'], { env, encoding: 'utf8' });
+  const { stdout } = spawnSync(RHOD, ['list'], { env, encoding: 'utf8' });
   assert.match(stdout, /2  [\d-]+ [\d:.]+  ready  500 on GET \/verify\n$/);
 });
 
@@ -268,7 +268,7 @@ test('--proxy: 502 and one save when the app is gone, none when the client leave
   const other = http.createServer().listen(listen, '127.0.0.1');
   await new Promise((ok) => other.on('listening', ok));
   t.after(() => other.close());
-  const run = (...a) => spawnSync(REWIND, ['record', '--machine', 'bank', ...a], { env, encoding: 'utf8' });
+  const run = (...a) => spawnSync(RHOD, ['record', '--machine', 'bank', ...a], { env, encoding: 'utf8' });
   assert.match(run('--proxy', String(listen)).stderr, /port \d+ is in use/);
   assert.ok(!fs.existsSync(path.join(dir, 'run/recorder.pid')));
   assert.match(run('--proxy', 'x').stderr, /--proxy must be a port/);

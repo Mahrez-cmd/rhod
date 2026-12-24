@@ -1,6 +1,6 @@
 // The helper runs inside a recorded machine, as a Virtax guest service. When a copy of the machine
 // starts from a save, Virtax tells it so, and it freezes the app and gives the copy a machine id of
-// its own before the app gets far. The app then waits until rewind says to go on or to stay frozen.
+// its own before the app gets far. The app then waits until rhod says to go on or to stay frozen.
 package main
 
 import (
@@ -14,12 +14,12 @@ import (
 	"time"
 )
 
-// How long a copy that nobody claims stays frozen. Such a copy was not made by rewind.
+// How long a copy that nobody claims stays frozen. Such a copy was not made by rhod.
 const holdLimit = 10 * time.Second
 
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Fprintln(os.Stderr, "usage: rewind-helper SOCKET   (Virtax's init gives the socket)")
+		fmt.Fprintln(os.Stderr, "usage: rhod-helper SOCKET   (Virtax's init gives the socket)")
 		os.Exit(2)
 	}
 	socket := os.Args[len(os.Args)-1]

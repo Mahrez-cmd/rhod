@@ -7,7 +7,7 @@ const http = require('node:http');
 const os = require('node:os');
 const path = require('node:path');
 
-const REWIND = path.join(__dirname, '../bin/rewind.ts');
+const RHOD = path.join(__dirname, '../bin/rhod.ts');
 
 test('whatif gives each copy one fault, says which broke, and leaves nothing behind', async (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'whatif-'));
@@ -15,7 +15,7 @@ test('whatif gives each copy one fault, says which broke, and leaves nothing beh
   const put = (f, v) => fs.writeFileSync(path.join(dir, f), v);
   put('points.json', '[]');
   put('calls', '');
-  put('timeline.json', JSON.stringify([{ point: 'pnt_1', name: 'rw-bank-1000', machine: 'mch_1', askedAt: 1000, readyAt: 1100, status: 'ready' }]));
+  put('timeline.json', JSON.stringify([{ point: 'pnt_1', name: 'rhod-bank-1000', machine: 'mch_1', askedAt: 1000, readyAt: 1100, status: 'ready' }]));
   put('requests.jsonl', [1, 2, 3, 4, 5, 6].map((seq) => JSON.stringify({ seq, sentAt: 1000 + seq * 100, body: { seq } })).join('\n'));
   const calls = () => fs.readFileSync(path.join(dir, 'calls'), 'utf8');
   // The app of every copy: it does not survive a crash.
@@ -27,9 +27,9 @@ test('whatif gives each copy one fault, says which broke, and leaves nothing beh
   });
   await new Promise((ok) => app.listen(0, '127.0.0.1', ok));
   t.after(() => app.close());
-  const env = { ...process.env, REWIND_VX: path.join(__dirname, 'fixtures/fake-vx'), FAKE_DIR: dir, FAKE_ADDRESS: '127.0.0.1', REWIND_TIMELINE: path.join(dir, 'timeline.json') };
+  const env = { ...process.env, RHOD_VX: path.join(__dirname, 'fixtures/fake-vx'), FAKE_DIR: dir, FAKE_ADDRESS: '127.0.0.1', RHOD_TIMELINE: path.join(dir, 'timeline.json') };
   const whatif = (...more) => new Promise((ok) => {
-    const p = spawn(REWIND, ['whatif', '--port', String(app.address().port), '--log', path.join(dir, 'requests.jsonl'), ...more], { env });
+    const p = spawn(RHOD, ['whatif', '--port', String(app.address().port), '--log', path.join(dir, 'requests.jsonl'), ...more], { env });
     let text = '';
     for (const s of [p.stdout, p.stderr]) s.on('data', (d) => { text += d; });
     p.on('close', (code) => ok({ code, text }));

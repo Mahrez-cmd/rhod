@@ -16,7 +16,7 @@ import (
 // Virtax's virtax.init.Hook.
 const hookAfterStartFromPoint = 1
 
-// What the helper answers to rewind, as JSON.
+// What the helper answers to rhod, as JSON.
 type status struct {
 	Copy      bool   `json:"copy"`      // this machine was started from a save
 	Frozen    bool   `json:"frozen"`    // the app is stopped
@@ -47,9 +47,9 @@ func (h *helper) methods() map[string]method {
 			}
 			return boolField(true), nil
 		},
-		"/rewind.Helper/Status": h.answer(h.status),
-		"/rewind.Helper/Hold":   h.answer(h.hold),
-		"/rewind.Helper/Resume": h.answer(h.resume),
+		"/rhod.Helper/Status": h.answer(h.status),
+		"/rhod.Helper/Hold":   h.answer(h.hold),
+		"/rhod.Helper/Resume": h.answer(h.resume),
 	}
 }
 

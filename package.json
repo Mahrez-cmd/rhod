@@ -1,13 +1,13 @@
 {
-  "name": "rewind",
+  "name": "rhod",
   "version": "0.1.0",
   "private": true,
   "description": "Records a running machine and takes it back to the moment before a bug",
   "license": "MIT",
   "author": "Mahrez",
-  "repository": "github:Mahrez-cmd/rewind",
+  "repository": "github:Mahrez-cmd/rhod",
   "bin": {
-    "rewind": "bin/rewind.ts"
+    "rhod": "bin/rhod.ts"
   },
   "engines": {
     "node": ">=22.18"

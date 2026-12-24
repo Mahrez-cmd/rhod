@@ -8,13 +8,13 @@ export const NOT_NOW = 4; // vx's exit code for "not possible right now"
 export const MISSING = 3; // and for "no such thing"
 
 const USUAL = join(homedir(), '.local/bin/vx');
-export const VX = process.env.REWIND_VX || (fs.existsSync(USUAL) ? USUAL : 'vx');
+export const VX = process.env.RHOD_VX || (fs.existsSync(USUAL) ? USUAL : 'vx');
 const KEY = join(homedir(), 'virtax-one/.virtax-state/api-key');
 
 export function vxEnv(): NodeJS.ProcessEnv {
   const env = { ...process.env };
   env.VIRTAX_API ??= '10.0.2.15';
-  if (!env.REWIND_VX && !env.VIRTAX_API_KEY) {
+  if (!env.RHOD_VX && !env.VIRTAX_API_KEY) {
     try { env.VIRTAX_API_KEY = fs.readFileSync(KEY, 'utf8').trim(); } catch {
       throw new Error(`there is no Virtax API key: set VIRTAX_API_KEY, or put the key in ${KEY}`);
     }
@@ -51,7 +51,7 @@ export async function callService(machine: string, service: string, method: stri
 function run(args: string[], timeoutMs: number, input?: Buffer): Promise<Buffer> {
   const name = args.filter((a) => a !== '--json').slice(0, 2).join(' ');
   return new Promise((ok, no) => {
-    // detached: Ctrl-C in the terminal reaches rewind only, which lets vx finish.
+    // detached: Ctrl-C in the terminal reaches rhod only, which lets vx finish.
     const p = spawn(VX, args, { env: vxEnv(), detached: true, stdio: [input ? 'pipe' : 'ignore', 'pipe', 'pipe'] });
     p.stdin?.on('error', () => {}); // vx ended without reading it: its exit code says why
     p.stdin?.end(input);

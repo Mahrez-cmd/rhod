@@ -4,18 +4,18 @@ import { dirname, join } from 'node:path';
 
 export type Save = {
   point: string | null;   // virtax's id; null when the save was refused and no point exists
-  name: string;           // rw-<machine>-<askedAt>
+  name: string;           // rhod-<machine>-<askedAt>
   machine: string;        // id of the machine it was taken of
   others?: { machine: string; point: string }[]; // the machines saved at the same moment, when it records several
   spreadMs?: number;      // and then: from asking for the first capture until the last was made
   heldMs?: number;        // and from asking for the first pause until the last ran again
   askedAt: number;        // ms, laptop clock, just before asking for the save
-  readyAt: number | null; // ms, laptop clock; null when it failed, or was ready while rewind was not running
+  readyAt: number | null; // ms, laptop clock; null when it failed, or was ready while rhod was not running
   status: 'ready' | 'failed';
   error?: string;         // "500 on GET /verify" or "no answer on GET /verify", when it was taken because of that
 };
 
-/** The last bisect, kept beside the timeline for rewind blame and the page. Points by id; good
+/** The last bisect, kept beside the timeline for rhod blame and the page. Points by id; good
  *  and bad are missing until it is done. `path` and `port`: the health check that was asked. */
 export type Found = { path?: string; port?: number; diskOnly?: boolean; good?: string; bad?: string; checks?: { point: string; healthy: boolean }[] };
 /** What the last blame named, and the two saves it looked between. */
@@ -30,7 +30,7 @@ export const blameFile = (timeline: string) => join(dirname(timeline), 'blame.js
 export function readTimeline(file: string): Save[] {
   if (!fs.existsSync(file)) return [];
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch {
-    throw new Error(`${file} is damaged; delete it, and the next rewind record lists the saves that are still there`);
+    throw new Error(`${file} is damaged; delete it, and the next rhod record lists the saves that are still there`);
   }
 }
 

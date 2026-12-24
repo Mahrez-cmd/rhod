@@ -75,7 +75,7 @@ export async function tryFixes({ fixes, good, requests, path, sendTo, port, stop
 /** Changes the real machine. Says exactly how, and goes on only when its name is typed in a terminal. */
 export async function apply(fix: Fix, name: string) {
   if (fix.kind === 'block') throw new Error('a block is not a change to the machine: put it in whatever passes requests on to it');
-  if (!process.stdin.isTTY) throw new Error('rewind apply changes the real machine, so it has to be confirmed in a terminal');
+  if (!process.stdin.isTTY) throw new Error('rhod apply changes the real machine, so it has to be confirmed in a terminal');
   const { id } = await findMachine(name);
   console.log(`This changes the real machine ${name} (${id}), not a copy:\n`);
   if (fix.kind === 'file') console.log(`Replace ${fix.to} with ${fix.from}:\n${await difference(id, fix.to, fix.from)}`);
@@ -90,7 +90,7 @@ export async function apply(fix: Fix, name: string) {
 }
 
 async function difference(id: string, there: string, here: string): Promise<string> {
-  const dir = fs.mkdtempSync(join(os.tmpdir(), 'rewind-'));
+  const dir = fs.mkdtempSync(join(os.tmpdir(), 'rhod-'));
   try {
     const old = join(dir, 'old');
     await vx(['machine', 'fs', 'read', id, there, '--output', old]).catch((e) => {

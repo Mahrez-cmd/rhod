@@ -5,7 +5,7 @@
 set -euo pipefail
 . "$(dirname "$0")/../../scripts/env.sh"
 : "${MACHINE:?run scripts/start-app.sh first}"
-OUT="$ROOT/run/fix-test"; mkdir -p "$OUT"; REWIND="$ROOT/bin/rewind.ts"; fails=0
+OUT="$ROOT/run/fix-test"; mkdir -p "$OUT"; RHOD="$ROOT/bin/rhod.ts"; fails=0
 check() { if [[ "$3" == $2 ]]; then echo "ok    $1: $3"; else echo "FAIL  $1: wanted $2, got $3"; fails=1; fi; }
 URL="http://$(vx --json machine get "$MACHINE" | jq -r '.shape.devices[] | select(.kind == "net") | .address'):8080"
 BUG='{"seq":999999,"from":4,"to":2,"amount":137}'
@@ -18,15 +18,15 @@ sed -e 's/const planted = .*/const planted = false;/' \
 [ "$(diff "$ROOT/demo/server.js" "$OUT/server-fixed.js" | grep -c '^>')" = 2 ] || { echo "demo/server.js has changed; this test's fix no longer fits" >&2; exit 1; }
 BLOCK='block={"from":4,"amount":137}' FILE="file=$OUT/server-fixed.js:/app/server.js"
 
-"$REWIND" close --all >/dev/null
+"$RHOD" close --all >/dev/null
 for ((i = 1; i <= ${1:-2}; i++)); do
   bug=$((90 + RANDOM % 70))
   timeout 20 vx machine exec "$MACHINE" --no-terminal -- rm -f /data/ledger.json </dev/null
   "$ROOT/scripts/reset-app.sh" >/dev/null 2>&1
-  "$REWIND" record --machine tinybank --every 2s --keep 5 > "$OUT/record.txt" 2>&1 & REC=$!
+  "$RHOD" record --machine tinybank --every 2s --keep 5 > "$OUT/record.txt" 2>&1 & REC=$!
   timeout 30 "$ROOT/demo/load.ts" --url "$URL" --count 200 --bug-at $bug > "$OUT/load.txt" 2>&1 || { cat "$OUT/load.txt"; exit 1; }
   sleep 2; kill -INT $REC; wait $REC; REC=
-  "$REWIND" fix --try restart --try 'run=rm -f /data/ledger.json' --try "$BLOCK" --try "$FILE" > "$OUT/fix-$i.txt" 2>&1 || true
+  "$RHOD" fix --try restart --try 'run=rm -f /data/ledger.json' --try "$BLOCK" --try "$FILE" > "$OUT/fix-$i.txt" 2>&1 || true
   check "round $i, bug at $bug" "BROKEN  (500)  no fix; after seq $bug" "$(grep 'no fix' "$OUT/fix-$i.txt")"
   check "round $i, what works" "/verify holds with: ${BLOCK//[\{\}\"]/?}; $FILE" "$(grep 'holds with' "$OUT/fix-$i.txt")"
   # The bug left account 4 with 137 too much, and the log has it spent later on: right code refuses that.
@@ -35,7 +35,7 @@ done
 
 "$ROOT/scripts/reset-app.sh" >/dev/null 2>&1
 timeout 20 vx machine exec "$MACHINE" --no-terminal -- rm -f /data/ledger.json </dev/null
-apply() { echo "$1" | script -qec "'$REWIND' apply '$FILE' --machine tinybank" /dev/null; }
+apply() { echo "$1" | script -qec "'$RHOD' apply '$FILE' --machine tinybank" /dev/null; }
 apply no > "$OUT/no.txt"
 check "apply, not confirmed" 1 "$(grep -c 'Nothing was changed' "$OUT/no.txt")"
 check "the code is as it was" 1 "$(timeout 20 vx machine exec "$MACHINE" --no-terminal -- grep -c 'const planted = amount' /app/server.js </dev/null)"
@@ -44,5 +44,5 @@ check "apply, confirmed" 1 "$(grep -c 'Applied to tinybank' "$OUT/yes.txt")"
 wait_verify >/dev/null
 curl -s -m 10 -X POST -d "$BUG" "$URL/transfer" >/dev/null
 check "tinybank after the bad transfer" '*"total":10000*' "$(curl -s -m 10 "$URL/verify")"
-check "copies left" 0 "$(vx --json machine list | jq '[.machines[] | select(.name | startswith("rw-copy-"))] | length')"
+check "copies left" 0 "$(vx --json machine list | jq '[.machines[] | select(.name | startswith("rhod-copy-"))] | length')"
 exit $fails

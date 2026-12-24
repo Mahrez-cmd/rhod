@@ -4,7 +4,7 @@ import { close, open } from './copies.ts';
 import type { Save } from './timeline.ts';
 import { MISSING, VxError } from './vx.ts';
 
-const ANSWER_LIMIT = Number(process.env.REWIND_ANSWER_LIMIT_MS ?? 60_000);
+const ANSWER_LIMIT = Number(process.env.RHOD_ANSWER_LIMIT_MS ?? 60_000);
 
 export type Answer = { status: number; text: string };
 /** tryMs: ask again when there is no answer for so long. A machine that crashes leaves what was sent to it hanging. */
@@ -12,7 +12,7 @@ export type Ask = (path: string, init?: RequestInit, tryMs?: number) => Promise<
 
 /** A save can only go missing when the recorder removes it. */
 export function explain(e: unknown): unknown {
-  return e instanceof VxError && e.code === MISSING ? new Error('a save is gone; stop rewind record before searching') : e;
+  return e instanceof VxError && e.code === MISSING ? new Error('a save is gone; stop rhod record before searching') : e;
 }
 
 export async function withCopy<T>(save: Save, port: number, stop: AbortSignal, diskOnly: boolean, work: (ask: Ask, ids: string[]) => Promise<T>): Promise<T> {
@@ -25,7 +25,7 @@ export async function withCopy<T>(save: Save, port: number, stop: AbortSignal, d
     return await work((path, init, tryMs) => ask(base + path, init, stop, tryMs), copy.ids);
   } finally {
     // A copy that cannot be removed must not hide what it answered: say so, and go on.
-    await close(copy.id).catch((e) => console.error(`could not remove ${copy.name}, run rewind close --all: ${(e as Error).message}`));
+    await close(copy.id).catch((e) => console.error(`could not remove ${copy.name}, run rhod close --all: ${(e as Error).message}`));
   }
 }
 

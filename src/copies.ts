@@ -4,18 +4,19 @@ import { hold } from './lock.ts';
 import { pointsOf, type Save } from './timeline.ts';
 import { callService, MISSING, NOT_NOW, vx, vxEnv, VxError, worker } from './vx.ts';
 
-const LABEL = 'rewind=copy'; // marks the machines, disks and networks made here
-const PREFIX = 'rw-copy-';
-const HELPER = 'rewind-helper'; // the guest service in helper/
+const LABEL = 'rhod=copy'; // marks the machines, disks and networks made here
+const PREFIX = 'rhod-copy-';
+// The guest service in helper/, and what its operations are called. The second is its name from before Rhod was called Rhod.
+const HELPERS: Record<string, string> = { 'rhod-helper': 'rhod.Helper', 'rewind-helper': 'rewind.Helper' };
 const SPARE = 512 * 1024 ** 2; // memory to leave free on the worker
 
 export type Copy = { id: string; ids: string[]; // ids: of every machine, in the order of the save
   name: string; address: string | null; startedInMs: number };
 
-/** The save at row `index` of `rewind list`. */
+/** The save at row `index` of `rhod list`. */
 export function saveByIndex(saves: Save[], index: number): Save {
   const save = saves[index - 1];
-  if (!save) throw new Error(`there is no save ${index}; see rewind list`);
+  if (!save) throw new Error(`there is no save ${index}; see rhod list`);
   if (save.status !== 'ready') throw new Error(`save ${index} failed, so it cannot be opened`);
   return save;
 }
@@ -23,7 +24,7 @@ export function saveByIndex(saves: Save[], index: number): Save {
 /** The last ready save at or before `at`. */
 export function saveAt(saves: Save[], at: number): Save {
   const save = saves.filter((s) => s.status === 'ready' && s.askedAt <= at).at(-1);
-  if (!save) throw new Error('there is no save at or before that time; see rewind list');
+  if (!save) throw new Error('there is no save at or before that time; see rhod list');
   return save;
 }
 
@@ -42,7 +43,7 @@ export function parseTime(text: string, now = Date.now()): number {
   return d.getTime();
 }
 
-/** The next free name, and how to let go of it. Until then no other rewind of this user takes it, from
+/** The next free name, and how to let go of it. Until then no other rhod of this user takes it, from
  *  whatever folder. Disks and networks count too: they may be left of a copy that crashed. */
 async function nextName(): Promise<{ name: string; letGo: () => void }> {
   const lists = await Promise.all([copies(), labelled('disk'), labelled('network')]);
@@ -50,7 +51,7 @@ async function nextName(): Promise<{ name: string; letGo: () => void }> {
     const name = PREFIX + n;
     const letGo = await hold(`${vxEnv().VIRTAX_API} ${name}`);
     if (!letGo) continue;
-    // Another rewind may have opened this very copy and let go of the name since the lists were made.
+    // Another rhod may have opened this very copy and let go of the name since the lists were made.
     try { if (!(await copies()).some((m) => m.name === name)) return { name, letGo }; } catch (e) { letGo(); throw e; }
     letGo();
   }
@@ -106,7 +107,8 @@ export async function open(save: Save, freeze: boolean, stop?: AbortSignal, disk
     const { id } = await vx(['machine', 'create', boot, ...args, '--wait', ...(diskOnly ? ['--', ...point.inside.args] : [])], 60_000);
     goOn();
 
-    const done = hasHelper(point) && !diskOnly ? await claim(id, freeze) : { renamed: false, frozen: false };
+    const helper = diskOnly ? undefined : helperOf(point);
+    const done = helper ? await claim(id, helper, freeze) : { renamed: false, frozen: false };
     // A copy starts with the original's machine id.
     if (!done.renamed) await vx(['machine', 'exec', id, '--no-terminal', '--', 'sh', '-c',
       'cat /proc/sys/kernel/random/uuid | tr -d - > /etc/machine-id']);
@@ -140,15 +142,16 @@ function sizeOf({ inside, shape }: any): string[] {
     ...Object.entries(inside.env).flatMap(([k, v]) => ['--env', `${k}=${v}`])];
 }
 
-const hasHelper = (of: any): boolean => (of.inside?.services ?? []).some((s: any) => s.service === HELPER);
+const helperOf = (of: any): string | undefined => (of.inside?.services ?? []).map((s: any) => s.service).find((s: string) => s in HELPERS);
+const callHelper = (id: string, helper: string, what: string) => callService(id, helper, `/${HELPERS[helper]}/${what}`);
 
 /** The helper in a copy has frozen the app and changed the machine id by itself. Tells it to stay
  *  frozen or to go on, and says what is still to be done from outside when it could not do it all. */
-async function claim(id: string, freeze: boolean): Promise<{ renamed: boolean; frozen: boolean }> {
+async function claim(id: string, helper: string, freeze: boolean): Promise<{ renamed: boolean; frozen: boolean }> {
   let why = 'it was never told that this is a copy';
   for (let i = 0; i < 20; i++) {
     try {
-      const s = JSON.parse(await callService(id, HELPER, `/rewind.Helper/${freeze ? 'Hold' : 'Resume'}`));
+      const s = JSON.parse(await callHelper(id, helper, freeze ? 'Hold' : 'Resume'));
       if (s.copy) {
         if (s.problem) console.error(`the helper in the copy had a problem: ${s.problem}`);
         return { renamed: s.machineId !== '', frozen: s.frozen };
@@ -170,7 +173,8 @@ async function resumeOne(id: string) {
   const machine = await vx(['machine', 'get', id]);
   // Resuming a machine that runs already is refused; a copy without --freeze runs from the start.
   if (machine.phase === 'paused') await vx(['machine', 'resume', id, '--wait']);
-  if (hasHelper(machine)) await callService(id, HELPER, '/rewind.Helper/Resume');
+  const helper = helperOf(machine);
+  if (helper) await callHelper(id, helper, 'Resume');
 }
 
 /** Stops and removes one copy, or all of them, with their disks and networks. Returns the names. */
@@ -199,7 +203,7 @@ async function each<T>(items: T[], work: (item: T) => Promise<unknown>) {
 
 const unlessMissing = (e: unknown) => { if (!(e instanceof VxError && e.code === MISSING)) throw e; };
 
-// A copy of several machines is rw-copy-1, rw-copy-1-2 and so on.
+// A copy of several machines is rhod-copy-1, rhod-copy-1-2 and so on.
 const firstOf = (name: string) => name.split('-').slice(0, 3).join('-');
 const partOf = (name: string, first: string) => name === first || name.startsWith(`${first}-`);
 
@@ -210,7 +214,7 @@ async function removeCopy(name: string) {
 
 async function remove(id: string) {
   // --force: a paused machine cannot shut down by itself, and nothing in a copy is kept.
-  // It may be gone already, when the page or another rewind closed it.
+  // It may be gone already, when the page or another rhod closed it.
   await vx(['machine', 'stop', id, '--force', '--wait'], 60_000).catch(unlessMissing);
   await vx(['machine', 'remove', id, '--disks', 'all']).catch(unlessMissing);
 }
@@ -236,7 +240,7 @@ async function discard(name: string, disks: string[], networks: string[]) {
       ...disks.map((d) => () => removeDisk(d)),
       ...networks.map((n) => () => removeNetwork(n)),
     ], (step) => step());
-  } catch (e) { console.error(`could not clean up ${name}, try rewind close --all: ${(e as Error).message}`); }
+  } catch (e) { console.error(`could not clean up ${name}, try rhod close --all: ${(e as Error).message}`); }
 }
 
 const getPoints = (save: Save): Promise<any[]> => Promise.all(pointsOf(save).map((p) => vx(['point', 'get', p])));

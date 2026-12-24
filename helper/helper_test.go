@@ -107,7 +107,7 @@ func TestCopyIsFrozenWithANewIDUntilResume(t *testing.T) {
 	}
 	// Before a copy starts, nothing can freeze the machine.
 	for _, m := range []string{"Status", "Hold", "Resume"} {
-		if a, _, _ := call("/rewind.Helper/"+m, nil); parse(t, a) != (status{}) || state(20) != "S" {
+		if a, _, _ := call("/rhod.Helper/"+m, nil); parse(t, a) != (status{}) || state(20) != "S" {
 			t.Errorf("%s in the original: %s, app %s", m, a, state(20))
 		}
 	}
@@ -121,7 +121,7 @@ func TestCopyIsFrozenWithANewIDUntilResume(t *testing.T) {
 	if answer, code, _ := call("/virtax.init.Guest/Hook", started); code != "0" || !bytes.Equal(answer, []byte{8, 1}) {
 		t.Errorf("Hook: %v %s", answer, code)
 	}
-	a, _, _ := call("/rewind.Helper/Status", nil)
+	a, _, _ := call("/rhod.Helper/Status", nil)
 	s := parse(t, a)
 	file, _ := os.ReadFile(filepath.Join(p.proc, "20/root/etc/machine-id"))
 	if !s.Copy || !s.Frozen || s.Problem != "" || state(20) != "T" || state(21) != "Z" {
@@ -130,7 +130,7 @@ func TestCopyIsFrozenWithANewIDUntilResume(t *testing.T) {
 	if !regexp.MustCompile(`^[0-9a-f]{32}$`).MatchString(s.MachineID) || string(file) != s.MachineID+"\n" || s.MachineID == oldID {
 		t.Errorf("machine id %q, in the file %q", s.MachineID, file)
 	}
-	if a, _, _ := call("/rewind.Helper/Resume", nil); parse(t, a).Frozen || state(20) != "S" {
+	if a, _, _ := call("/rhod.Helper/Resume", nil); parse(t, a).Frozen || state(20) != "S" {
 		t.Errorf("after Resume: %s, app %s", a, state(20))
 	}
 }
@@ -172,7 +172,7 @@ func TestProblemsAreReported(t *testing.T) {
 func TestBadCalls(t *testing.T) {
 	p, _ := pretend(t)
 	call := serve(t, &helper{procs: p, limit: time.Hour})
-	if _, code, message := call("/rewind.Helper/Nope", nil); code != "12" || !strings.Contains(message, "Nope") {
+	if _, code, message := call("/rhod.Helper/Nope", nil); code != "12" || !strings.Contains(message, "Nope") {
 		t.Errorf("unknown method: %s %s", code, message)
 	}
 	if _, code, _ := call("/virtax.init.Guest/Hook", []byte{0xff}); code != "13" {

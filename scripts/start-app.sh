@@ -8,7 +8,7 @@ if [ -n "${MACHINE:-}" ]; then
   echo "tinybank was already made: $MACHINE (scripts/remove-app.sh removes it)"; exit 1
 fi
 
-# Another folder's copy of rewind may have made one; two of the same name cannot be told apart.
+# Another folder's copy of rhod may have made one; two of the same name cannot be told apart.
 other=$(vx --json machine list | jq -r '[.machines[] | select(.name == "tinybank") | .id] | join(" ")')
 if [ -n "$other" ]; then
   echo "there is already a machine called tinybank, not made from this folder: $other" >&2
@@ -25,14 +25,14 @@ make_base() {
   # Registry downloads can stall: at most 3 tries of 1 minute.
   for try in 1 2 3; do
     echo "getting $IMAGE (try $try of 3)"
-    d=$(vx --json disk from-image "$IMAGE" --name tinybank-base --label rewind=demo | jq -r .id)
+    d=$(vx --json disk from-image "$IMAGE" --name tinybank-base --label rhod=demo | jq -r .id)
     if timeout 60 vx disk wait "$d"; then disk=$d; break; fi
     timeout 20 vx disk remove "$d" || echo "could not remove $d" >&2
   done
   [ -n "$disk" ] || { echo "The image could not be downloaded after 3 tries." >&2; return 1; }
   # Interrupted from here on: do not leave the half-made base behind.
   trap 'if [ -n "$builder" ]; then vx machine stop "$builder" --force --wait; vx machine remove "$builder" --disks all; fi; exit 130' INT TERM
-  builder=$(vx --json machine create "$disk" --name tinybank-base --label rewind=demo --cpus 1 --memory 256M --wait -- \
+  builder=$(vx --json machine create "$disk" --name tinybank-base --label rhod=demo --cpus 1 --memory 256M --wait -- \
     sh -c 'trap exit TERM; while :; do sleep 1; done' | jq -r .id)
   if timeout 120 vx machine fs write "$builder" /node.tgz --input "$ROOT/.cache/node.tgz" &&
      timeout 120 vx machine exec "$builder" --no-terminal -- sh -c 'tar -xzf /node.tgz -C / && rm /node.tgz && node --version && sync' </dev/null
@@ -48,18 +48,14 @@ if [ -n "${BASE:-}" ] && ! vx --json disk get "$BASE" >/dev/null 2>&1; then forg
 [ -n "${BASE:-}" ] || make_base
 
 if [ -z "${NET:-}" ]; then
-  NET=$(vx --json network create --name tinybank --label rewind=demo | jq -r .id); remember NET "$NET"
+  NET=$(vx --json network create --name tinybank --label rhod=demo | jq -r .id); remember NET "$NET"
 fi
 if [ -z "${DISK:-}" ]; then
-  DISK=$(vx --json disk copy "$BASE" --name tinybank-boot --label rewind=demo | jq -r .id); remember DISK "$DISK"
+  DISK=$(vx --json disk copy "$BASE" --name tinybank-boot --label rhod=demo | jq -r .id); remember DISK "$DISK"
   vx disk wait "$DISK"
 fi
-# The helper of helper/, if this cluster has it.
-SERVICES=()
-if vx --json guest-service list | jq -e '.guestServices[] | select(.name == "rewind-helper")' >/dev/null; then
-  SERVICES=(--service rewind-helper)
-fi
-MACHINE=$(vx --json machine create "$DISK" --name tinybank --label rewind=demo --cpus 1 --memory "$MEMORY" \
+find_helper
+MACHINE=$(vx --json machine create "$DISK" --name tinybank --label rhod=demo --cpus 1 --memory "$MEMORY" \
   --net "eth0=$NET" "${SERVICES[@]}" --wait -- \
   sh -c 'mkdir -p /app /data; until [ -f /app/server.js ]; do sleep 0.5; done; exec node /app/server.js' | jq -r .id)
 remember MACHINE "$MACHINE"

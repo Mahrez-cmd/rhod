@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'">
-<title>rewind</title>
+<title>Rhod</title>
 <style>
   :root { color-scheme: light dark; --bg: #fff; --text: #191919; --soft: #666; --line: #ddd; --dot: #b4b4b4; --range: #e4e4e4; --good: #0aac23; --bad: #dc3c3d; }
   @media (prefers-color-scheme: dark) { :root { --bg: #191919; --text: #efefef; --soft: #9c9c9c; --line: #3a3a3a; --dot: #6a6a6a; --range: #383838; } }
@@ -53,7 +53,7 @@
 <details><summary>All saves as a table</summary><table id="table"></table></details>
 <script type="application/json" id="data">DATA</script>
 <script>
-const live = LIVE; // served by rewind page, so copies can be opened and the data changes
+const live = LIVE; // served by rhod page, so copies can be opened and the data changes
 let data = JSON.parse(document.getElementById('data').textContent);
 let shown = Infinity, picked = null, copy = null, busy = false, timer = null; // shown: how many checks to draw
 const $ = (id) => document.getElementById(id);
@@ -104,7 +104,7 @@ function draw() {
   const s = saves[picked - 1];
   if (s && !busy && !copy) {
     $('about').textContent = `Save ${s.n}, ${time(s.at, true)}${s.error ? ', saved because of ' + s.error : ''}.${s.ready ? '' : ' It failed, so it cannot be opened.'}`;
-    if (!live && s.ready) $('about').append(' Go back to it with ', el('code', '', `rewind open --index ${s.n}`));
+    if (!live && s.ready) $('about').append(' Go back to it with ', el('code', '', `rhod open --index ${s.n}`));
   }
   $('open').hidden = !live || !s || !s.ready || !!copy; $('open').disabled = busy;
   $('close').hidden = !copy; $('close').disabled = busy;
@@ -124,7 +124,7 @@ $('play').onclick = () => {
 async function ask(path, body, waiting) {
   busy = true; $('about').textContent = waiting; draw();
   try {
-    const r = await fetch(path, { method: 'POST', headers: { 'x-rewind': 'page' }, body: JSON.stringify(body) });
+    const r = await fetch(path, { method: 'POST', headers: { 'x-rhod': 'page' }, body: JSON.stringify(body) });
     const answer = await r.json();
     if (!r.ok) throw new Error(answer.error);
     return answer;
@@ -150,7 +150,7 @@ if (live) setInterval(async () => {
     if (JSON.stringify(next) === JSON.stringify(data)) return;
     const point = data.saves[picked - 1]?.point; // rows move when old saves are removed
     data = next; picked = data.saves.find((s) => s.point === point)?.n ?? null; draw();
-  } catch { /* rewind page was stopped */ }
+  } catch { /* rhod page was stopped */ }
 }, 1000);
 draw();
 </script>

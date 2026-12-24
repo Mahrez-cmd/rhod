@@ -1,22 +1,22 @@
-# rewind
+# Rhod
 
-A dashcam for virtual machines. rewind saves a running [Virtax](https://docs.virtax.dev) machine every
+A dashcam for virtual machines. Rhod saves a running [Virtax](https://docs.virtax.dev) machine every
 few seconds, memory and disk together, so that you can go back to the moment before a bug.
 
     ./setup.sh && ./demo.sh        # 3 to 5 minutes; ./demo.sh 600 is a short one
 
 Everything here was built during the Virtax hackathon (21 December 2026 to 2 January 2027), by [Mahrez](#team).
 
-![The page of rewind: a recording as a row of dots, and the search narrowing down to two saves](docs/timeline.png)
+![The page of Rhod: a recording as a row of dots, and the search narrowing down to two saves](docs/timeline.png)
 
 | It can | Measured |
 | - | - |
-| [Record](#rewind-record) a running machine, memory included | the app stands still for 0.03 s per save, median of 120 |
-| Find [when](#rewind-bisect) it broke and [which request](#rewind-blame) did it | the right request in 20 of 20 hunts, about 3 s each |
+| [Record](#rhod-record) a running machine, memory included | the app stands still for 0.03 s per save, median of 120 |
+| Find [when](#rhod-bisect) it broke and [which request](#rhod-blame) did it | the right request in 20 of 20 hunts, about 3 s each |
 | Do that for [a bug of Redis itself](#a-real-bug-in-redis) | the right command in 10 of 10 |
 | Record [several machines at one moment](#several-machines) | the right request in 10 of 10, for a bug that only two together show |
-| Try [your fixes](#rewind-fix-apply) on copies | told those that work from those that don't in 10 of 10 rounds |
-| Ask [what if](#rewind-whatif) a machine crashed, froze or ran full | the same answers in 5 of 5 rounds |
+| Try [your fixes](#rhod-fix-apply) on copies | told those that work from those that don't in 10 of 10 rounds |
+| Ask [what if](#rhod-whatif) a machine crashed, froze or ran full | the same answers in 5 of 5 rounds |
 
 ## The story
 
@@ -24,7 +24,7 @@ tinybank is a small bank: 10 accounts, 10,000 in all. Transfers move money aroun
 change. One afternoon it is 10,137. Nothing crashed, every request was answered with 200, and thousands of
 transfers have gone in since. Which one did it?
 
-rewind was recording. It opens copies of the bank from its saves, asks each whether the total is right, and
+Rhod was recording. It opens copies of the bank from its saves, asks each whether the total is right, and
 after a handful of them knows the two saves between which it went wrong. Then it replays the requests of
 those few seconds on a copy, one at a time, and names the one:
 
@@ -57,19 +57,19 @@ the receiver without charging the sender.
                           a copy of save 4, cut off from
                           everything: replay one at a time   -->  "Seq 277 broke the data"
 
-1. `rewind record` captures a Virtax point (a snapshot with memory) on a timer and removes the oldest
+1. `rhod record` captures a Virtax point (a snapshot with memory) on a timer and removes the oldest
    ones. The app stands still for about 0.03 seconds per save on plain Linux, and about 0.6 in
    VirtualBox (see [Results](#results)).
 2. The load generator, `demo/load.ts`, logs every request it sends with a sequence number and the time.
-3. `rewind open` starts a live copy of the machine from any save, beside the original.
-4. `rewind bisect` halves its way through the saves to find the two between which the machine broke.
-5. `rewind blame` replays the logged requests on a copy of the last healthy save, one at a time, and
+3. `rhod open` starts a live copy of the machine from any save, beside the original.
+4. `rhod bisect` halves its way through the saves to find the two between which the machine broke.
+5. `rhod blame` replays the logged requests on a copy of the last healthy save, one at a time, and
    names the one that broke it.
 6. Saves and requests share one clock, so for any save you know which requests came after it.
 
 ### What it uses of Virtax
 
-rewind is a client of `vx`; it changes nothing in Virtax.
+Rhod is a client of `vx`; it changes nothing in Virtax.
 
 | For | Commands |
 | - | - |
@@ -83,7 +83,7 @@ rewind is a client of `vx`; it changes nothing in Virtax.
 
 ### What is new
 
-Virtax can take a point of a running machine and start another machine from it. What rewind adds:
+Virtax can take a point of a running machine and start another machine from it. What Rhod adds:
 
 - a recording: points on a timer and at the moment of an error, listed with their times, the old ones removed;
 - a search through running machines instead of through commits: `git bisect`, but for the state of a live
@@ -111,21 +111,21 @@ The scripts expect the API at `10.0.2.15` (Virtax inside a VirtualBox machine) a
     export VIRTAX_API=192.168.1.20        # where your cluster's API answers
     export VIRTAX_API_KEY=$(cat /path/to/api-key)
 
-    git clone https://github.com/Mahrez-cmd/rewind && cd rewind
+    git clone https://github.com/Mahrez-cmd/rhod && cd rhod
     ./setup.sh
 
 To have the helper too, add it to `cluster.toml` before you install Virtax. It is optional; see
 [The helper](#the-helper).
 
     [[cluster.guest_services]]
-    name = "rewind-helper"
-    image = "ghcr.io/mahrez-cmd/rewind-helper:0.1.1"
-    command = ["/rewind-helper"]
+    name = "rhod-helper"
+    image = "ghcr.io/mahrez-cmd/rhod-helper:0.2.0"
+    command = ["/rhod-helper"]
     hooks = ["after-start-from-point"]
 
 `setup.sh` checks everything but the helper, the free memory and the free storage, and says what is missing. It
 puts Node from nodejs.org in `~/.local` if there is none that runs TypeScript (Ubuntu's package does not), and
-links the `rewind` command of this folder into `~/.local/bin`, in place of the link of another folder if there
+links the `rhod` command of this folder into `~/.local/bin`, in place of the link of another folder if there
 is one. It does not use sudo, and there is nothing to `npm install`.
 
 ## Demo
@@ -139,21 +139,21 @@ machine exists. The first run takes about a minute longer, to prepare a disk wit
 
 A full run used about 10 GB of the pool in our tests and can need up to 45 GB. It also needs 2.5 GB of free
 memory. tinybank and its saves are left for you to look at; `scripts/remove-app.sh` removes them, and with
-`--all` the prepared disk too. To see the run as a picture, start `rewind page` afterwards.
+`--all` the prepared disk too. To see the run as a picture, start `rhod page` afterwards.
 
 ## Usage
 
 `npm run app:start` makes tinybank without the demo (1 CPU, 1 GB; `MEMORY=512M` for a smaller one).
 Record in one terminal and send traffic in another:
 
-    rewind record --machine tinybank --every 5s --keep 30
+    rhod record --machine tinybank --every 5s --keep 30
     demo/load.ts --count 600 --bug-at 400
 
 Ctrl-C stops the recorder. Then:
 
-    rewind list
+    rhod list
 
-### rewind record
+### rhod record
 
 | Option | Default | |
 | - | - | - |
@@ -165,30 +165,30 @@ Ctrl-C stops the recorder. Then:
 
 The list of saves is `run/timeline.json`, oldest first. `askedAt` and `readyAt` are in milliseconds.
 A save that Virtax refuses twice, or that is not ready within 30 s, is listed as `failed`. Only points
-labelled `rewind=record` are ever removed. After a crash, the next `rewind record` brings the list back
+labelled `rhod=record` are ever removed. After a crash, the next `rhod record` brings the list back
 in line with the cluster. The list is of one machine, or one set of them: recording another starts a new one. The saves of the
 first stay in the cluster and are listed again when you record that machine.
 
 A save can take as much pool space as the machine has memory. For a 1 GB machine we saw from 0.3 GB, just
 after it was made, to 1 GB, after hours of use.
-Choose `--keep` to fit; `rewind record` warns when it may not. A removed save leaves part of its storage behind
+Choose `--keep` to fit; `rhod record` warns when it may not. A removed save leaves part of its storage behind
 until the machine itself is removed, so a long recording fills the pool whatever `--keep` is: see
 [Storage](#storage). The recorder, with its proxy, stops by itself when less is left than twice the machine's memory.
 
 #### Several machines
 
-    rewind record --machine splitbank --machine splitbank-db
+    rhod record --machine splitbank --machine splitbank-db
 
-saves them all at one moment. Virtax takes a point of one machine at a time, so `rewind` pauses every one of them,
+saves them all at one moment. Virtax takes a point of one machine at a time, so `rhod` pauses every one of them,
 captures each, and lets them go on only when all are captured. Nothing that one of them does after its capture can
 show up in another's.
 
-The rest works as with one machine. `open` starts a copy of all of them, `rw-copy-1`, `rw-copy-1-2` and so on, on one
+The rest works as with one machine. `open` starts a copy of all of them, `rhod-copy-1`, `rhod-copy-1-2` and so on, on one
 network cut off from everything else, and `close` and `resume` take them together. The first `--machine` is the one that is
 asked for its health and sent the requests. In a copy the machines have new addresses, so they have to find each other by name
 (`--known-as` of `vx machine create`) and connect again when a connection is lost.
 
-If `rewind record` is killed during a save, the machines can be left paused. The next `rewind record` says so, and
+If `rhod record` is killed during a save, the machines can be left paused. The next `rhod record` says so, and
 `vx machine resume` lets them go on.
 
 `scripts/split-bank.sh start` makes such a pair: tinybank with its accounts in a database machine, while the app keeps
@@ -197,19 +197,19 @@ machine shows it alone.
 
 #### Saving on an error
 
-    rewind record --machine tinybank --proxy 8081
+    rhod record --machine tinybank --proxy 8081
     demo/load.ts --url http://127.0.0.1:8081
     curl http://127.0.0.1:8081/verify
 
 With `--proxy`, the recorder also passes HTTP requests on to the app, and saves the machine as soon as the
-app answers one with 500 or above, or does not answer at all. The timer goes on as before. `rewind list` shows what the error was:
+app answers one with 500 or above, or does not answer at all. The timer goes on as before. `rhod list` shows what the error was:
 
       1  2026-12-23 00:32:32.567  ready
       2  2026-12-23 00:32:36.723  ready  500 on GET /verify
 
 The last 3 of these saves, each with the save before it, are kept on top of `--keep` until the next
-`rewind record`, which lets them go like any other. So a bug can still be
-found with `rewind bisect` and `rewind blame` long after it happened, if the error showed before the next
+`rhod record`, which lets them go like any other. So a bug can still be
+found with `rhod bisect` and `rhod blame` long after it happened, if the error showed before the next
 save on the timer.
 
 - A request that goes on failing is saved once, and again only after it has worked in between. There is at
@@ -222,15 +222,15 @@ save on the timer.
   is listed with `no answer on GET /verify`. A client that gives up waiting does not count.
 - It listens on 127.0.0.1 only, and does not do HTTPS or WebSockets.
 
-### rewind open, resume, close
+### rhod open, resume, close
 
-    rewind open --at 14:02:06     # from the last save at or before that time
-    rewind open --index 12        # from row 12 of rewind list
-    rewind open --index 12 --freeze
-    rewind resume rw-copy-1
-    rewind close rw-copy-1        # or --all
+    rhod open --at 14:02:06     # from the last save at or before that time
+    rhod open --index 12        # from row 12 of rhod list
+    rhod open --index 12 --freeze
+    rhod resume rhod-copy-1
+    rhod close rhod-copy-1        # or --all
 
-A copy is a new machine, `rw-copy-<number>`, with its own address, disk and `/etc/machine-id`. The original
+A copy is a new machine, `rhod-copy-<number>`, with its own address, disk and `/etc/machine-id`. The original
 is not touched, and a copy keeps working when its save is removed.
 
 A copy cannot reach the original, other copies or the internet, so it cannot send anything real. It is on a
@@ -244,14 +244,14 @@ send it requests. An app that needs another machine, such as a database, finds i
 a date is the latest one that has passed.
 
 `--freeze` pauses the whole copy as soon as it has its own identity; requests to it wait until
-`rewind resume`. It uses `vx machine pause`, because the app is process 1 in its machine and Linux ignores
+`rhod resume`. It uses `vx machine pause`, because the app is process 1 in its machine and Linux ignores
 a SIGSTOP sent to that from inside.
 
 If the machine has the [helper](#the-helper), that does both from inside, sooner: it freezes the app and
-changes the machine id as the copy starts, before `rewind` can reach it.
+changes the machine id as the copy starts, before `rhod` can reach it.
 
 A copy can use as much memory as the original. `open` refuses when the worker has too little left.
-`close` only removes machines labelled `rewind=copy`; `close --all` also removes the disks and networks of
+`close` only removes machines labelled `rhod=copy`; `close --all` also removes the disks and networks of
 copies that a crash left. Ctrl-C during `open`, `bisect` or `blame` removes the copies they opened.
 
 #### Without the memory
@@ -264,22 +264,23 @@ It refuses a machine that was given secrets or files.
 
 `helper/` is a small Go program that runs inside the recorded machine as a Virtax
 [guest service](https://docs.virtax.dev/setup/services.md). Virtax tells it when a copy starts from a save. It
-then stops the app, writes a new `/etc/machine-id`, and waits for `rewind` to say whether the app should go on
+then stops the app, writes a new `/etc/machine-id`, and waits for `rhod` to say whether the app should go on
 or stay frozen. If nobody says so within 10 seconds, the app goes on. The original is never frozen.
 
-It is optional: without it, or when it does not answer, `rewind` does the same from outside. Use 0.1.1 or
-later: rewind cannot talk to 0.1.0 on a real cluster. [Setup](#setup) has the lines for `cluster.toml`. To add them to a
+It is optional: without it, or when it does not answer, `rhod` does the same from outside. Version 0.2.0
+is the first under this name: it is 0.1.1 of `rewind-helper`, from before Rhod had its name, with nothing but the names changed. Our cluster still has
+that one, so all measurements here were made with it, and Rhod works with either. [Setup](#setup) has the lines for `cluster.toml`. To add them to a
 cluster that is already there, stop or hibernate every machine first, and then run
 `virtax-install up cluster.toml`, which restarts the cluster's services. With `version = "latest"` in that file
 it also updates Virtax when there is a newer release; put `version = "0.1.19"` there to stay on the one the
 helper was tested with. `scripts/start-app.sh` gives tinybank the helper when the cluster has it; for another machine
-use `vx machine services MACHINE rewind-helper`. Only saves made after that have it.
+use `vx machine services MACHINE rhod-helper`. Only saves made after that have it.
 
 The image, for x86-64, holds only the compiled program. The workflow `helper image` builds and publishes it.
 
-### rewind bisect
+### rhod bisect
 
-    $ rewind bisect
+    $ rhod bisect
     save   9  2026-12-24 00:49:42.401  broken   (500)
     save   1  2026-12-24 00:49:02.397  healthy  (200)
     save   5  2026-12-24 00:49:22.400  healthy  (200)
@@ -288,21 +289,21 @@ The image, for x86-64, holds only the compiled program. The workflow `helper ima
 
     It broke between save 5 (2026-12-24 00:49:22.400) and save 6 (2026-12-24 00:49:27.403).
     Checked 5 of 9 saves in 5 s.
-    Requests sent in between: seq 434 to 540 (107 of them). To find the one: rewind blame
-    Last healthy moment: rewind open --index 5
+    Requests sent in between: seq 434 to 540 (107 of them). To find the one: rhod blame
+    Last healthy moment: rhod open --index 5
 
 Each check starts a copy of a save, asks it for `/verify` and removes it. 200 is healthy and any other
 answer is broken; no answer within a minute ends the search, since it says nothing either way.
 
 | Option | Default | |
 | - | - | - |
-| `--from`, `--to` | all | rows of `rewind list` to search |
+| `--from`, `--to` | all | rows of `rhod list` to search |
 | `--ways` | `1` | how many copies to check at once, up to 16 |
 | `--path`, `--port` | `/verify`, `8080` | what to ask |
 | `--log` | `run/requests.jsonl` | the request log |
 
 The first save has to be healthy and the last one broken, and a machine that broke has to stay broken.
-If the app was reset during the recording, use `--from` and `--to`. Stop `rewind record` first, or it may
+If the app was reset during the recording, use `--from` and `--to`. Stop `rhod record` first, or it may
 remove a save that is still to be checked.
 
 The list of requests may hold a few too many, because a save is taken a moment after it is asked for.
@@ -313,24 +314,24 @@ each other down. On plain Linux it took about half as long as the default; in ou
 not faster. See [Results](#results). Every copy needs as much memory as the original, and a round opens no more copies than
 the worker has room for.
 
-### rewind blame
+### rhod blame
 
-    rewind blame                    # after rewind bisect; runs it first if needed
-    rewind blame --good 5 --bad 6   # between two saves of your choice
+    rhod blame                    # after rhod bisect; runs it first if needed
+    rhod blame --good 5 --bad 6   # between two saves of your choice
 
 Opens a copy of the last healthy save, sends it the requests logged from 2 seconds before that save until
 the first broken one, in order, and asks for `/verify` after each. The first request after which that is
 not 200 is the culprit. Requests the save already holds do no harm, because the app ignores a seq it has
 applied. The original machine is not touched and the copy is always removed.
 
-The two saves are those of the last `rewind bisect`, if it asked the same `--path` and `--port`. Otherwise
-`rewind blame` runs a new one first, over all saves.
+The two saves are those of the last `rhod bisect`, if it asked the same `--path` and `--port`. Otherwise
+`rhod blame` runs a new one first, over all saves.
 
 It takes `--path`, `--port`, `--log` and `--ways` like bisect, and `--send-to` (`/transfer`), where the requests go.
 
-### rewind fix, apply
+### rhod fix, apply
 
-    rewind fix --try restart --try 'block={"from":4,"amount":137}' --try file=server-fixed.js:/app/server.js
+    rhod fix --try restart --try 'block={"from":4,"amount":137}' --try file=server-fixed.js:/app/server.js
 
     Copies of save 3 (2026-12-24 03:43:03.003), each sent seq 82 to 165.
     BROKEN  (500)  no fix; after seq 139
@@ -355,15 +356,15 @@ transfer in the log spends it.
 
 `fix` never changes the real machine. That is a command of its own:
 
-    rewind apply file=server-fixed.js:/app/server.js --machine tinybank
+    rhod apply file=server-fixed.js:/app/server.js --machine tinybank
 
 It shows the difference between the files, or the command, and whether the machine will restart, and does nothing unless you type the machine's name.
 It has to be run in a terminal, so no script does this by accident. It repairs the code, not the data that is already wrong. A `block`
 cannot be applied: it belongs in whatever passes requests on to the app.
 
-### rewind whatif
+### rhod whatif
 
-    $ rewind whatif --index 1
+    $ rhod whatif --index 1
     Copies of save 1 (2026-12-24 03:38:16.718), each sent seq 1 to 40, with a fault a third of the way in.
     no fault                              healthy  (200)
     crash and restart, splitbank          BROKEN   (500)
@@ -383,14 +384,14 @@ It takes `--count` (`40`), how many requests to send, and `--path`, `--port`, `-
 without an answer is sent again after 10 seconds. The faults are caused with `sh`, `ip`, `df`, `dd` and `fallocate` in the copy, so the
 machine must have those. See [the results](#what-if).
 
-### rewind page
+### rhod page
 
-    rewind page                   # http://127.0.0.1:8082, or --port
-    rewind page --save run.html   # the same as one file, to send to somebody
+    rhod page                   # http://127.0.0.1:8082, or --port
+    rhod page --save run.html   # the same as one file, to send to somebody
 
 Every save is a dot. Under them is a line for each check of the last bisect, with the stretch in which the
 moment could still be, so you see it narrow down to two saves; "Replay the search" plays that again. Once
-`rewind blame` has run, the request it named is the title. Click a save to open a copy of it, and to close
+`rhod blame` has run, the request it named is the title. Click a save to open a copy of it, and to close
 that copy again. The page follows a recording or a search while it is going on.
 
 It listens on 127.0.0.1 only. A saved file shows everything but cannot open copies.
@@ -427,7 +428,7 @@ tinybank's bug is planted. This one is not: [redis/redis#13957](https://github.c
 how many jobs the workers still have to read. When jobs are trimmed before the workers got to them, the next read leaves that number
 wrong, and it stays wrong. No job is lost; it is the count that lies, to whatever watches it.
 
-Redis runs from its official image, unchanged. `demo/redis-queue.js` stands in front of it, because rewind needs requests with a number: each one is
+Redis runs from its official image, unchanged. `demo/redis-queue.js` stands in front of it, because Rhod needs requests with a number: each one is
 a Redis command, such as `{"seq":7,"command":["XADD","jobs","7-0","job","7"]}`, and `/verify` compares the lag with the jobs that are
 there. `demo/redis-load.ts` sends ordinary traffic, in which the worker falls behind once. See [the results](#the-bug-in-redis).
 `scripts/redis-queue.sh remove --all` removes the machine and the two disks it was prepared on.
@@ -494,12 +495,12 @@ Ten rounds of `test/live/redis.sh 10`, each with a new machine of 512 MB and the
 
 | | |
 | - | - |
-| `rewind blame` | named the read after which the count is wrong, 10 of 10 |
+| `rhod blame` | named the read after which the count is wrong, 10 of 10 |
 | Replay with no fix | broken at that same command, 10 of 10 |
 | `restart` | broken there too, 9 of 10; see below |
 | `file=`, the `redis-server` of 7.2.9 in place of 7.2.8 | holds, 10 of 10 |
 
-It names the read, where the count goes wrong, and not the trim just before it, which made that possible. `rewind fix` took the new release from
+It names the read, where the count goes wrong, and not the trim just before it, which made that possible. `rhod fix` took the new release from
 Redis's own image, so this is the upgrade, tried on a copy of the machine that needs it.
 
 In one round the restart seemed to help. Redis does not write its count of reads to disk, so a restart clears it, and the next read sets
@@ -533,7 +534,7 @@ Ten rounds of `test/live/fix.sh 10`, each a new recording of tinybank with the b
 | `block={"from":4,"amount":137}` | holds, 10 of 10 |
 | `file=`, the server without the bug | holds, 10 of 10; one transfer refused in 1 of them |
 
-The new server also reads its ledger when it starts, so that the restart loses nothing. At the end of the test `rewind apply` puts it on tinybank itself:
+The new server also reads its ledger when it starts, so that the restart loses nothing. At the end of the test `rhod apply` puts it on tinybank itself:
 unconfirmed it changed nothing, and confirmed the bad transfer did no harm any more.
 
 ### What if
@@ -644,13 +645,13 @@ normal network are only delayed.
 
 - It needs a health check that tells right from wrong, and a machine that stays broken once it broke. A bug
   that comes and goes, or that `/verify` does not see, is not found.
-- It is not a deterministic replay. rewind sends the same requests in the same order to the same memory, but the clock, the
+- It is not a deterministic replay. Rhod sends the same requests in the same order to the same memory, but the clock, the
   scheduling of threads and random numbers are new each time.
 - A bug that needs two requests at the same moment, or the time of day, may not show up in the replay.
-- `rewind fix` tests fixes that you bring. It does not think of any.
-- `rewind blame` names the request after which the health check fails. What made that possible may have come earlier.
-- `rewind blame` needs a log like that of `demo/load.ts`: requests with a number, sent one at a time as POST
-  with a JSON body. The app has to ignore a number it has already applied. `rewind record --proxy` does not write such a log.
+- `rhod fix` tests fixes that you bring. It does not think of any.
+- `rhod blame` names the request after which the health check fails. What made that possible may have come earlier.
+- `rhod blame` needs a log like that of `demo/load.ts`: requests with a number, sent one at a time as POST
+  with a JSON body. The app has to ignore a number it has already applied. `rhod record --proxy` does not write such a log.
 - The app stands still for a moment at every save; see [Results](#results). That may be too much for some.
 - It has only been tried with tinybank, whole and split in two, and with Redis behind a small server, on one worker, with
   machines of 256 MB to 1 GB. Another app needs such a server too, unless its requests have numbers.
@@ -662,7 +663,7 @@ normal network are only delayed.
 
     setup.sh     checks the requirements
     demo.sh      the whole story in one command
-    bin/         the rewind command
+    bin/         the rhod command
     src/         recorder, proxy, copies, bisect, blame, timeline, page, Virtax client
     demo/        tinybank, the same on two machines, the queue in Redis, and their load generators
     docs/        the picture above, and drafts of issues for Virtax

@@ -12,25 +12,25 @@ import { apply, parseFix, tryFixes, type Fix } from '../src/fix.ts';
 import { whatIf } from '../src/whatif.ts';
 import { blameFile, foundFile, readJson, readTimeline, writeJson, type Blamed, type Found, type Save } from '../src/timeline.ts';
 
-const FILE = process.env.REWIND_TIMELINE ?? join(import.meta.dirname, '../run/timeline.json');
+const FILE = process.env.RHOD_TIMELINE ?? join(import.meta.dirname, '../run/timeline.json');
 const LOG = join(import.meta.dirname, '../run/requests.jsonl');
 const HELP = `Usage:
-  rewind record --machine NAME [--every 5s] [--keep 60]   save the machine on a timer; Ctrl-C stops
+  rhod record --machine NAME [--every 5s] [--keep 60]   save the machine on a timer; Ctrl-C stops
                 [--proxy 8081] [--port 8080]            --proxy: also save it when the app answers 500 or above, or not at all
                                                           --machine again: save several at one moment; the first is the one to ask
-  rewind list                                             show the saves, oldest first
-  rewind open --at 14:02:06 | --index N [--freeze]        start a copy from the last save at or before a time, or save N
-  rewind resume COPY                                      let a frozen copy run
-  rewind close COPY | --all                               stop and remove a copy, or every copy
-  rewind bisect [--from N] [--to N] [--path /verify]      find the two saves between which the machine broke
+  rhod list                                             show the saves, oldest first
+  rhod open --at 14:02:06 | --index N [--freeze]        start a copy from the last save at or before a time, or save N
+  rhod resume COPY                                      let a frozen copy run
+  rhod close COPY | --all                               stop and remove a copy, or every copy
+  rhod bisect [--from N] [--to N] [--path /verify]      find the two saves between which the machine broke
                 [--ways 4] [--port 8080] [--log FILE]           --ways: how many copies to check at once
-  rewind blame [--good N --bad N] [--send-to /transfer]   name the request that broke it, by replaying the log on a copy
-  rewind whatif --index N [--count 40]                    cause ordinary faults in copies of save N, and see which break it
-  rewind fix --try FIX [--try FIX ...] [--good N --bad N] try fixes of yours on copies, with the requests that broke it
+  rhod blame [--good N --bad N] [--send-to /transfer]   name the request that broke it, by replaying the log on a copy
+  rhod whatif --index N [--count 40]                    cause ordinary faults in copies of save N, and see which break it
+  rhod fix --try FIX [--try FIX ...] [--good N --bad N] try fixes of yours on copies, with the requests that broke it
                 block='{"from":4}' | file=HERE:/THERE | run=COMMAND | restart
-  rewind apply FIX --machine NAME                         make the change to the real machine, after asking
+  rhod apply FIX --machine NAME                         make the change to the real machine, after asking
   open, bisect and blame take --disk-only: copies that boot from the disks of a save, without its memory
-  rewind page [--port 8082] | --save FILE                 show the saves and the search in a browser, or save that as a file`;
+  rhod page [--port 8082] | --save FILE                 show the saves and the search in a browser, or save that as a file`;
 
 function duration(text: string): number {
   const m = /^(\d+(?:\.\d+)?)(ms|s|m)$/.exec(text);
@@ -63,7 +63,7 @@ function onStop(message: string): AbortSignal {
   for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) {
     process.on(s, () => {
       if (stop.signal.aborted) {
-        console.error('\nquitting now; rewind close --all removes any copy that is left');
+        console.error('\nquitting now; rhod close --all removes any copy that is left');
         process.exit(130);
       }
       console.log(`\n${message} (Ctrl-C again to quit at once)`);
@@ -85,8 +85,8 @@ const secondsSince = (start: number) => `${((performance.now() - start) / 1000).
 
 async function runBisect(all: Save[], from: number, to: number, { path, port, ways, diskOnly, stop }: Where) {
   if (!Number.isInteger(ways) || ways < 1 || ways > 16) throw new Error('--ways must be from 1 to 16');
-  if (!all.length) throw new Error('there are no saves yet; make some with rewind record');
-  if (![from, to].every(Number.isInteger) || from < 1 || to > all.length || from > to) throw new Error('--from and --to must be rows of rewind list');
+  if (!all.length) throw new Error('there are no saves yet; make some with rhod record');
+  if (![from, to].every(Number.isInteger) || from < 1 || to > all.length || from > to) throw new Error('--from and --to must be rows of rhod list');
   const saves = all.slice(from - 1, to).filter((s) => s.status === 'ready');
   const started = performance.now();
   const checks: NonNullable<Found['checks']> = [];
@@ -186,7 +186,7 @@ function urlPath(option: string, text: string): string {
 
 function rowNumber(option: string, text: string): number {
   const n = Number(text);
-  if (!Number.isInteger(n) || n < 1) throw new Error(`--${option} must be a row of rewind list, not ${text}`);
+  if (!Number.isInteger(n) || n < 1) throw new Error(`--${option} must be a row of rhod list, not ${text}`);
   return n;
 }
 
@@ -230,9 +230,9 @@ async function main() {
     const { good, bad } = await runBisect(all, Number(v.from), v.to === undefined ? all.length : Number(v.to), where(v));
     const sent = requestsBetween(v.log!, good, bad);
     console.log(sent.length
-      ? `Requests sent in between: seq ${sent[0].seq} to ${sent.at(-1)!.seq} (${sent.length} of them). To find the one: rewind blame`
+      ? `Requests sent in between: seq ${sent[0].seq} to ${sent.at(-1)!.seq} (${sent.length} of them). To find the one: rhod blame`
       : `No requests from that time in ${v.log}.`);
-    console.log(`Last healthy moment: rewind open --index ${row(all, good)}`);
+    console.log(`Last healthy moment: rhod open --index ${row(all, good)}`);
     return;
   }
   if (command === 'blame') {
@@ -259,7 +259,7 @@ async function main() {
       index: { type: 'string' }, count: { type: 'string', default: '40' }, 'send-to': { type: 'string', default: '/transfer' },
       path: SEARCH.path, port: SEARCH.port, log: SEARCH.log,
     } });
-    if (v.index === undefined) throw new Error('--index is needed: a healthy save of rewind list');
+    if (v.index === undefined) throw new Error('--index is needed: a healthy save of rhod list');
     return runWhatIf(rowNumber('index', v.index), rowNumber('count', v.count!), urlPath('send-to', v['send-to']!), where({ ...v, ways: '1', 'disk-only': false }));
   }
   if (command === 'page') {

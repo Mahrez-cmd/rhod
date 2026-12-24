@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Check that everything rewind needs is here. Node is put in ~/.local when it is missing or
+# Check that everything rhod needs is here. Node is put in ~/.local when it is missing or
 # cannot run TypeScript; nothing else is installed and sudo is not used.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -41,12 +41,12 @@ fi
 [ $missing = 0 ] || exit 1
 
 mkdir -p ~/.local/bin
-if [ -L ~/.local/bin/rewind ] || [ ! -e ~/.local/bin/rewind ]; then
-  ln -sfn "$PWD/bin/rewind.ts" ~/.local/bin/rewind; ok "rewind command, for $PWD"
+if [ -L ~/.local/bin/rhod ] || [ ! -e ~/.local/bin/rhod ]; then
+  ln -sfn "$PWD/bin/rhod.ts" ~/.local/bin/rhod; ok "rhod command, for $PWD"
 else
-  echo "note     ~/.local/bin/rewind is something else; use bin/rewind.ts here instead of rewind"
+  echo "note     ~/.local/bin/rhod is something else; use bin/rhod.ts here instead of rhod"
 fi
 case ":$path_before:" in *":$HOME/.local/bin:"*) ;; *)
-  echo "note     ~/.local/bin is not on your PATH; for the rewind command: export PATH=\"\$HOME/.local/bin:\$PATH\"" ;;
+  echo "note     ~/.local/bin is not on your PATH; for the rhod command: export PATH=\"\$HOME/.local/bin:\$PATH\"" ;;
 esac
 echo "Ready. Next: ./demo.sh"

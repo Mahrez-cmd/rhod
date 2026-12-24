@@ -7,11 +7,11 @@ const http = require('node:http');
 const os = require('node:os');
 const path = require('node:path');
 
-const REWIND = path.join(__dirname, '../bin/rewind.ts');
+const RHOD = path.join(__dirname, '../bin/rhod.ts');
 let dir, env;
 beforeEach(() => {
   dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fix-'));
-  env = { ...process.env, REWIND_VX: path.join(__dirname, 'fixtures/fake-vx'), FAKE_DIR: dir, FAKE_ADDRESS: '127.0.0.1', REWIND_TIMELINE: path.join(dir, 'timeline.json') };
+  env = { ...process.env, RHOD_VX: path.join(__dirname, 'fixtures/fake-vx'), FAKE_DIR: dir, FAKE_ADDRESS: '127.0.0.1', RHOD_TIMELINE: path.join(dir, 'timeline.json') };
   put('points.json', '[]'); put('calls', ''); put('new.js', 'new line\n');
 });
 afterEach(() => fs.rmSync(dir, { recursive: true }));
@@ -19,7 +19,7 @@ const put = (f, v) => fs.writeFileSync(path.join(dir, f), v);
 const calls = () => fs.readFileSync(path.join(dir, 'calls'), 'utf8');
 
 test('fix tries each on a copy of its own, and never touches the machine', async (t) => {
-  put('timeline.json', JSON.stringify([1, 2].map((n) => ({ point: `pnt_${n}`, name: `rw-bank-${n}000`, machine: 'mch_1', askedAt: n * 1000, readyAt: n * 1000 + 100, status: 'ready' }))));
+  put('timeline.json', JSON.stringify([1, 2].map((n) => ({ point: `pnt_${n}`, name: `rhod-bank-${n}000`, machine: 'mch_1', askedAt: n * 1000, readyAt: n * 1000 + 100, status: 'ready' }))));
   put('requests.jsonl', [1, 2, 3, 4].map((seq) => JSON.stringify({ seq, sentAt: 1000 + seq * 100, body: { seq, from: seq === 3 ? 4 : 1 } })).join('\n'));
   // The app of every copy: a request from 4 breaks it, unless the new file is in place.
   let copy = 0, broken = false;
@@ -35,7 +35,7 @@ test('fix tries each on a copy of its own, and never touches the machine', async
   await new Promise((ok) => app.listen(0, '127.0.0.1', ok));
   t.after(() => app.close());
   const run = (...more) => new Promise((ok) => {
-    const p = spawn(REWIND, ['fix', '--good', '1', '--bad', '2', '--port', String(app.address().port), '--log', path.join(dir, 'requests.jsonl'), ...more], { env });
+    const p = spawn(RHOD, ['fix', '--good', '1', '--bad', '2', '--port', String(app.address().port), '--log', path.join(dir, 'requests.jsonl'), ...more], { env });
     let text = '';
     for (const s of [p.stdout, p.stderr]) s.on('data', (d) => { text += d; });
     p.on('close', (code) => ok({ code, text }));
@@ -52,9 +52,9 @@ test('fix tries each on a copy of its own, and never touches the machine', async
 
 test('apply shows the change and makes it only when the name is typed in a terminal', () => {
   const fix = `file=${path.join(dir, 'new.js')}:/app/x.js`;
-  const typed = (answer, ...args) => spawnSync('script', ['-qec', [REWIND, 'apply', ...args].map((a) => `'${a}'`).join(' '), '/dev/null'], { env, input: answer, encoding: 'utf8', timeout: 20_000 }).stdout;
+  const typed = (answer, ...args) => spawnSync('script', ['-qec', [RHOD, 'apply', ...args].map((a) => `'${a}'`).join(' '), '/dev/null'], { env, input: answer, encoding: 'utf8', timeout: 20_000 }).stdout;
   const changes = () => calls().match(/machine (stop|start|fs write|exec) /g) ?? [];
-  assert.match(spawnSync(REWIND, ['apply', fix, '--machine', 'bank'], { env, input: 'bank\n', encoding: 'utf8' }).stderr, /confirmed in a terminal/);
+  assert.match(spawnSync(RHOD, ['apply', fix, '--machine', 'bank'], { env, input: 'bank\n', encoding: 'utf8' }).stderr, /confirmed in a terminal/);
   for (const answer of ['yes\n', '\n', '\x04']) assert.match(typed(answer, fix, '--machine', 'bank'), /Nothing was changed/);
   assert.match(typed('bank\n', 'block={"a":1}', '--machine', 'bank'), /not a change to the machine/);
   assert.deepEqual(changes(), []);

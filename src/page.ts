@@ -17,7 +17,7 @@ export function pageData(timeline: string) {
   const good = row(found?.good), bad = row(found?.bad);
   const blamed = readJson<Blamed>(blameFile(timeline));
   const blame = blamed && good && blamed.good === found!.good && blamed.bad === found!.bad ? blamed.request : null;
-  const machine = /^rw-(.+)-\d+$/.exec(all[0]?.name ?? '')?.[1] ?? 'the machine';
+  const machine = /^rhod-(.+)-\d+$/.exec(all[0]?.name ?? '')?.[1] ?? 'the machine';
   return { machine, saves, steps, good, bad, blame };
 }
 
@@ -26,7 +26,7 @@ function html(timeline: string, live: boolean): string {
   return fs.readFileSync(join(import.meta.dirname, 'page.html'), 'utf8').replace('LIVE;', () => `${live};`).replace('>DATA<', () => `>${data}<`);
 }
 
-/** A file that shows the run without rewind or a cluster. */
+/** A file that shows the run without rhod or a cluster. */
 export function savePage(timeline: string, file: string) { fs.writeFileSync(file, html(timeline, false)); }
 
 export async function servePage(timeline: string, port: number, stop: AbortSignal) {
@@ -44,7 +44,7 @@ export async function servePage(timeline: string, port: number, stop: AbortSigna
       if (route === 'GET /') return reply(200, 'text/html; charset=utf-8', html(timeline, true));
       if (route === 'GET /data') return json(200, pageData(timeline));
       if (route !== 'POST /open' && route !== 'POST /close') return json(404, { error: 'not found' });
-      if (req.headers['x-rewind'] !== 'page') return json(403, { error: 'only the page itself can do this' });
+      if (req.headers['x-rhod'] !== 'page') return json(403, { error: 'only the page itself can do this' });
       let text = '';
       for await (const d of req) if ((text += d).length > 1000) return req.destroy();
       const asked = JSON.parse(text);

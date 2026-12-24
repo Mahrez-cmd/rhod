@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Times rewind bisect over 60 saves of tinybank, one copy at a time and four at once.
+# Times rhod bisect over 60 saves of tinybank, one copy at a time and four at once.
 # Usage: bench/bisect.sh record   make a new recording (5 minutes)
 #        bench/bisect.sh run [N]  time N bisects of each kind (10), in turns
 #        bench/bisect.sh report   middle and slowest, from bench/results/bisect.jsonl
@@ -13,11 +13,11 @@ ms() { awk '{printf "%d", $1 * 1000}' /proc/uptime; }
 
 record() {
   scripts/reset-app.sh >/dev/null
-  bin/rewind.ts record --machine tinybank --every 5s --keep $SAVES > run/bench-record.txt 2>&1 & local rec=$!
+  bin/rhod.ts record --machine tinybank --every 5s --keep $SAVES > run/bench-record.txt 2>&1 & local rec=$!
   trap "kill -INT $rec 2>/dev/null || true" EXIT
-  until grep -q ' saved rw-' run/bench-record.txt; do sleep 0.2; done
+  until grep -q ' saved rhod-' run/bench-record.txt; do sleep 0.2; done
   demo/load.ts --count $(((SAVES - 1) * 100)) > run/bench-load.txt
-  until [ "$(grep -c ' saved rw-' run/bench-record.txt)" -ge $SAVES ]; do sleep 0.5; done
+  until [ "$(grep -c ' saved rhod-' run/bench-record.txt)" -ge $SAVES ]; do sleep 0.5; done
   kill -INT $rec; wait $rec; trap - EXIT
   echo "$(jq length run/timeline.json) saves, $(grep -o 'bug at seq .*' run/bench-load.txt)"
 }
@@ -32,7 +32,7 @@ run() {
   for ((i = 1; i <= $1; i++)); do
     for ways in 1 4; do
       start=$(ms)
-      out=$(bin/rewind.ts bisect --ways $ways)
+      out=$(bin/rhod.ts bisect --ways $ways)
       took=$(($(ms) - start))
       got=$(sed -n 's/^It broke between save \([0-9]*\) .*/\1/p' <<< "$out")
       jq -nc --argjson run $i --argjson ways $ways --argjson ms $took --argjson saves $SAVES \

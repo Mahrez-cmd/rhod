@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Remove what start-app.sh made, by id, with the saves and copies rewind made of it.
+# Remove what start-app.sh made, by id, with the saves and copies rhod made of it.
 # The base disk stays, to make the next tinybank from; --all removes that too.
 set -euo pipefail
 . "$(dirname "$0")/env.sh"
 [ -f "$STATE" ] || { echo "nothing to remove"; exit 0; }
-"$ROOT/bin/rewind.ts" close --all
+"$ROOT/bin/rhod.ts" close --all
 if [ -n "${MACHINE:-}" ]; then
-  for point in $(vx --json point list --machine "$MACHINE" --label rewind=record | jq -r '.points[].id'); do
+  for point in $(vx --json point list --machine "$MACHINE" --label rhod=record | jq -r '.points[].id'); do
     gone_is_fine vx point remove "$point" >/dev/null
   done
   rm -f "$ROOT/run/timeline.json" "$ROOT/run/bisect.json" "$ROOT/run/blame.json"

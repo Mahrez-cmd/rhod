@@ -34,7 +34,7 @@ const label = () => { const [k, v] = (flag('--label') ?? '').split('='); return 
 const m = machines.find((x) => x.id === what);
 // $FAKE_HELPER: the machine has the helper, which answers with this JSON after not being ready once.
 const helper = process.env.FAKE_HELPER;
-const inside = { services: helper ? [{ service: 'rewind-helper' }] : [], command: [], args: ['sh', '-c', 'run the app'], env: { PATH: '/bin' }, envFrom: [], files: JSON.parse(process.env.FAKE_FILES ?? '[]') };
+const inside = { services: helper ? [{ service: process.env.FAKE_HELPER_NAME ?? 'rhod-helper' }] : [], command: [], args: ['sh', '-c', 'run the app'], env: { PATH: '/bin' }, envFrom: [], files: JSON.parse(process.env.FAKE_FILES ?? '[]') };
 if (cmd === 'machine call') {
   if (helper === 'silent') { console.error('no answer'); process.exit(1); }
   if (!fs.readFileSync(0).length) { console.error('error: the request has no message'); process.exit(2); }
@@ -50,7 +50,7 @@ if (cmd === 'machine create') {
   // $FAKE_SLOW_CREATE: time for a test to press Ctrl-C.
   if (process.env.FAKE_SLOW_CREATE) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 600);
   if (process.env.FAKE_CREATE_FAILS) say({ reason: 'no room' }, 1);
-  const n = { id: 'mch_' + Math.random().toString(16).slice(2), name: flag('--name'), labels: { rewind: 'copy' }, disk: what, phase: 'running', args };
+  const n = { id: 'mch_' + Math.random().toString(16).slice(2), name: flag('--name'), labels: { rhod: 'copy' }, disk: what, phase: 'running', args };
   // Each copy at an address of its own, all of them this computer.
   if (process.env.FAKE_ADDRESS === 'each') n.address = `127.0.1.${n.name.split('-').at(-1)}`;
   keep('machines.json', [...machines, n]); say(n);
@@ -62,7 +62,7 @@ if (['machine pause', 'machine resume', 'machine stop', 'machine start'].include
   m.phase = { pause: 'paused', resume: 'running', stop: 'stopped', start: 'running' }[args[1]]; keep('machines.json', machines); say(m);
 }
 if (cmd === 'machine remove') { keep('machines.json', machines.filter((x) => x !== m)); keep('disks.json', disks.filter((d) => d.id !== m.disk)); say({}); }
-if (cmd === 'disk copy') { const d = { id: 'dsk_' + Math.random().toString(16).slice(2), name: flag('--name'), labels: { rewind: 'copy' } }; keep('disks.json', [...disks, d]); say(d); }
+if (cmd === 'disk copy') { const d = { id: 'dsk_' + Math.random().toString(16).slice(2), name: flag('--name'), labels: { rhod: 'copy' } }; keep('disks.json', [...disks, d]); say(d); }
 if (cmd === 'disk list') say({ disks: disks.filter(label()) });
 if (cmd === 'disk wait') say({});
 if (cmd === 'disk remove') {
@@ -70,7 +70,7 @@ if (cmd === 'disk remove') {
   keep('disks.json', disks.filter((d) => d.id !== what)); say({});
 }
 if (cmd === 'point get') say({ id: what, inside, disks: [{ name: 'boot', disk: 'dsk_frozen' }], shape: { cpus: 1, memory: 1e9, devices: [{ kind: 'block', name: 'boot' }, { kind: 'net', name: 'eth0', network: 'net_1' }] } });
-if (cmd === 'network create') { const n = { id: 'net_' + Math.random().toString(16).slice(2), name: flag('--name'), labels: { rewind: 'copy' } }; keep('networks.json', [...networks, n]); say(n); }
+if (cmd === 'network create') { const n = { id: 'net_' + Math.random().toString(16).slice(2), name: flag('--name'), labels: { rhod: 'copy' } }; keep('networks.json', [...networks, n]); say(n); }
 if (cmd === 'network list') say({ networks: networks.filter(label()) });
 if (cmd === 'network remove') {
   const n = networks.find((x) => x.id === what);
@@ -87,7 +87,7 @@ if (cmd === 'machine capture') {
   const now = plan.shift() ?? 'ok';
   fs.writeFileSync(planFile, plan.join('\n'));
   if (now === 'not-now') say({ failure: 'conflict', reason: 'not now' }, 4);
-  const p = { id: 'pnt_' + Math.random().toString(16).slice(2), name: flag('--name'), of: what, labels: { rewind: 'record' }, ready: now === 'ok' };
+  const p = { id: 'pnt_' + Math.random().toString(16).slice(2), name: flag('--name'), of: what, labels: { rhod: 'record' }, ready: now === 'ok' };
   points.push(p); write(); say(p);
 }
 if (cmd === 'point list') {

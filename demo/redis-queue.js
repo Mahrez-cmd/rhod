@@ -1,5 +1,5 @@
 'use strict';
-// A queue of jobs in a real Redis, unchanged, with a small HTTP server in front of it, so that rewind can send it
+// A queue of jobs in a real Redis, unchanged, with a small HTTP server in front of it, so that rhod can send it
 // numbered requests. A request is a Redis command: {"seq":7,"command":["XADD","jobs","7-0","job","7"]}.
 // /verify compares the lag that Redis reports, how many jobs the workers still have to read, with the jobs there are.
 const http = require('node:http');

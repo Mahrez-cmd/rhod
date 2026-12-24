@@ -1,5 +1,5 @@
 #!/usr/bin/env -S node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON
-// Times what rewind does, on the running tinybank: 6 saves under load, 2 copies, a bisect and a blame.
+// Times what rhod does, on the running tinybank: 6 saves under load, 2 copies, a bisect and a blame.
 // Usage: bench/times.ts          one run, about a minute; adds a line to bench/results/times.jsonl
 //        bench/times.ts report   the runs so far, as a table
 // It resets tinybank and removes its earlier saves, as a new recording would.
@@ -14,7 +14,7 @@ import { machineAddress, machineId, vx, worker } from '../src/vx.ts';
 
 const ROOT = join(import.meta.dirname, '..');
 const RAW = join(ROOT, 'bench/results/times.jsonl');
-const REWIND = join(ROOT, 'bin/rewind.ts');
+const RHOD = join(ROOT, 'bin/rhod.ts');
 const SAVES = 6, TRANSFERS = 460; // 23 s of load, a save every 5 s
 const middle = (n: number[]) => { const s = n.toSorted((a, b) => a - b); return (s[(s.length - 1) >> 1] + s[s.length >> 1]) / 2; };
 
@@ -71,23 +71,23 @@ async function poolFree(): Promise<number> {
 
 const run = (args: string[]) => {
   const start = performance.now();
-  const out = execFileSync(REWIND, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
+  const out = execFileSync(RHOD, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
   return { ms: Math.round(performance.now() - start), out };
 };
 
 async function measure() {
   const id = await machineId('tinybank');
   execFileSync(join(ROOT, 'scripts/reset-app.sh'), { stdio: 'ignore' });
-  for (const p of (await vx(['point', 'list', '--label', 'rewind=record'])).points) {
-    if (p.name.startsWith('rw-tinybank-')) await vx(['point', 'remove', p.id]);
+  for (const p of (await vx(['point', 'list', '--label', 'rhod=record'])).points) {
+    if (p.name.startsWith('rhod-tinybank-')) await vx(['point', 'remove', p.id]);
   }
   const host = await machineAddress(id), before = await poolFree();
 
   const watching = watch(host);
-  const record = spawn(REWIND, ['record', '--machine', 'tinybank', '--every', '5s', '--keep', String(SAVES + 1)], { stdio: ['ignore', 'pipe', 'inherit'] });
+  const record = spawn(RHOD, ['record', '--machine', 'tinybank', '--every', '5s', '--keep', String(SAVES + 1)], { stdio: ['ignore', 'pipe', 'inherit'] });
   const recorded = new Promise((ok) => record.on('close', ok));
   let saved = 0;
-  record.stdout.on('data', (d) => { saved += String(d).split(' saved rw-').length - 1; });
+  record.stdout.on('data', (d) => { saved += String(d).split(' saved rhod-').length - 1; });
   const until = async (n: number) => { while (saved < n) { if (record.exitCode !== null) throw new Error('the recorder stopped'); await sleep(50); } };
   let load = '';
   try {

@@ -20,7 +20,7 @@ export type Blame = { culprit: LoggedRequest | null; answer: Answer; replayed: n
 export function blame({ good, requests, path, sendTo, port, stop, diskOnly = false }: BlameOptions): Promise<Blame> {
   return withCopy(good, port, stop, diskOnly, async (ask) => {
     let answer = await ask(path);
-    if (answer.status !== 200) throw new Error('the save to start from is already broken; run rewind bisect again');
+    if (answer.status !== 200) throw new Error('the save to start from is already broken; run rhod bisect again');
     let replayed = 0;
     for (const request of requests) {
       await ask(sendTo, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(request.body) });
