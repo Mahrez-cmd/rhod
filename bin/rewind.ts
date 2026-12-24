@@ -21,6 +21,7 @@ const HELP = `Usage:
   rewind bisect [--from N] [--to N] [--path /verify]      find the two saves between which the machine broke
                 [--ways 4] [--port 8080] [--log FILE]           --ways: how many copies to check at once
   rewind blame [--good N --bad N] [--send-to /transfer]   name the request that broke it, by replaying the log on a copy
+  open, bisect and blame take --disk-only: copies that boot from the disks of a save, without its memory
   rewind page [--port 8082] | --save FILE                 show the saves and the search in a browser, or save that as a file`;
 
 function duration(text: string): number {
@@ -66,24 +67,24 @@ function onStop(message: string): AbortSignal {
 
 const SEARCH = {
   path: { type: 'string', default: '/verify' }, port: { type: 'string', default: '8080' }, log: { type: 'string', default: LOG },
-  ways: { type: 'string', default: '1' },
+  ways: { type: 'string', default: '1' }, 'disk-only': { type: 'boolean', default: false },
 } as const;
 
-type Where = { path: string; port: number; log: string; ways: number; stop: AbortSignal };
+type Where = { path: string; port: number; log: string; ways: number; diskOnly: boolean; stop: AbortSignal };
 
 const row = (all: Save[], s: Save) => all.indexOf(s) + 1;
 const secondsSince = (start: number) => `${((performance.now() - start) / 1000).toFixed(0)} s`;
 
-async function runBisect(all: Save[], from: number, to: number, { path, port, ways, stop }: Where) {
+async function runBisect(all: Save[], from: number, to: number, { path, port, ways, diskOnly, stop }: Where) {
   if (!Number.isInteger(ways) || ways < 1 || ways > 16) throw new Error('--ways must be from 1 to 16');
   if (!all.length) throw new Error('there are no saves yet; make some with rewind record');
   if (![from, to].every(Number.isInteger) || from < 1 || to > all.length || from > to) throw new Error('--from and --to must be rows of rewind list');
   const saves = all.slice(from - 1, to).filter((s) => s.status === 'ready');
   const started = performance.now();
   const checks: NonNullable<Found['checks']> = [];
-  const store = (found: Found) => writeJson(foundFile(FILE), { path, port, ...found, checks });
+  const store = (found: Found) => writeJson(foundFile(FILE), { path, port, diskOnly, ...found, checks });
   store({});
-  const found = await bisect({ saves, ways, path, port, stop, onRound: (round, copies) => {
+  const found = await bisect({ saves, ways, path, port, stop, diskOnly, onRound: (round, copies) => {
     if (ways > 1) console.log(`round ${round}: ${copies} ${copies === 1 ? 'copy' : 'copies at once'}`);
   }, onCheck: ({ save, healthy, status }) => {
     checks.push({ point: save.point!, healthy });
@@ -108,7 +109,7 @@ async function pairForBlame(all: Save[], good: string | undefined, bad: string |
   const found = readJson<Found>(foundFile(FILE));
   const [g, b] = [found?.good, found?.bad].map((p) => all.find((s) => p && s.point === p));
   // Another health check may have broken at another moment.
-  if (g && b && found!.path === where.path && found!.port === where.port) {
+  if (g && b && found!.path === where.path && found!.port === where.port && !found!.diskOnly === !where.diskOnly) {
     console.log(`Using the last bisect: it broke between save ${row(all, g)} and save ${row(all, b)}.`);
     return { good: g, bad: b };
   }
@@ -151,8 +152,8 @@ function rowNumber(option: string, text: string): number {
   return n;
 }
 
-const where = (v: { path?: string; port?: string; log?: string; ways?: string }): Where =>
-  ({ path: urlPath('path', v.path!), port: portNumber('port', v.port!), log: v.log!, ways: Number(v.ways), stop: onStop('stopping, and removing what is open') });
+const where = (v: { path?: string; port?: string; log?: string; ways?: string; 'disk-only'?: boolean }): Where =>
+  ({ path: urlPath('path', v.path!), port: portNumber('port', v.port!), log: v.log!, ways: Number(v.ways), diskOnly: v['disk-only']!, stop: onStop('stopping, and removing what is open') });
 
 async function main() {
   const [command, ...args] = process.argv.slice(2);
@@ -162,12 +163,12 @@ async function main() {
   }
   if (command === 'open') {
     const { values: v } = parseArgs({ args, options: {
-      at: { type: 'string' }, index: { type: 'string' }, freeze: { type: 'boolean', default: false },
+      at: { type: 'string' }, index: { type: 'string' }, freeze: { type: 'boolean', default: false }, 'disk-only': { type: 'boolean', default: false },
     } });
     if ((v.at === undefined) === (v.index === undefined)) throw new Error('give either --at or --index');
     const saves = readTimeline(FILE);
     const save = v.at !== undefined ? saveAt(saves, parseTime(v.at)) : saveByIndex(saves, rowNumber('index', v.index!));
-    const copy = await open(save, v.freeze!, onStop('stopping, and removing the copy'));
+    const copy = await open(save, v.freeze!, onStop('stopping, and removing the copy'), v['disk-only']);
     console.log(`${copy.name}  ${copy.address ?? 'no address'}  started in ${(copy.startedInMs / 1000).toFixed(2)} s${v.freeze ? ', frozen' : ''}`);
     console.log(`from save ${saves.indexOf(save) + 1}, ${time(save.askedAt)}`);
     return;

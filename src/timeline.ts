@@ -14,7 +14,7 @@ export type Save = {
 
 /** The last bisect, kept beside the timeline for rewind blame and the page. Points by id; good
  *  and bad are missing until it is done. `path` and `port`: the health check that was asked. */
-export type Found = { path?: string; port?: number; good?: string; bad?: string; checks?: { point: string; healthy: boolean }[] };
+export type Found = { path?: string; port?: number; diskOnly?: boolean; good?: string; bad?: string; checks?: { point: string; healthy: boolean }[] };
 /** What the last blame named, and the two saves it looked between. */
 export type Blamed = { good: string; bad: string; request: { seq: number; sentAt: number; body: unknown } | null };
 

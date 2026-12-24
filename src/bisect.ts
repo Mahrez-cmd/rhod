@@ -11,6 +11,7 @@ export type BisectOptions = {
   path: string;
   port: number;
   stop: AbortSignal;
+  diskOnly?: boolean; // copies without the memory of the saves
   onRound: (round: number, copies: number) => void;
   onCheck: (check: Check) => void;
 };
@@ -20,7 +21,7 @@ export class NothingBroken extends Error {}
 
 /** The last healthy save and the first broken one, which are neighbours. Assumes that
  *  once broken the machine stays broken. */
-export async function bisect({ saves, ways, path, port, stop, onRound, onCheck }: BisectOptions): Promise<BisectResult> {
+export async function bisect({ saves, ways, path, port, stop, diskOnly = false, onRound, onCheck }: BisectOptions): Promise<BisectResult> {
   if (saves.length < 2) throw new Error('bisect needs at least two ready saves; see rewind list');
   const known = new Map<number, boolean>(); // row in `saves`: healthy?
   let oldest = 0; // the oldest save's answer
@@ -35,7 +36,7 @@ export async function bisect({ saves, ways, path, port, stop, onRound, onCheck }
     let reason: unknown;
     await Promise.all(rows.map(async (row) => {
       try {
-        const { status } = await withCopy(saves[row], port, either, (ask) => ask(path));
+        const { status } = await withCopy(saves[row], port, either, diskOnly, (ask) => ask(path));
         known.set(row, status === 200);
         if (row === 0) oldest = status;
         onCheck({ save: saves[row], healthy: status === 200, status });

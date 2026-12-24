@@ -12,12 +12,13 @@ export type BlameOptions = {
   sendTo: string;            // where requests are posted
   port: number;
   stop: AbortSignal;
+  diskOnly?: boolean; // a copy without the memory of the save
 };
 export type Blame = { culprit: LoggedRequest | null; answer: Answer; replayed: number };
 
 /** Requests from before the save may be among them: the app ignores a seq it already applied. */
-export function blame({ good, requests, path, sendTo, port, stop }: BlameOptions): Promise<Blame> {
-  return withCopy(good, port, stop, async (ask) => {
+export function blame({ good, requests, path, sendTo, port, stop, diskOnly = false }: BlameOptions): Promise<Blame> {
+  return withCopy(good, port, stop, diskOnly, async (ask) => {
     let answer = await ask(path);
     if (answer.status !== 200) throw new Error('the save to start from is already broken; run rewind bisect again');
     let replayed = 0;

@@ -106,6 +106,22 @@ test('with the helper in the machine, it does the freeze and the machine id', ()
   assert.doesNotMatch(calls(), /machine resume/);
 });
 
+test('--disk-only boots a machine like the original, without the memory of the save', () => {
+  const r = rewind(['open', '--index', '1', '--disk-only'], { FAKE_HELPER: '{}' });
+  assert.equal(r.status, 0, r.stderr);
+  const { args } = read('machines.json').at(-1);
+  assert.ok(!args.includes('--point'));
+  assert.equal(args[args.indexOf('--memory') + 1], String(1e9));
+  assert.equal(args[args.indexOf('--env') + 1], 'PATH=/bin');
+  assert.equal(args[args.indexOf('--egress') + 1], 'eth0=none'); // still cut off
+  assert.deepEqual(args.slice(args.indexOf('--') + 1), ['sh', '-c', 'run the app']);
+  const calls = fs.readFileSync(path.join(dir, 'calls'), 'utf8');
+  assert.match(calls, /machine exec .*machine-id/);
+  assert.doesNotMatch(calls, /machine call/); // no copy of a point, so the helper has nothing to do
+  assert.match(rewind(['open', '--index', '1', '--disk-only'], { FAKE_FILES: '["x"]' }).stderr, /cannot have the secrets/);
+  assert.deepEqual(read('disks.json').length, 1); // only that of the first copy
+});
+
 test('what the helper could not do is done from outside', () => {
   const calls = () => { const f = path.join(dir, 'calls'), text = fs.readFileSync(f, 'utf8'); fs.rmSync(f); return text; };
   let r = rewind(['open', '--index', '1', '--freeze'], { FAKE_HELPER: '{"frozen":false,"problem":"no app"}' });

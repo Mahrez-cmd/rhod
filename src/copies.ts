@@ -72,8 +72,9 @@ async function findCopy(nameOrId: string): Promise<any> {
   return found;
 }
 
-/** Starts a copy. When it fails, or `stop` aborts before it is ready, nothing of it is left. */
-export async function open(save: Save, freeze: boolean, stop?: AbortSignal): Promise<Copy> {
+/** Starts a copy. When it fails, or `stop` aborts before it is ready, nothing of it is left.
+ *  `diskOnly`: boots a new machine from the save's disks and leaves its memory out, to compare. */
+export async function open(save: Save, freeze: boolean, stop?: AbortSignal, diskOnly = false): Promise<Copy> {
   const started = performance.now();
   const goOn = () => { if (stop?.aborted) throw new Error('stopped'); };
   const point = await vx(['point', 'get', save.point!]);
@@ -82,7 +83,7 @@ export async function open(save: Save, freeze: boolean, stop?: AbortSignal): Pro
 
   const disks: string[] = [], networks = new Map<string, string>(); // networks: the original's, and the copy's in its place
   try {
-    const args = ['--point', save.point!, '--name', name, '--label', LABEL];
+    const args = [...(diskOnly ? sizeOf(point) : ['--point', save.point!]), '--name', name, '--label', LABEL];
     let boot = '';
     for (const { name: device, disk } of point.disks) {
       goOn();
@@ -100,10 +101,10 @@ export async function open(save: Save, freeze: boolean, stop?: AbortSignal): Pro
       args.push('--net', `${d.name}=${networks.get(d.network)}`, '--egress', `${d.name}=none`);
     }
     goOn();
-    const { id } = await vx(['machine', 'create', boot, ...args, '--wait'], 60_000);
+    const { id } = await vx(['machine', 'create', boot, ...args, '--wait', ...(diskOnly ? ['--', ...point.inside.args] : [])], 60_000);
     goOn();
 
-    const done = hasHelper(point) ? await claim(id, freeze) : { renamed: false, frozen: false };
+    const done = hasHelper(point) && !diskOnly ? await claim(id, freeze) : { renamed: false, frozen: false };
     // A copy starts with the original's machine id.
     if (!done.renamed) await vx(['machine', 'exec', id, '--no-terminal', '--', 'sh', '-c',
       'cat /proc/sys/kernel/random/uuid | tr -d - > /etc/machine-id']);
@@ -119,6 +120,15 @@ export async function open(save: Save, freeze: boolean, stop?: AbortSignal): Pro
     await discard(name, disks, [...networks.values()]);
     throw e;
   } finally { letGo(); }
+}
+
+/** What a machine started without the point has to be told: it takes the rest from its disks. */
+function sizeOf({ inside, shape }: any): string[] {
+  const secret = inside.envFrom.length || inside.files.length || Object.values(inside.env).some((v) => typeof v !== 'string');
+  if (secret) throw new Error('a copy without memory cannot have the secrets of the original');
+  return ['--cpus', String(shape.cpus), '--memory', String(shape.memory),
+    ...inside.command.flatMap((word: string) => ['--command', word]),
+    ...Object.entries(inside.env).flatMap(([k, v]) => ['--env', `${k}=${v}`])];
 }
 
 const hasHelper = (of: any): boolean => (of.inside?.services ?? []).some((s: any) => s.service === HELPER);

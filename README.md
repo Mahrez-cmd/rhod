@@ -218,6 +218,12 @@ A copy can use as much memory as the original. `open` refuses when the worker ha
 `close` only removes machines labelled `rewind=copy`; `close --all` also removes the disks and networks of
 copies that a crash left. Ctrl-C during `open`, `bisect` or `blame` removes the copies they opened.
 
+#### Without the memory
+
+`--disk-only`, for `open`, `bisect` and `blame`, starts copies from the disks of a save and leaves its memory
+out, the way a backup of the disks would. It is there to compare: see [what the memory is for](#what-the-memory-is-for).
+It refuses a machine that was given secrets or files.
+
 #### The helper
 
 `helper/` is a small Go program that runs inside the recorded machine as a Virtax
@@ -324,7 +330,7 @@ Balances are written to `/data/ledger.json` after every change. A restart begins
 
     npm test             # no cluster needed; also runs on GitHub with every push
     npm run test:helper  # the helper, needs Go 1.24; one test needs a pid namespace and is skipped where Linux forbids that
-    npm run test:live    # against the running tinybank, 8 to 17 minutes; resets it
+    npm run test:live    # against the running tinybank, 9 to 18 minutes; resets it
 
 ## Results
 
@@ -375,6 +381,21 @@ to bisect. These come from one run of `npm run test:live` just before, most like
 | Save on an error | asked for 0.2 s after the bad transfer was sent, with `/verify` asked 5 times a second |
 | Blame, 5 rounds with the bug at a random seq | right 5 times of 5; 1 to 2 s to replay up to 128 requests |
 | 2 minutes of recording under load | 24 saves, 1,604 health checks, none failed, slowest 0.09 s |
+
+### What the memory is for
+
+Ten recordings, each with the bug at a random request, searched twice: with the memory of the saves, and from
+their disks alone.
+
+| Copies started from | Newest save, after the bug | Bisect |
+| - | - | - |
+| memory and disks | broken, 10 of 10 | found the stretch with the bad request, 10 of 10 |
+| disks alone (`--disk-only`) | healthy, 10 of 10 | nothing to find, 10 of 10 |
+
+tinybank keeps its accounts in memory. Started from its disks it begins with new ones, so the wrong total is
+gone and so is the way to it. The disk is not without a trace: `/data/ledger.json` holds the wrong balances. But
+tinybank does not read that file when it starts, so its health check cannot see them. An app that loads all its state from disk
+would show the bug either way. `test/live/disk.sh 10` repeats this in about 3 minutes.
 
 ### In VirtualBox
 

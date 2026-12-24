@@ -34,7 +34,7 @@ const label = () => { const [k, v] = (flag('--label') ?? '').split('='); return 
 const m = machines.find((x) => x.id === what);
 // $FAKE_HELPER: the machine has the helper, which answers with this JSON after not being ready once.
 const helper = process.env.FAKE_HELPER;
-const inside = { services: helper ? [{ service: 'rewind-helper' }] : [] };
+const inside = { services: helper ? [{ service: 'rewind-helper' }] : [], command: [], args: ['sh', '-c', 'run the app'], env: { PATH: '/bin' }, envFrom: [], files: JSON.parse(process.env.FAKE_FILES ?? '[]') };
 if (cmd === 'machine call') {
   if (helper === 'silent') { console.error('no answer'); process.exit(1); }
   if (!fs.readFileSync(0).length) { console.error('error: the request has no message'); process.exit(2); }
@@ -68,7 +68,7 @@ if (cmd === 'disk remove') {
   if (!disks.some((d) => d.id === what)) say({ failure: 'missing', reason: 'no such disk' }, 3);
   keep('disks.json', disks.filter((d) => d.id !== what)); say({});
 }
-if (cmd === 'point get') say({ id: what, inside, disks: [{ name: 'boot', disk: 'dsk_frozen' }], shape: { memory: 1e9, devices: [{ kind: 'block', name: 'boot' }, { kind: 'net', name: 'eth0', network: 'net_1' }] } });
+if (cmd === 'point get') say({ id: what, inside, disks: [{ name: 'boot', disk: 'dsk_frozen' }], shape: { cpus: 1, memory: 1e9, devices: [{ kind: 'block', name: 'boot' }, { kind: 'net', name: 'eth0', network: 'net_1' }] } });
 if (cmd === 'network create') { const n = { id: 'net_' + Math.random().toString(16).slice(2), name: flag('--name'), labels: { rewind: 'copy' } }; keep('networks.json', [...networks, n]); say(n); }
 if (cmd === 'network list') say({ networks: networks.filter(label()) });
 if (cmd === 'network remove') {
