@@ -2068,3 +2068,313 @@
 {"at":"2026-12-24T16:24:57Z","test":"verified","batch":5,"exit":0,"seconds":965,"mains":1,"code":"33def4d"}
 {"at":"2026-12-24T17:00:58Z","test":"times","batch":1,"exit":0,"seconds":357,"mains":1,"code":"cf89186"}
 {"at":"2026-12-24T17:09:42Z","test":"times","batch":1,"exit":0,"seconds":361,"mains":1,"code":"2c9cc47"}
+{"at":"2026-12-24T17:41:25Z","test":"matched","what":"round 1, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T17:41:25Z","test":"matched","what":"round 1, the request","got":"72507","ok":true}
+{"at":"2026-12-24T17:41:46Z","test":"matched","what":"round 1, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T17:41:46Z","test":"matched","what":"round 1, noticed that a request was left out","got":"27 of 27","ok":true}
+{"at":"2026-12-24T17:42:12Z","test":"matched","what":"round 1, clients that race: true but between the saves where one was sent beside","got":"[3], 18 true","ok":true}
+{"at":"2026-12-24T17:42:25Z","test":"matched","what":"round 1, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T17:42:44Z","test":"matched","what":"round 2, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T17:42:44Z","test":"matched","what":"round 2, the request","got":"75226","ok":true}
+{"at":"2026-12-24T17:43:07Z","test":"matched","what":"round 2, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T17:43:07Z","test":"matched","what":"round 2, noticed that a request was left out","got":"27 of 27","ok":true}
+{"at":"2026-12-24T17:43:32Z","test":"matched","what":"round 2, clients that race: true but between the saves where one was sent beside","got":"[4], 18 true","ok":true}
+{"at":"2026-12-24T17:43:45Z","test":"matched","what":"round 2, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T17:44:03Z","test":"matched","what":"round 3, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T17:44:03Z","test":"matched","what":"round 3, the request","got":"78103","ok":true}
+{"at":"2026-12-24T17:44:28Z","test":"matched","what":"round 3, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T17:44:28Z","test":"matched","what":"round 3, noticed that a request was left out","got":"27 of 27","ok":true}
+{"at":"2026-12-24T17:44:54Z","test":"matched","what":"round 3, clients that race: true but between the saves where one was sent beside","got":"[5], 18 true","ok":true}
+{"at":"2026-12-24T17:45:06Z","test":"matched","what":"round 3, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T17:45:24Z","test":"matched","what":"round 4, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T17:45:24Z","test":"matched","what":"round 4, the request","got":"80603","ok":true}
+{"at":"2026-12-24T17:45:49Z","test":"matched","what":"round 4, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T17:45:49Z","test":"matched","what":"round 4, noticed that a request was left out","got":"27 of 27","ok":true}
+{"at":"2026-12-24T17:46:18Z","test":"matched","what":"round 4, clients that race: true but between the saves where one was sent beside","got":"[4], 18 true","ok":true}
+{"at":"2026-12-24T17:46:31Z","test":"matched","what":"round 4, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T17:46:50Z","test":"matched","what":"round 5, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T17:46:50Z","test":"matched","what":"round 5, the request","got":"83132","ok":true}
+{"at":"2026-12-24T17:47:13Z","test":"matched","what":"round 5, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T17:47:13Z","test":"matched","what":"round 5, noticed that a request was left out","got":"24 of 27","ok":false}
+{"at":"2026-12-24T17:47:41Z","test":"matched","what":"round 5, clients that race: true but between the saves where one was sent beside","got":"[4], 18 true","ok":true}
+{"at":"2026-12-24T17:47:54Z","test":"matched","what":"round 5, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T17:48:13Z","test":"matched","what":"round 6, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T17:48:13Z","test":"matched","what":"round 6, the request","got":"85732","ok":true}
+{"at":"2026-12-24T17:48:37Z","test":"matched","what":"round 6, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T17:48:37Z","test":"matched","what":"round 6, noticed that a request was left out","got":"27 of 27","ok":true}
+{"at":"2026-12-24T17:49:04Z","test":"matched","what":"round 6, clients that race: true but between the saves where one was sent beside","got":"[3], 18 true","ok":true}
+{"at":"2026-12-24T17:49:18Z","test":"matched","what":"round 6, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T17:49:38Z","test":"matched","what":"round 7, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T17:49:38Z","test":"matched","what":"round 7, the request","got":"88554","ok":true}
+{"at":"2026-12-24T17:50:03Z","test":"matched","what":"round 7, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T17:50:03Z","test":"matched","what":"round 7, noticed that a request was left out","got":"21 of 27","ok":false}
+{"at":"2026-12-24T17:50:29Z","test":"matched","what":"round 7, clients that race: true but between the saves where one was sent beside","got":"[4], 18 true","ok":true}
+{"at":"2026-12-24T17:50:41Z","test":"matched","what":"round 7, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T17:51:01Z","test":"matched","what":"round 8, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T17:51:01Z","test":"matched","what":"round 8, the request","got":"91046","ok":true}
+{"at":"2026-12-24T17:51:27Z","test":"matched","what":"round 8, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T17:51:27Z","test":"matched","what":"round 8, noticed that a request was left out","got":"27 of 27","ok":true}
+{"at":"2026-12-24T17:51:55Z","test":"matched","what":"round 8, clients that race: true but between the saves where one was sent beside","got":"[5], 18 true","ok":true}
+{"at":"2026-12-24T17:52:07Z","test":"matched","what":"round 8, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T17:52:27Z","test":"matched","what":"round 9, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T17:52:27Z","test":"matched","what":"round 9, the request","got":"93828","ok":true}
+{"at":"2026-12-24T17:52:51Z","test":"matched","what":"round 9, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T17:52:51Z","test":"matched","what":"round 9, noticed that a request was left out","got":"24 of 27","ok":false}
+{"at":"2026-12-24T17:53:19Z","test":"matched","what":"round 9, clients that race: true but between the saves where one was sent beside","got":"[5], 18 true","ok":true}
+{"at":"2026-12-24T17:53:33Z","test":"matched","what":"round 9, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T17:53:50Z","test":"matched","what":"round 10, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T17:53:50Z","test":"matched","what":"round 10, the request","got":"96262","ok":true}
+{"at":"2026-12-24T17:54:13Z","test":"matched","what":"round 10, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T17:54:13Z","test":"matched","what":"round 10, noticed that a request was left out","got":"15 of 27","ok":false}
+{"at":"2026-12-24T17:54:41Z","test":"matched","what":"round 10, clients that race: true but between the saves where one was sent beside","got":"[3], 18 true","ok":true}
+{"at":"2026-12-24T17:54:54Z","test":"matched","what":"round 10, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T17:54:54Z","test":"matched","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T17:54:55Z","test":"matched","batch":1,"exit":1,"seconds":831,"mains":1,"code":"0bdf579"}
+{"at":"2026-12-24T17:55:17Z","test":"matched","what":"round 1, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T17:55:17Z","test":"matched","what":"round 1, the request","got":"98760","ok":true}
+{"at":"2026-12-24T17:55:41Z","test":"matched","what":"round 1, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T17:55:41Z","test":"matched","what":"round 1, noticed that a request was left out","got":"24 of 27","ok":false}
+{"at":"2026-12-24T17:56:07Z","test":"matched","what":"round 1, clients that race: true but between the saves where one was sent beside","got":"[3], 18 true","ok":true}
+{"at":"2026-12-24T17:56:20Z","test":"matched","what":"round 1, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T17:56:38Z","test":"matched","what":"round 2, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T17:56:38Z","test":"matched","what":"round 2, the request","got":"101446","ok":true}
+{"at":"2026-12-24T17:57:03Z","test":"matched","what":"round 2, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T17:57:03Z","test":"matched","what":"round 2, noticed that a request was left out","got":"27 of 27","ok":true}
+{"at":"2026-12-24T17:57:29Z","test":"matched","what":"round 2, clients that race: true but between the saves where one was sent beside","got":"[3], 18 true","ok":true}
+{"at":"2026-12-24T17:57:41Z","test":"matched","what":"round 2, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T17:57:59Z","test":"matched","what":"round 3, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T17:57:59Z","test":"matched","what":"round 3, the request","got":"104254","ok":true}
+{"at":"2026-12-24T17:58:24Z","test":"matched","what":"round 3, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T17:58:24Z","test":"matched","what":"round 3, noticed that a request was left out","got":"27 of 27","ok":true}
+{"at":"2026-12-24T17:58:53Z","test":"matched","what":"round 3, clients that race: true but between the saves where one was sent beside","got":"[4], 18 true","ok":true}
+{"at":"2026-12-24T17:59:05Z","test":"matched","what":"round 3, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T17:59:21Z","test":"matched","what":"round 4, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T17:59:21Z","test":"matched","what":"round 4, the request","got":"106959","ok":true}
+{"at":"2026-12-24T17:59:45Z","test":"matched","what":"round 4, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T17:59:45Z","test":"matched","what":"round 4, noticed that a request was left out","got":"18 of 27","ok":false}
+{"at":"2026-12-24T18:00:15Z","test":"matched","what":"round 4, clients that race: true but between the saves where one was sent beside","got":"[4], 18 true","ok":true}
+{"at":"2026-12-24T18:00:28Z","test":"matched","what":"round 4, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T18:00:48Z","test":"matched","what":"round 5, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T18:00:48Z","test":"matched","what":"round 5, the request","got":"109309","ok":true}
+{"at":"2026-12-24T18:01:12Z","test":"matched","what":"round 5, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:01:12Z","test":"matched","what":"round 5, noticed that a request was left out","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:01:40Z","test":"matched","what":"round 5, clients that race: true but between the saves where one was sent beside","got":"[3], 18 true","ok":true}
+{"at":"2026-12-24T18:01:53Z","test":"matched","what":"round 5, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T18:02:14Z","test":"matched","what":"round 6, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T18:02:14Z","test":"matched","what":"round 6, the request","got":"111817","ok":true}
+{"at":"2026-12-24T18:02:39Z","test":"matched","what":"round 6, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:02:39Z","test":"matched","what":"round 6, noticed that a request was left out","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:03:04Z","test":"matched","what":"round 6, clients that race: true but between the saves where one was sent beside","got":"[5], 18 true","ok":true}
+{"at":"2026-12-24T18:03:17Z","test":"matched","what":"round 6, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T18:03:37Z","test":"matched","what":"round 7, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T18:03:37Z","test":"matched","what":"round 7, the request","got":"114660","ok":true}
+{"at":"2026-12-24T18:04:03Z","test":"matched","what":"round 7, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:04:03Z","test":"matched","what":"round 7, noticed that a request was left out","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:04:29Z","test":"matched","what":"round 7, clients that race: true but between the saves where one was sent beside","got":"[3], 18 true","ok":true}
+{"at":"2026-12-24T18:04:42Z","test":"matched","what":"round 7, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T18:05:00Z","test":"matched","what":"round 8, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T18:05:00Z","test":"matched","what":"round 8, the request","got":"117211","ok":true}
+{"at":"2026-12-24T18:05:25Z","test":"matched","what":"round 8, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:05:25Z","test":"matched","what":"round 8, noticed that a request was left out","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:05:53Z","test":"matched","what":"round 8, clients that race: true but between the saves where one was sent beside","got":"[3], 18 true","ok":true}
+{"at":"2026-12-24T18:06:06Z","test":"matched","what":"round 8, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T18:06:25Z","test":"matched","what":"round 9, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T18:06:25Z","test":"matched","what":"round 9, the request","got":"119641","ok":true}
+{"at":"2026-12-24T18:06:49Z","test":"matched","what":"round 9, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:06:49Z","test":"matched","what":"round 9, noticed that a request was left out","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:07:17Z","test":"matched","what":"round 9, clients that race: true but between the saves where one was sent beside","got":"[3], 18 true","ok":true}
+{"at":"2026-12-24T18:07:30Z","test":"matched","what":"round 9, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T18:07:48Z","test":"matched","what":"round 10, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T18:07:48Z","test":"matched","what":"round 10, the request","got":"122297","ok":true}
+{"at":"2026-12-24T18:08:15Z","test":"matched","what":"round 10, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:08:15Z","test":"matched","what":"round 10, noticed that a request was left out","got":"24 of 27","ok":false}
+{"at":"2026-12-24T18:08:47Z","test":"matched","what":"round 10, clients that race: true but between the saves where one was sent beside","got":"[5], 18 true","ok":true}
+{"at":"2026-12-24T18:09:01Z","test":"matched","what":"round 10, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T18:09:01Z","test":"matched","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T18:09:02Z","test":"matched","batch":2,"exit":1,"seconds":844,"mains":1,"code":"0bdf579"}
+{"at":"2026-12-24T18:09:24Z","test":"matched","what":"round 1, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T18:09:24Z","test":"matched","what":"round 1, the request","got":"124740","ok":true}
+{"at":"2026-12-24T18:09:55Z","test":"matched","what":"round 1, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:09:55Z","test":"matched","what":"round 1, noticed that a request was left out","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:10:26Z","test":"matched","what":"round 1, clients that race: true but between the saves where one was sent beside","got":"[4], 18 true","ok":true}
+{"at":"2026-12-24T18:10:40Z","test":"matched","what":"round 1, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T18:11:01Z","test":"matched","what":"round 2, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T18:11:01Z","test":"matched","what":"round 2, the request","got":"127749","ok":true}
+{"at":"2026-12-24T18:11:33Z","test":"matched","what":"round 2, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:11:33Z","test":"matched","what":"round 2, noticed that a request was left out","got":"24 of 27","ok":false}
+{"at":"2026-12-24T18:12:04Z","test":"matched","what":"round 2, clients that race: true but between the saves where one was sent beside","got":"[4], 18 true","ok":true}
+{"at":"2026-12-24T18:12:18Z","test":"matched","what":"round 2, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T18:12:39Z","test":"matched","what":"round 3, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T18:12:39Z","test":"matched","what":"round 3, the request","got":"130048","ok":true}
+{"at":"2026-12-24T18:13:11Z","test":"matched","what":"round 3, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:13:11Z","test":"matched","what":"round 3, noticed that a request was left out","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:13:43Z","test":"matched","what":"round 3, clients that race: true but between the saves where one was sent beside","got":"[3], 18 true","ok":true}
+{"at":"2026-12-24T18:13:57Z","test":"matched","what":"round 3, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T18:14:15Z","test":"matched","what":"round 4, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T18:14:15Z","test":"matched","what":"round 4, the request","got":"133084","ok":true}
+{"at":"2026-12-24T18:14:40Z","test":"matched","what":"round 4, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:14:40Z","test":"matched","what":"round 4, noticed that a request was left out","got":"24 of 27","ok":false}
+{"at":"2026-12-24T18:15:07Z","test":"matched","what":"round 4, clients that race: true but between the saves where one was sent beside","got":"[4], 18 true","ok":true}
+{"at":"2026-12-24T18:15:20Z","test":"matched","what":"round 4, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T18:15:38Z","test":"matched","what":"round 5, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T18:15:38Z","test":"matched","what":"round 5, the request","got":"135226","ok":true}
+{"at":"2026-12-24T18:16:02Z","test":"matched","what":"round 5, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:16:02Z","test":"matched","what":"round 5, noticed that a request was left out","got":"24 of 27","ok":false}
+{"at":"2026-12-24T18:16:30Z","test":"matched","what":"round 5, clients that race: true but between the saves where one was sent beside","got":"[4], 18 true","ok":true}
+{"at":"2026-12-24T18:16:43Z","test":"matched","what":"round 5, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T18:17:01Z","test":"matched","what":"round 6, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T18:17:01Z","test":"matched","what":"round 6, the request","got":"137950","ok":true}
+{"at":"2026-12-24T18:17:25Z","test":"matched","what":"round 6, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:17:25Z","test":"matched","what":"round 6, noticed that a request was left out","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:17:52Z","test":"matched","what":"round 6, clients that race: true but between the saves where one was sent beside","got":"[4], 18 true","ok":true}
+{"at":"2026-12-24T18:18:05Z","test":"matched","what":"round 6, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T18:18:25Z","test":"matched","what":"round 7, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T18:18:25Z","test":"matched","what":"round 7, the request","got":"140561","ok":true}
+{"at":"2026-12-24T18:18:49Z","test":"matched","what":"round 7, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:18:49Z","test":"matched","what":"round 7, noticed that a request was left out","got":"18 of 27","ok":false}
+{"at":"2026-12-24T18:19:16Z","test":"matched","what":"round 7, clients that race: true but between the saves where one was sent beside","got":"[4], 18 true","ok":true}
+{"at":"2026-12-24T18:19:28Z","test":"matched","what":"round 7, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T18:19:46Z","test":"matched","what":"round 8, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T18:19:46Z","test":"matched","what":"round 8, the request","got":"142886","ok":true}
+{"at":"2026-12-24T18:20:11Z","test":"matched","what":"round 8, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:20:11Z","test":"matched","what":"round 8, noticed that a request was left out","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:20:39Z","test":"matched","what":"round 8, clients that race: true but between the saves where one was sent beside","got":"[4], 18 true","ok":true}
+{"at":"2026-12-24T18:20:52Z","test":"matched","what":"round 8, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T18:21:11Z","test":"matched","what":"round 9, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T18:21:11Z","test":"matched","what":"round 9, the request","got":"145757","ok":true}
+{"at":"2026-12-24T18:21:34Z","test":"matched","what":"round 9, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:21:34Z","test":"matched","what":"round 9, noticed that a request was left out","got":"21 of 27","ok":false}
+{"at":"2026-12-24T18:22:03Z","test":"matched","what":"round 9, clients that race: true but between the saves where one was sent beside","got":"[3], 18 true","ok":true}
+{"at":"2026-12-24T18:22:16Z","test":"matched","what":"round 9, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T18:22:36Z","test":"matched","what":"round 10, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T18:22:36Z","test":"matched","what":"round 10, the request","got":"147988","ok":true}
+{"at":"2026-12-24T18:23:00Z","test":"matched","what":"round 10, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:23:00Z","test":"matched","what":"round 10, noticed that a request was left out","got":"24 of 27","ok":false}
+{"at":"2026-12-24T18:23:27Z","test":"matched","what":"round 10, clients that race: true but between the saves where one was sent beside","got":"[4], 18 true","ok":true}
+{"at":"2026-12-24T18:23:41Z","test":"matched","what":"round 10, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T18:23:41Z","test":"matched","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T18:23:42Z","test":"matched","batch":3,"exit":1,"seconds":877,"mains":1,"code":"0bdf579"}
+{"at":"2026-12-24T18:24:04Z","test":"matched","what":"round 1, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T18:24:04Z","test":"matched","what":"round 1, the request","got":"150643","ok":true}
+{"at":"2026-12-24T18:24:36Z","test":"matched","what":"round 1, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:24:36Z","test":"matched","what":"round 1, noticed that a request was left out","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:25:08Z","test":"matched","what":"round 1, clients that race: true but between the saves where one was sent beside","got":"[4], 18 true","ok":true}
+{"at":"2026-12-24T18:25:22Z","test":"matched","what":"round 1, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T18:25:42Z","test":"matched","what":"round 2, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T18:25:42Z","test":"matched","what":"round 2, the request","got":"153320","ok":true}
+{"at":"2026-12-24T18:26:14Z","test":"matched","what":"round 2, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:26:14Z","test":"matched","what":"round 2, noticed that a request was left out","got":"24 of 27","ok":false}
+{"at":"2026-12-24T18:26:46Z","test":"matched","what":"round 2, clients that race: true but between the saves where one was sent beside","got":"[3], 18 true","ok":true}
+{"at":"2026-12-24T18:26:59Z","test":"matched","what":"round 2, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T18:27:21Z","test":"matched","what":"round 3, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T18:27:21Z","test":"matched","what":"round 3, the request","got":"155847","ok":true}
+{"at":"2026-12-24T18:27:52Z","test":"matched","what":"round 3, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:27:52Z","test":"matched","what":"round 3, noticed that a request was left out","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:28:19Z","test":"matched","what":"round 3, clients that race: true but between the saves where one was sent beside","got":"[3], 18 true","ok":true}
+{"at":"2026-12-24T18:28:32Z","test":"matched","what":"round 3, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T18:28:52Z","test":"matched","what":"round 4, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T18:28:52Z","test":"matched","what":"round 4, the request","got":"158753","ok":true}
+{"at":"2026-12-24T18:29:16Z","test":"matched","what":"round 4, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:29:16Z","test":"matched","what":"round 4, noticed that a request was left out","got":"21 of 27","ok":false}
+{"at":"2026-12-24T18:29:44Z","test":"matched","what":"round 4, clients that race: true but between the saves where one was sent beside","got":"[3], 18 true","ok":true}
+{"at":"2026-12-24T18:29:57Z","test":"matched","what":"round 4, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T18:30:16Z","test":"matched","what":"round 5, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T18:30:16Z","test":"matched","what":"round 5, the request","got":"161089","ok":true}
+{"at":"2026-12-24T18:30:40Z","test":"matched","what":"round 5, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:30:40Z","test":"matched","what":"round 5, noticed that a request was left out","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:31:07Z","test":"matched","what":"round 5, clients that race: true but between the saves where one was sent beside","got":"[5], 18 true","ok":true}
+{"at":"2026-12-24T18:31:20Z","test":"matched","what":"round 5, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T18:31:39Z","test":"matched","what":"round 6, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T18:31:39Z","test":"matched","what":"round 6, the request","got":"163899","ok":true}
+{"at":"2026-12-24T18:32:03Z","test":"matched","what":"round 6, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:32:03Z","test":"matched","what":"round 6, noticed that a request was left out","got":"24 of 27","ok":false}
+{"at":"2026-12-24T18:32:29Z","test":"matched","what":"round 6, clients that race: true but between the saves where one was sent beside","got":"[3], 18 true","ok":true}
+{"at":"2026-12-24T18:32:42Z","test":"matched","what":"round 6, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T18:33:02Z","test":"matched","what":"round 7, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T18:33:02Z","test":"matched","what":"round 7, the request","got":"166670","ok":true}
+{"at":"2026-12-24T18:33:26Z","test":"matched","what":"round 7, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:33:26Z","test":"matched","what":"round 7, noticed that a request was left out","got":"21 of 27","ok":false}
+{"at":"2026-12-24T18:33:52Z","test":"matched","what":"round 7, clients that race: true but between the saves where one was sent beside","got":"[5], 18 true","ok":true}
+{"at":"2026-12-24T18:34:04Z","test":"matched","what":"round 7, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T18:34:23Z","test":"matched","what":"round 8, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T18:34:23Z","test":"matched","what":"round 8, the request","got":"168909","ok":true}
+{"at":"2026-12-24T18:34:47Z","test":"matched","what":"round 8, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:34:47Z","test":"matched","what":"round 8, noticed that a request was left out","got":"24 of 27","ok":false}
+{"at":"2026-12-24T18:35:14Z","test":"matched","what":"round 8, clients that race: true but between the saves where one was sent beside","got":"[3], 18 true","ok":true}
+{"at":"2026-12-24T18:35:27Z","test":"matched","what":"round 8, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T18:35:43Z","test":"matched","what":"round 9, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T18:35:43Z","test":"matched","what":"round 9, the request","got":"171517","ok":true}
+{"at":"2026-12-24T18:36:07Z","test":"matched","what":"round 9, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:36:08Z","test":"matched","what":"round 9, noticed that a request was left out","got":"24 of 27","ok":false}
+{"at":"2026-12-24T18:36:36Z","test":"matched","what":"round 9, clients that race: true but between the saves where one was sent beside","got":"[4], 18 true","ok":true}
+{"at":"2026-12-24T18:36:50Z","test":"matched","what":"round 9, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T18:37:08Z","test":"matched","what":"round 10, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T18:37:08Z","test":"matched","what":"round 10, the request","got":"174166","ok":true}
+{"at":"2026-12-24T18:37:32Z","test":"matched","what":"round 10, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:37:32Z","test":"matched","what":"round 10, noticed that a request was left out","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:37:59Z","test":"matched","what":"round 10, clients that race: true but between the saves where one was sent beside","got":"[5], 18 true","ok":true}
+{"at":"2026-12-24T18:38:12Z","test":"matched","what":"round 10, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T18:38:12Z","test":"matched","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T18:38:12Z","test":"matched","batch":4,"exit":1,"seconds":867,"mains":1,"code":"0bdf579"}
+{"at":"2026-12-24T18:38:34Z","test":"matched","what":"round 1, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T18:38:34Z","test":"matched","what":"round 1, the request","got":"176748","ok":true}
+{"at":"2026-12-24T18:38:59Z","test":"matched","what":"round 1, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:38:59Z","test":"matched","what":"round 1, noticed that a request was left out","got":"24 of 27","ok":false}
+{"at":"2026-12-24T18:39:26Z","test":"matched","what":"round 1, clients that race: true but between the saves where one was sent beside","got":"[3], 18 true","ok":true}
+{"at":"2026-12-24T18:39:38Z","test":"matched","what":"round 1, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T18:39:57Z","test":"matched","what":"round 2, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T18:39:57Z","test":"matched","what":"round 2, the request","got":"179494","ok":true}
+{"at":"2026-12-24T18:40:23Z","test":"matched","what":"round 2, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:40:23Z","test":"matched","what":"round 2, noticed that a request was left out","got":"18 of 27","ok":false}
+{"at":"2026-12-24T18:40:51Z","test":"matched","what":"round 2, clients that race: true but between the saves where one was sent beside","got":"[3], 18 true","ok":true}
+{"at":"2026-12-24T18:41:04Z","test":"matched","what":"round 2, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T18:41:22Z","test":"matched","what":"round 3, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T18:41:22Z","test":"matched","what":"round 3, the request","got":"181960","ok":true}
+{"at":"2026-12-24T18:41:45Z","test":"matched","what":"round 3, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:41:45Z","test":"matched","what":"round 3, noticed that a request was left out","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:42:12Z","test":"matched","what":"round 3, clients that race: true but between the saves where one was sent beside","got":"[3], 18 true","ok":true}
+{"at":"2026-12-24T18:42:26Z","test":"matched","what":"round 3, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T18:42:44Z","test":"matched","what":"round 4, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T18:42:44Z","test":"matched","what":"round 4, the request","got":"184551","ok":true}
+{"at":"2026-12-24T18:43:07Z","test":"matched","what":"round 4, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:43:07Z","test":"matched","what":"round 4, noticed that a request was left out","got":"21 of 27","ok":false}
+{"at":"2026-12-24T18:43:34Z","test":"matched","what":"round 4, clients that race: true but between the saves where one was sent beside","got":"[5], 18 true","ok":true}
+{"at":"2026-12-24T18:43:48Z","test":"matched","what":"round 4, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T18:44:06Z","test":"matched","what":"round 5, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T18:44:06Z","test":"matched","what":"round 5, the request","got":"187294","ok":true}
+{"at":"2026-12-24T18:44:32Z","test":"matched","what":"round 5, true replays, between every two saves","got":"30 of 30","ok":true}
+{"at":"2026-12-24T18:44:32Z","test":"matched","what":"round 5, noticed that a request was left out","got":"30 of 30","ok":true}
+{"at":"2026-12-24T18:44:58Z","test":"matched","what":"round 5, clients that race: true but between the saves where one was sent beside","got":"[3], 18 true","ok":true}
+{"at":"2026-12-24T18:45:11Z","test":"matched","what":"round 5, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T18:45:31Z","test":"matched","what":"round 6, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T18:45:31Z","test":"matched","what":"round 6, the request","got":"189900","ok":true}
+{"at":"2026-12-24T18:45:56Z","test":"matched","what":"round 6, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:45:56Z","test":"matched","what":"round 6, noticed that a request was left out","got":"24 of 27","ok":false}
+{"at":"2026-12-24T18:46:22Z","test":"matched","what":"round 6, clients that race: true but between the saves where one was sent beside","got":"[3], 18 true","ok":true}
+{"at":"2026-12-24T18:46:35Z","test":"matched","what":"round 6, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T18:46:54Z","test":"matched","what":"round 7, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T18:46:54Z","test":"matched","what":"round 7, the request","got":"192507","ok":true}
+{"at":"2026-12-24T18:47:20Z","test":"matched","what":"round 7, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:47:20Z","test":"matched","what":"round 7, noticed that a request was left out","got":"24 of 27","ok":false}
+{"at":"2026-12-24T18:47:47Z","test":"matched","what":"round 7, clients that race: true but between the saves where one was sent beside","got":"[3], 18 true","ok":true}
+{"at":"2026-12-24T18:47:59Z","test":"matched","what":"round 7, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T18:48:16Z","test":"matched","what":"round 8, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T18:48:16Z","test":"matched","what":"round 8, the request","got":"195166","ok":true}
+{"at":"2026-12-24T18:48:40Z","test":"matched","what":"round 8, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:48:40Z","test":"matched","what":"round 8, noticed that a request was left out","got":"24 of 27","ok":false}
+{"at":"2026-12-24T18:49:08Z","test":"matched","what":"round 8, clients that race: true but between the saves where one was sent beside","got":"[3], 18 true","ok":true}
+{"at":"2026-12-24T18:49:21Z","test":"matched","what":"round 8, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T18:49:41Z","test":"matched","what":"round 9, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T18:49:41Z","test":"matched","what":"round 9, the request","got":"197505","ok":true}
+{"at":"2026-12-24T18:50:04Z","test":"matched","what":"round 9, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:50:04Z","test":"matched","what":"round 9, noticed that a request was left out","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:50:31Z","test":"matched","what":"round 9, clients that race: true but between the saves where one was sent beside","got":"[5], 18 true","ok":true}
+{"at":"2026-12-24T18:50:44Z","test":"matched","what":"round 9, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T18:51:03Z","test":"matched","what":"round 10, replays that ended in what the broken save holds","got":"3 of 3","ok":true}
+{"at":"2026-12-24T18:51:03Z","test":"matched","what":"round 10, the request","got":"199997","ok":true}
+{"at":"2026-12-24T18:51:26Z","test":"matched","what":"round 10, true replays, between every two saves","got":"27 of 27","ok":true}
+{"at":"2026-12-24T18:51:26Z","test":"matched","what":"round 10, noticed that a request was left out","got":"21 of 27","ok":false}
+{"at":"2026-12-24T18:51:51Z","test":"matched","what":"round 10, clients that race: true but between the saves where one was sent beside","got":"[3], 18 true","ok":true}
+{"at":"2026-12-24T18:52:04Z","test":"matched","what":"round 10, requests beside the recorder","got":"NOT PROVEN: 3 of 3, none named","ok":true}
+{"at":"2026-12-24T18:52:04Z","test":"matched","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T18:52:05Z","test":"matched","batch":5,"exit":1,"seconds":830,"mains":1,"code":"0bdf579"}

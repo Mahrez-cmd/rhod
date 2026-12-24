@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Is a replay true to what happened? On Dragonfly 2.2.1 as it is, with demo/dragonfly-state.sh to say what it holds.
 # 1. Ordinary clients and the bug: blame --state finds that the replays end in what the broken save holds, and names the request.
-#    Between all other saves that follow each other the replays do so too, and with one request left out they do not.
+#    Between all other saves that follow each other the replays do so too, and with one request left out that adds something they do not.
 # 2. Clients that race for the same value, and one request that somebody sends beside the recorder: between those two saves, and only
 #    there, the replays must not match.
 # 3. The bug again, with such requests all the time: blame must say NOT PROVEN and name none.

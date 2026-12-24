@@ -31,7 +31,7 @@ More on [Dragonfly](#a-bug-nobody-had-reported-in-dragonfly) and [Redis](#a-real
     ./hunt.sh                                         # the bug in Dragonfly, from start to end, in 2 to 3 minutes
 
 `hunt.sh` starts the official release of Dragonfly in a new machine, sends it ordinary requests from five clients, and lets Rhod find the one that makes it count wrong.
-Then it [puts that to the test](#is-it-really-that-request) on copies, and removes the machine. The first time it also downloads Dragonfly and a small Debian image, which can take longer than the hunt.
+Then it [checks its replay against the real machine](#did-the-replay-do-what-really-happened), [puts the answer to the test](#is-it-really-that-request) on copies, and removes the machine. The first time it also downloads Dragonfly and a small Debian image, which can take longer than the hunt.
 
 `./demo.sh` shows the rest, with a small bank that has a planted bug, [tinybank](#the-demo-tinybank). It takes 3 to 5 minutes; `./demo.sh 600` is a short one.
 
@@ -43,6 +43,7 @@ Then it [puts that to the test](#is-it-really-that-request) on copies, and remov
 | Find [when](#rhod-bisect) it broke and [which request](#rhod-blame) did it | the right request in 80 of 80 hunts, about 6 s each |
 | Do that for [a bug of Redis itself](#a-real-bug-in-redis) | the right command in 60 of 60 |
 | Do that for [a bug nobody had reported](#a-bug-nobody-had-reported-in-dragonfly), in Dragonfly | the right command in 50 of 50 |
+| Name a request only [when the replay did what really happened](#did-the-replay-do-what-really-happened) | replays matched the real machine's data in 1,353 of 1,353; NOT PROVEN in 50 of 50 with traffic that Rhod had not seen |
 | Put its answer [to the test](#is-it-really-that-request), and find what else the failure needs | 50 of 50 reproduced, and nothing called a cause in 50 of 50 when the check itself was unreliable |
 | Record [several machines at one moment](#several-machines) | the right request in 50 of 50, for a bug that only two together show |
 | Try [your fixes](#rhod-fix-apply) on copies | told those that work from those that don't in 100 of 100 rounds |
@@ -115,6 +116,22 @@ the **request that broke a machine while it was running**, afterwards, and shows
   too.
 
 What it builds on is Virtax's: points of a running machine with its memory, and machines started from them.
+
+#### Beside three other entries of this hackathon
+
+They answer other questions, and each does something that Rhod cannot. From their own READMEs and docs, read on 24 December 2026:
+
+| | Rhod | [whodunit](https://github.com/itssaharsh/whodunit/tree/180f4b8) | [Ramify](https://github.com/JahanzaibMohsin9/ramify/tree/2d193e3) | [blackout](https://github.com/swiftbotlabs/blackout/tree/125f5a2) |
+| - | - | - | - | - |
+| The question | which request broke it, and what prevents that? | which line of code wrote this wrong value? | which fault dooms a cluster, and when? | which power cuts lose data? |
+| It names | a request, and the earlier ones that it needs | **the line of code**, its call chain and the request | a fault, with a confidence interval | the smallest sets of servers |
+| What it needs from the app | plain HTTP and a health check; any language, no change, no debug symbols | [a C or C++ server](https://github.com/itssaharsh/whodunit/blob/180f4b8/README.md#what-it-needs) with debug symbols and shared libraries; any protocol over TCP | [its agent in each machine](https://github.com/JahanzaibMohsin9/ramify/blob/2d193e3/README.md#how-a-cluster-is-captured-at-one-instant), and a check that you write | [an image, and how to write and read](https://github.com/swiftbotlabs/blackout/blob/125f5a2/README.md#test-your-own-cluster) |
+| How it knows that a replay is true | the app's data, as your `--state` prints it, against a real save | **[all writable memory](https://github.com/itssaharsh/whodunit/blob/180f4b8/README.md#how-it-does-that), word for word**, and the replies | [it is not a replay](https://github.com/JahanzaibMohsin9/ramify/blob/2d193e3/README.md#what-it-does-not-do); shares of many forks | not a replay; every future starts from one instant |
+| Machines | one, or several at one moment | one | **a cluster**, also on two servers, packets checked | **a cluster**, also on two servers, packets checked |
+| Traffic it was measured with | 70 requests a second, about 170 in the race | **20,000 a second** | faults under load | about 80 writes a second |
+| Time to an answer | about 6 s; about a minute with `--verify` | [5 to 32 s](https://github.com/itssaharsh/whodunit/blob/180f4b8/docs/limits.md#how-long-an-answer-takes); about 6 minutes in ten minutes at 20,000 a second | a first finding [mostly within a minute](https://github.com/JahanzaibMohsin9/ramify/blob/2d193e3/README.md#run-it) in its etcd example | not given as one number |
+| Tries a fix | on copies, from the moment before; suggests one to block a request | runs without one client, as a counter-check | compares releases | [another build](https://github.com/swiftbotlabs/blackout/blob/125f5a2/README.md#how-it-works) on the same frozen moment |
+| Bugs that it was used on | one nobody had reported, in Dragonfly, found with random commands before Rhod was pointed at it; one known, in Redis | [ten known ones](https://github.com/itssaharsh/whodunit/blob/180f4b8/README.md#ten-old-mistakes-in-released-servers), all public | **[one it found in Virtax](https://github.com/boxd-sh/virtax/issues/1903)**; known ones in etcd and PostgreSQL | **[one in Consul](https://github.com/swiftbotlabs/blackout/blob/125f5a2/README.md#what-it-says-about-databases)** whose cause was new, and six in Virtax met on the way |
 
 ## Setup
 
@@ -396,6 +413,27 @@ What it can do that with, and what not:
 | The copy answers with another status than the original did | blame says which |
 | HTTPS, WebSockets, the Redis protocol | not recorded |
 | What reaches the app beside the proxy, its own timers, two requests that race | not seen, and blame cannot know that |
+
+#### Did the replay do what really happened?
+
+    rhod blame --state demo/dragonfly-state.sh --check demo/lag-check.sh --port 6379
+
+A replay sends the same requests to the same memory, but the clock is another and threads run in another order. So it could go another way than the real machine did, and
+the request that it names would be the wrong one. The first broken save shows what really happened. With `--state`, blame replays everything between the two saves on three
+copies and compares what they hold at the end with what that save holds. Only when all three are the same does it go on and name a request. Otherwise:
+
+    NOT PROVEN: 3 of 3 replays of all 114 did not end in what save 5 of the real machine holds, so no request is named.
+      line 1
+        real: "beside" = "11"
+        copy: "beside" = "8"
+    Something played a part that is not in the recording, or not in this order.
+
+Here somebody had sent requests past the recorder.
+
+`--state` is a command on this computer, with the copy at `$RHOD_URL`, or a path of the app such as `/state`. It prints all that the app holds, as text. **What it leaves out is not compared**,
+and neither is the rest of the machine's memory. `demo/dragonfly-state.sh` prints every key with its value, and of a stream every entry in its order, its counters, and what each group and reader has
+been given. It leaves out the ids that Dragonfly makes from the clock, and has the place of the entry instead, and how long ago a reader was there. Rhod also asks two copies of the
+same save, and stops when they say something else. It needs saves made with `rhod record --proxy`.
 
 #### Is it really that request?
 
@@ -684,6 +722,25 @@ Fifty rounds of `test/live/verified.sh`, on Dragonfly as it is, each with a new 
 
 How many jobs it needs depends on how many already waited in the save: the trim leaves ten, so it takes an eleventh. Most rounds found ten or eleven.
 
+### Replays against the real machine
+
+Fifty rounds of `test/live/matched.sh` on Dragonfly as it is, each with three recordings, a save every second:
+
+| | |
+| - | - |
+| Ordinary clients, about 70 requests a second: replays that ended in just what the next save holds, between every two saves that follow each other | 1,353 of 1,353 |
+| Five clients that race to add to the same value, about 170 requests a second: true replays, but between the two saves where one request was sent past the recorder | 50 of 50 rounds |
+| blame named the right request, after 3 of 3 true replays | 50 of 50 rounds |
+| Requests sent past the recorder all the time: `NOT PROVEN`, and none named | 50 of 50 rounds |
+
+Does the comparison notice a missing request? `bench/leave-out.ts` left out every request of one recording in its turn, 852 of them. It noticed all 725 that add something, jobs and
+visits and the group. Of the 127 reads and trims it noticed 14. After each of the others came one more of the same kind, which made up for it, so that the end was the same. So a match says that the replay
+came to the same end, not that nothing on the way was different. In the 50 rounds the test left out one by chance, reads and trims too, and expected all to be noticed; that check failed in 26 of them. It now
+leaves out only what adds something. The raw results are in [leave-out.jsonl](bench/results/leave-out.jsonl) and [rounds.jsonl](bench/results/rounds.jsonl).
+
+A race between clients could have made replays differ, as Rhod only knows the order in which requests came to it. With this Dragonfly, which runs on one thread here, it did not; an app
+with more threads may well do so, and then the answer is `NOT PROVEN`.
+
 ### Two machines at one moment
 
 Fifty runs of the hunt on `splitbank`, each with new machines of 512 MB and the bug at a random request
@@ -871,7 +928,7 @@ normal network are only delayed.
 - It needs a health check that tells right from wrong, and a machine that stays broken once it broke. A bug
   that comes and goes, or that `/verify` does not see, is not found.
 - It is not a deterministic replay. Rhod sends the same requests in the same order to the same memory, but the clock, the
-  scheduling of threads and random numbers are new each time.
+  scheduling of threads and random numbers are new each time. `--state` shows whether that made a difference, in what your command prints and no more, and at the next save, not on the way there.
 - A bug that needs two requests at the same moment, or the time of day, may not show up in the replay.
 - The fix that `rhod blame` suggests only keeps a request out. It cannot say what is wrong in the code.
 - `rhod blame` names the request after which the health check fails. What made that possible may have come earlier; `--verify` looks for it, but no further back
@@ -895,7 +952,7 @@ normal network are only delayed.
     hunt.sh      the bug in Dragonfly in one command
     demo.sh      the whole story of tinybank in one command
     bin/         the rhod command
-    src/         recorder, its proxy and its watcher, copies, bisect, blame and its test, timeline, page, Virtax client
+    src/         recorder, its proxy and its watcher, copies, bisect, blame, its comparison and its test, timeline, page, Virtax client
     demo/        tinybank, the same on two machines, the queue in Redis, and their load generators
     docs/        the picture above, the issues we filed with Virtax, and the bug in Dragonfly
     helper/      the program inside the machine
