@@ -76,8 +76,9 @@ export async function record({ machines, everyMs, keep, file, stop, proxy }: Rec
       last = mine.catch(() => {}); // whoever asked for it hears of the failure
       return mine;
     };
+    const ended = new AbortController(); // no more saves, also not of an error
     if (proxy) {
-      const onAnswer = saveOnError(add, everyMs, stop);
+      const onAnswer = saveOnError(add, everyMs, AbortSignal.any([stop, ended.signal]));
       const host = await machineAddress(ids[0]);
       journal = new Journal(journalFile(file), saves);
       front = await startProxy({ listen: proxy.listen, host, port: proxy.port, journal, onAnswer });
@@ -109,6 +110,7 @@ export async function record({ machines, everyMs, keep, file, stop, proxy }: Rec
       say(`stopping: ${(e as Error).message}`);
     }
     if (front && !stop.aborted) { // the app's clients still come this way
+      ended.abort();
       await last;
       journal!.close();
       say('no more saves, and nothing more is written down, but requests are still passed on to the app, until Ctrl-C');

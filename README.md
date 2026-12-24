@@ -40,7 +40,7 @@ Then it [checks its replay against the real machine](#did-the-replay-do-what-rea
 | It can | Measured |
 | - | - |
 | [Record](#rhod-record) a running machine, memory included | the app stands still for 0.03 s per save, median of 420 |
-| Find [when](#rhod-bisect) it broke and [which request](#rhod-blame) did it | the right request in 130 of 130 hunts, now about 13 s each |
+| Find [when](#rhod-bisect) it broke and [which request](#rhod-blame) did it | the right request in 150 of 150 hunts, now about 9 s each |
 | Do that for [a bug of Redis itself](#a-real-bug-in-redis) | the right command in 60 of 60 |
 | Do that for [a bug nobody had reported](#a-bug-nobody-had-reported-in-dragonfly), in Dragonfly | the right command in 50 of 50 |
 | Name a request only [when the replay did what really happened](#did-the-replay-do-what-really-happened) | replays matched the real machine's data in 1,353 of 1,353; NOT PROVEN in 50 of 50 with traffic that Rhod had not seen |
@@ -261,7 +261,11 @@ save on the timer.
 - When there is no answer, because the app refuses the connection or drops it, the proxy returns 502 and the save
   is listed with `no answer on GET /verify`. A client that gives up waiting does not count.
 - It listens on 127.0.0.1 only. It does not do HTTPS, and refuses WebSockets.
-- When `rhod record` ends, the proxy ends with it.
+- **When the disk here is full**, so that nothing can be written down, requests are passed on all the same. The recorder says how many are missing, and goes on writing
+  when there is room. A replay across such a gap warns of it. In ten rounds of `test/live/full.sh`, with the disk full for 5 of 14 seconds, all 2,800 requests reached
+  the app and were answered.
+- When it can make no more saves, because the storage is almost full or Virtax takes no more, it goes on passing requests to the app until Ctrl-C.
+- When `rhod record` ends or is killed, the proxy ends with it.
 
 ### rhod open, resume, close
 
@@ -291,9 +295,10 @@ a SIGSTOP sent to that from inside.
 If the machine has the [helper](#the-helper), that does both from inside, sooner: it freezes the app and
 changes the machine id as the copy starts, before `rhod` can reach it.
 
-A copy can use as much memory as the original. `open` refuses when the worker has too little left.
+A copy can use as much memory as the original. `open` refuses when the worker has too little left, and so it does when less than about 1.25 GB of storage is left above
+[Virtax's reserve](#storage): a copy takes 64 MB as it starts and then what it writes, and without storage every machine stands still. The searches start fewer copies at once then.
 `close` only removes machines labelled `rhod=copy`; `close --all` also removes the disks and networks of
-copies that a crash left. Ctrl-C during `open`, `bisect` or `blame` removes the copies they opened.
+copies that a crash left. Ctrl-C during `open`, `bisect` or `blame` removes the copies they opened. After a `kill -9` they stay, and the next search says so.
 
 #### Without the memory
 
@@ -376,7 +381,7 @@ not 200 is the suspect. Requests the save already holds do no harm, because the 
 applied. The original machine is not touched and the copy is always removed.
 
 A check that misses the failure now and then would make that a later request than the right one. So blame replays the same on six new copies, three with the
-suspect and three without it, and checks each five times. Only when it is broken every time with the request and never without does blame name it. Otherwise it
+suspect and three without it, and checks each five times. It has four of them open at once, or as many as there is room for, unless you give `--ways`. Only when it is broken every time with the request and never without does blame name it. Otherwise it
 gives the counts and names none:
 
     INCONCLUSIVE: it failed after request 220344, but on 6 new copies the check said broken 8 of 15 times with it and 3 of 15 without. So no request is named.
@@ -411,7 +416,7 @@ What it can do that with, and what not:
 | A request that takes over a second while a save is made | the save does not wait for it; blame says that the save may hold only part of it |
 | A request that was never answered | sent all the same; blame says that nobody knows whether the app had done it |
 | A body over 10 MB | passed on but not kept; a replay stops there and says so |
-| The recorder was not running for a while | blame says that requests may be missing |
+| The recorder was not running for a while, or could not write | blame says that requests are missing, and in the second case how many |
 | The copy answers with another status than the original did | blame says which |
 | HTTPS, WebSockets, the Redis protocol | not recorded |
 | What reaches the app beside the proxy, its own timers, two requests that race | not seen, and blame cannot know that |
@@ -600,7 +605,7 @@ Measured on 24 December 2026 on one node, a laptop with an Intel Core i7-8565U (
 memory, on mains power unless it says otherwise. It runs Ubuntu 26.04 with Linux 7.0, and Virtax 0.1.19 directly on it. tinybank had
 [the helper](#the-helper).
 
-Every live test ran 50 times or more, in batches of 10, each batch with a new tinybank: `bench/repeat.sh TEST`. Every answer of every check is in
+Every live test with a number of rounds below ran 50 times or more unless it says otherwise, in batches of 10, each batch with a new tinybank: `bench/repeat.sh TEST`. Every answer of every check is in
 [bench/results/rounds.jsonl](bench/results/rounds.jsonl), the failed ones too, and `bench/repeat.sh report` counts them. 50 of 50 means that the
 true rate is most likely above 93% (95% Wilson interval), not that it is 100%.
 
@@ -616,21 +621,21 @@ and blame:
 | Storage counted per save | 291 MB | 291 MB | 50 runs |
 | Copy open | 0.31 s | 0.42 s | 100 copies |
 | Copy open and answering | 0.37 s | 0.45 s | 100 copies |
-| Bisect over 6 saves, 4 or 5 checks, and the two it found asked once more | 5.3 s | 6.2 s | 50 runs |
-| Blame, and its answer tried on six new copies | 8.0 s | 8.9 s | 50 runs |
+| Bisect over 6 saves, 4 or 5 checks, and the two it found asked once more, side by side | 4.5 s | 4.8 s | the last 20 runs |
+| Blame, and its answer tried on six new copies, four at once | 4.3 s | 4.5 s | the last 20 runs |
 
-Most of blame's time is those six copies, one after the other: with `--ways 4` it took 4.1 to 4.3 s in three tries on one recording. Eighty runs from before,
-when neither asked again, took 2.7 s to bisect and 0.8 s for blame, and opened a copy in 0.23 s. They are in the file too. So are ten that still looked for an older
+With one copy at a time, as with `--ways 1`, the first 50 of these runs took 5.3 s to bisect and 8.0 s for blame. Eighty runs from before,
+when neither asked again, took 2.7 s and 0.8 s, and opened a copy in 0.23 s. They are in the file too. So are ten that still looked for an older
 wording of blame's answer and could not tell whether it was right; those are not counted.
 
-**Bisect and blame named the right request in 50 of 50,** and in 80 of 80 before. "Frozen" is the longest time without an answer around
+**Bisect and blame named the right request in 70 of 70,** and in 80 of 80 before. "Frozen" is the longest time without an answer around
 a save, asking again 10 ms after each answer. The raw times are in [bench/results/times.jsonl](bench/results/times.jsonl), and
-`bench/times.ts report 2026-12-24T20:30` prints this table: the runs since then.
+`bench/times.ts report 2026-12-24T20:30` prints such a table of the runs since then, and with `2026-12-24T22:10` that of the last 20.
 
 At a save every 5 s, that is 209 GB for an hour of saves of this machine if none were removed, by the pool's own
 count. `--keep 60`, the default, holds up to 5 minutes in about 17 GB; see [Limits](#limits) for what happens then.
 
-Other measurements on the same setup, all with the 1 GB machine, from before bisect asked twice, which adds about 2 s, and before blame tried its answer again, about 7 s:
+Other measurements on the same setup, all with the 1 GB machine, from before bisect asked twice, which adds about 2 s, and before blame tried its answer again, about 3.5 s:
 
 | | |
 | - | - |
@@ -665,7 +670,7 @@ Ten rounds of three lengths, each with a new tinybank, 100 transfers a second, a
 | 6,400 | 0 of 10 | 8.2 s | 6.5 s |
 
 A reboot takes the bug away, and the evidence with it. Replaying the whole log found the right request in 30 of 30, and so did Rhod.
-These are from before bisect and blame tried their answers again on new copies, which now adds about 10 s. So **for all three of these logs the plain way is faster
+These are from before bisect and blame tried their answers again on new copies, which now adds about 5 s. So **for all three of these logs the plain way is faster
 today**, though it does not test its answer. Its time grows with the log, and Rhod's mostly with the seconds between two saves and
 a little with the number of saves. The plain way also needs every request since the machine
 started, and an app that begins the same way each time. Rhod needs only the requests since the last healthy save. The raw times are in

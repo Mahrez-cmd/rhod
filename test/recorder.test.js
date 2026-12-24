@@ -149,8 +149,13 @@ test('before virtax takes no more saves it removes all and starts over, but not 
   await until(() => saved(q) >= 1);
   await get('/verify');
   await until(() => /stopping: virtax takes no more[^]*still passed on/.test(q.text));
+  const had = saved(q);
+  broken.add('/other');
+  assert.equal((await get('/other')).status, 500);
   broken.clear();
   assert.equal((await get('/after')).status, 200, 'its clients are cut off');
+  await sleep(500);
+  assert.equal(saved(q), had, 'a save, though it said no more');
   assert.ok(!fs.readFileSync(path.join(dir, 'run/recorded.jsonl'), 'utf8').includes('/after'));
   await ctrlC(q);
   assert.ok(timeline().some((s) => s.error));
