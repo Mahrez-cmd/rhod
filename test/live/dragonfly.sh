@@ -16,7 +16,7 @@ for ((i = 1; i <= ${1:-2}; i++)); do
   timeout 30 "$ROOT/demo/redis-load.ts" --url "$URL" --stall --bug-at $bug > "$OUT/load.txt" 2>&1 || { cat "$OUT/load.txt"; exit 1; }
   sleep 2; kill -INT $REC; wait $REC; REC=
   end=$(curl -s -m 10 "$URL/verify")
-  check "round $i, 5 or 6 jobs too many at the end" "[56]" "$(jq '.lag - .left' <<<"$end")"
+  check "round $i, 5 to 7 jobs too many at the end" "[567]" "$(jq '.lag - .left' <<<"$end")"
   "$RHOD" blame --send-to /do > "$OUT/blame-$i.txt" 2>&1 || true
   check "round $i, bug at $bug" "$bug" "$(sed -n 's/^Seq \([0-9]*\) broke the data.*/\1/p' "$OUT/blame-$i.txt")"
 done

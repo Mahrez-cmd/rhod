@@ -2,7 +2,7 @@
 // Sends jobs to the Redis queue of demo/redis-queue.js, as Redis commands with a seq, and logs them like demo/load.ts.
 // A worker reads the jobs as they come, and old ones are trimmed. Once the worker falls behind: four jobs come in, all but
 // the newest are trimmed, and it reads that one, at seq --bug-at. Redis 7.2.8 counts wrong from then on.
-// With --stall the worker stops instead: 15 jobs come in, and the usual trim at --bug-at takes 5 or 6 that nobody has read.
+// With --stall the worker stops instead: 15 jobs come in, and the usual trim at --bug-at takes 5 to 7 that nobody has read.
 // Dragonfly 2.2.1 counts wrong from then on.
 import * as fs from 'node:fs';
 import { dirname, join } from 'node:path';
