@@ -40,7 +40,7 @@ Then it [checks its replay against the real machine](#did-the-replay-do-what-rea
 | It can | Measured |
 | - | - |
 | [Record](#rhod-record) a running machine, memory included | the app stands still for 0.03 s per save, median of 420 |
-| Find [when](#rhod-bisect) it broke and [which request](#rhod-blame) did it | the right request in 80 of 80 hunts, about 6 s each |
+| Find [when](#rhod-bisect) it broke and [which request](#rhod-blame) did it | the right request in 130 of 130 hunts, now about 13 s each |
 | Do that for [a bug of Redis itself](#a-real-bug-in-redis) | the right command in 60 of 60 |
 | Do that for [a bug nobody had reported](#a-bug-nobody-had-reported-in-dragonfly), in Dragonfly | the right command in 50 of 50 |
 | Name a request only [when the replay did what really happened](#did-the-replay-do-what-really-happened) | replays matched the real machine's data in 1,353 of 1,353; NOT PROVEN in 50 of 50 with traffic that Rhod had not seen |
@@ -604,32 +604,33 @@ Every live test ran 50 times or more, in batches of 10, each batch with a new ti
 [bench/results/rounds.jsonl](bench/results/rounds.jsonl), the failed ones too, and `bench/repeat.sh report` counts them. 50 of 50 means that the
 true rate is most likely above 93% (95% Wilson interval), not that it is 100%.
 
-Eighty runs of `bench/times.ts`, each a hunt of its own: a new recording, with the bug at a random request.
+Fifty runs of `bench/times.ts`, each a hunt of its own: a new recording, with the bug at a random request.
 Each sends 460 transfers in 23 s to a 1 GB tinybank, saves it every 5 s, opens two copies, and then runs bisect
 and blame:
 
 | 1 GB machine | Median | Worst | Measured |
 | - | - | - | - |
-| App frozen during a save | 0.03 s | 0.07 s | 480 saves |
-| Longest wait for an answer between saves | 0.02 s | 0.03 s | 400 gaps |
-| Save ready | 0.14 s | 0.61 s | 480 saves |
-| Storage counted per save | 291 MB | 291 MB | 80 runs |
-| Copy open | 0.23 s | 0.61 s | 160 copies |
-| Copy open and answering | 0.29 s | 0.65 s | 160 copies |
-| Bisect over 6 saves, 4 or 5 checks, and the two it found asked once more | 5.1 s | 6.1 s | the last 10 runs |
-| Blame | 0.8 s | 1.0 s | 80 runs |
+| App frozen during a save | 0.04 s | 0.08 s | 300 saves |
+| Longest wait for an answer between saves | 0.02 s | 0.02 s | 250 gaps |
+| Save ready | 0.20 s | 0.72 s | 300 saves |
+| Storage counted per save | 291 MB | 291 MB | 50 runs |
+| Copy open | 0.31 s | 0.42 s | 100 copies |
+| Copy open and answering | 0.37 s | 0.45 s | 100 copies |
+| Bisect over 6 saves, 4 or 5 checks, and the two it found asked once more | 5.3 s | 6.2 s | 50 runs |
+| Blame, and its answer tried on six new copies | 8.0 s | 8.9 s | 50 runs |
 
-Until 24 December bisect did not ask those two again, and took 2.7 s. Ten more runs of that day are in the file but not in the table: they still looked for an older
-wording of blame's answer, so they could not tell whether it was right.
+Most of blame's time is those six copies, one after the other: with `--ways 4` it took 4.1 to 4.3 s in three tries on one recording. Eighty runs from before,
+when neither asked again, took 2.7 s to bisect and 0.8 s for blame, and opened a copy in 0.23 s. They are in the file too. So are ten that still looked for an older
+wording of blame's answer and could not tell whether it was right; those are not counted.
 
-**Bisect and blame named the right request in 80 of 80.** "Frozen" is the longest time without an answer around
+**Bisect and blame named the right request in 50 of 50,** and in 80 of 80 before. "Frozen" is the longest time without an answer around
 a save, asking again 10 ms after each answer. The raw times are in [bench/results/times.jsonl](bench/results/times.jsonl), and
-`bench/times.ts report` prints this table.
+`bench/times.ts report 2026-12-24T20:30` prints this table: the runs since then.
 
 At a save every 5 s, that is 209 GB for an hour of saves of this machine if none were removed, by the pool's own
 count. `--keep 60`, the default, holds up to 5 minutes in about 17 GB; see [Limits](#limits) for what happens then.
 
-Other measurements on the same setup, all with the 1 GB machine, from before bisect asked twice, which adds about 2 s:
+Other measurements on the same setup, all with the 1 GB machine, from before bisect asked twice, which adds about 2 s, and before blame tried its answer again, about 7 s:
 
 | | |
 | - | - |
@@ -648,7 +649,7 @@ to bisect. These come from one run of `npm run test:live` just before, most like
 | - | - |
 | Bisect over 9 saves | 5 checks, 5 s; with `--ways 4`, 6 checks, 2 s |
 | Save on an error | asked for 0.2 s after the bad transfer was sent, with `/verify` asked 5 times a second |
-| Blame, 5 rounds with the bug at a random seq | right 5 times of 5; 1 to 2 s to replay up to 128 requests |
+| Blame, 5 rounds with the bug at a random seq, before it tried its answer again | right 5 times of 5; 1 to 2 s to replay up to 128 requests |
 | 2 minutes of recording under load | 24 saves, 1,604 health checks, none failed, slowest 0.09 s |
 
 ### Compared with a reboot
@@ -664,8 +665,9 @@ Ten rounds of three lengths, each with a new tinybank, 100 transfers a second, a
 | 6,400 | 0 of 10 | 8.2 s | 6.5 s |
 
 A reboot takes the bug away, and the evidence with it. Replaying the whole log found the right request in 30 of 30, and so did Rhod.
-**For a short log the plain way is faster.** Its time grows with the log, and Rhod's mostly with the seconds between two saves and
-a little with the number of saves, so somewhere between 1,600 and 6,400 transfers Rhod overtakes it. The plain way also needs every request since the machine
+These are from before bisect and blame tried their answers again on new copies, which now adds about 10 s. So **for all three of these logs the plain way is faster
+today**, though it does not test its answer. Its time grows with the log, and Rhod's mostly with the seconds between two saves and
+a little with the number of saves. The plain way also needs every request since the machine
 started, and an app that begins the same way each time. Rhod needs only the requests since the last healthy save. The raw times are in
 [bench/results/reboot.jsonl](bench/results/reboot.jsonl).
 
@@ -713,14 +715,15 @@ The first 30 rounds ran on battery, the others on mains power.
 
 ### Blame put to the test
 
-Fifty rounds of `test/live/verified.sh`, on Dragonfly as it is, each with a new machine, `--ways 4`, on mains power:
+A hundred rounds of `test/live/verified.sh`, on Dragonfly as it is, each with a new machine, `--ways 4`, on mains power:
 
 | | |
 | - | - |
-| It named the right trim, which failed 5 of 5 times with it and 0 of 5 without | 50 of 50 |
-| It found what else the failure needs, 1 to 11 earlier requests, all of them new jobs, each needed in 3 of 3 | 50 of 50 |
-| With a check that misses the failure half of the time, by chance, it called nothing reproducible | 50 of 50: 48 inconclusive, 2 not reproduced |
-| Copies started, and time, for the first two rows | median 206 and 56 s, at most 261 and 113 s |
+| It named the right trim, which failed 5 of 5 times with it and 0 of 5 without | 100 of 100 |
+| It found what else the failure needs, 1 to 11 earlier requests, all of them new jobs, each needed in 3 of 3 | 100 of 100 |
+| With a check that misses the failure half of the time, by chance, it called nothing reproducible | 100 of 100 |
+| With that check, it named no request at all. The last 50 rounds, since blame tries its answer again | 50 of 50 |
+| Copies started, and time, for the first two rows, in the last 50 rounds | median 189 and 54 s, at most 267 and 73 s |
 
 How many jobs it needs depends on how many already waited in the save: the trim leaves ten, so it takes an eleventh. Most rounds found ten or eleven.
 

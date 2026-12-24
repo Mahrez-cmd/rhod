@@ -1,7 +1,7 @@
 #!/usr/bin/env -S node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON
 // Times what rhod does, on the running tinybank: 6 saves under load, 2 copies, a bisect and a blame.
 // Usage: bench/times.ts          one run, about a minute; adds a line to bench/results/times.jsonl
-//        bench/times.ts report   the runs so far, as a table
+//        bench/times.ts report [SINCE]   the runs so far, or since a time such as 2026-12-24T20:30 (UTC), as a table
 // It resets tinybank and removes its earlier saves, as a new recording would.
 import { execFileSync, spawn } from 'node:child_process';
 import * as fs from 'node:fs';
@@ -19,7 +19,7 @@ const SAVES = 6, TRANSFERS = 460; // 23 s of load, a save every 5 s
 const middle = (n: number[]) => { const s = n.toSorted((a, b) => a - b); return (s[(s.length - 1) >> 1] + s[s.length >> 1]) / 2; };
 
 function report() {
-  const runs = fs.readFileSync(RAW, 'utf8').trim().split('\n').map((l) => JSON.parse(l)).filter((r) => !r.note);
+  const runs = fs.readFileSync(RAW, 'utf8').trim().split('\n').map((l) => JSON.parse(l)).filter((r) => !r.note && r.at >= (process.argv[3] ?? ''));
   const row = (name: string, n: number[], unit = 's', by = 1000) =>
     console.log(`| ${name} | ${(middle(n) / by).toFixed(2)} ${unit} | ${(Math.max(...n) / by).toFixed(2)} ${unit} | ${n.length} |`);
   console.log(`| ${runs.length} runs | median | worst | measured |\n| - | - | - | - |`);
@@ -131,5 +131,5 @@ async function measure() {
 }
 
 if (process.argv[2] === 'report') report();
-else if (process.argv.length > 2) { console.log('usage: bench/times.ts [report]'); process.exitCode = 2; }
+else if (process.argv.length > 2) { console.log('usage: bench/times.ts [report [SINCE]]'); process.exitCode = 2; }
 else await measure();
