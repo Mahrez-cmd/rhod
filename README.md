@@ -40,13 +40,13 @@ Then it [puts that to the test](#is-it-really-that-request) on copies, and remov
 | It can | Measured |
 | - | - |
 | [Record](#rhod-record) a running machine, memory included | the app stands still for 0.03 s per save, median of 420 |
-| Find [when](#rhod-bisect) it broke and [which request](#rhod-blame) did it | the right request in 70 of 70 hunts, about 3.5 s each |
+| Find [when](#rhod-bisect) it broke and [which request](#rhod-blame) did it | the right request in 80 of 80 hunts, about 6 s each |
 | Do that for [a bug of Redis itself](#a-real-bug-in-redis) | the right command in 60 of 60 |
 | Do that for [a bug nobody had reported](#a-bug-nobody-had-reported-in-dragonfly), in Dragonfly | the right command in 50 of 50 |
 | Put its answer [to the test](#is-it-really-that-request), and find what else the failure needs | 50 of 50 reproduced, and nothing called a cause in 50 of 50 when the check itself was unreliable |
 | Record [several machines at one moment](#several-machines) | the right request in 50 of 50, for a bug that only two together show |
 | Try [your fixes](#rhod-fix-apply) on copies | told those that work from those that don't in 100 of 100 rounds |
-| Suggest [a fix to try](#rhod-blame) | it held on a copy in 50 of 50 rounds |
+| Suggest [a fix to try](#a-fix-to-try) | it held on a copy in 50 of 50 rounds |
 | Ask [what if](#rhod-whatif) a machine crashed, froze or ran full | 50 rounds, in which it found a bug in our demo that nobody had planted |
 
 Everything here was built during the Virtax hackathon (21 December 2026 to 2 January 2027), by [Mahrez](#team).
@@ -564,29 +564,32 @@ Every live test ran 50 times or more, in batches of 10, each batch with a new ti
 [bench/results/rounds.jsonl](bench/results/rounds.jsonl), the failed ones too, and `bench/repeat.sh report` counts them. 50 of 50 means that the
 true rate is most likely above 93% (95% Wilson interval), not that it is 100%.
 
-Seventy runs of `bench/times.ts`, each a hunt of its own: a new recording, with the bug at a random request.
+Eighty runs of `bench/times.ts`, each a hunt of its own: a new recording, with the bug at a random request.
 Each sends 460 transfers in 23 s to a 1 GB tinybank, saves it every 5 s, opens two copies, and then runs bisect
 and blame:
 
 | 1 GB machine | Median | Worst | Measured |
 | - | - | - | - |
-| App frozen during a save | 0.03 s | 0.07 s | 420 saves |
-| Longest wait for an answer between saves | 0.02 s | 0.03 s | 350 gaps |
-| Save ready | 0.14 s | 0.28 s | 420 saves |
-| Storage counted per save | 291 MB | 291 MB | 70 runs |
-| Copy open | 0.23 s | 0.61 s | 140 copies |
-| Copy open and answering | 0.28 s | 0.65 s | 140 copies |
-| Bisect over 6 saves, 4 or 5 checks | 2.7 s | 3.7 s | 70 runs |
-| Blame, 44 to 139 requests replayed | 0.8 s | 0.9 s | 70 runs |
+| App frozen during a save | 0.03 s | 0.07 s | 480 saves |
+| Longest wait for an answer between saves | 0.02 s | 0.03 s | 400 gaps |
+| Save ready | 0.14 s | 0.61 s | 480 saves |
+| Storage counted per save | 291 MB | 291 MB | 80 runs |
+| Copy open | 0.23 s | 0.61 s | 160 copies |
+| Copy open and answering | 0.29 s | 0.65 s | 160 copies |
+| Bisect over 6 saves, 4 or 5 checks, and the two it found asked once more | 5.1 s | 6.1 s | the last 10 runs |
+| Blame | 0.8 s | 1.0 s | 80 runs |
 
-**Bisect and blame named the right request in 70 of 70.** "Frozen" is the longest time without an answer around
+Until 24 December bisect did not ask those two again, and took 2.7 s. Ten more runs of that day are in the file but not in the table: they still looked for an older
+wording of blame's answer, so they could not tell whether it was right.
+
+**Bisect and blame named the right request in 80 of 80.** "Frozen" is the longest time without an answer around
 a save, asking again 10 ms after each answer. The raw times are in [bench/results/times.jsonl](bench/results/times.jsonl), and
 `bench/times.ts report` prints this table.
 
 At a save every 5 s, that is 209 GB for an hour of saves of this machine if none were removed, by the pool's own
 count. `--keep 60`, the default, holds up to 5 minutes in about 17 GB; see [Limits](#limits) for what happens then.
 
-Other measurements on the same setup, all with the 1 GB machine:
+Other measurements on the same setup, all with the 1 GB machine, from before bisect asked twice, which adds about 2 s:
 
 | | |
 | - | - |
