@@ -31,7 +31,9 @@ if ! runs_ts; then
 fi
 if runs_ts; then ok "node $(node --version)"; else bad "node with TypeScript" "install Node 22.18 or later from https://nodejs.org"; fi
 
-if [ -z "${VIRTAX_API_KEY:-}" ] && [ ! -r "$HOME/virtax-one/.virtax-state/api-key" ]; then
+if [ -z "${VIRTAX_API:-}" ]; then
+  bad "the address of your cluster" "export VIRTAX_API=ADDRESS, where its API answers; vx node list then shows its nodes"
+elif [ -z "${VIRTAX_API_KEY:-}" ] && [ ! -r "$HOME/virtax-one/.virtax-state/api-key" ]; then
   bad "the Virtax API key" "set VIRTAX_API_KEY, or put the key in ~/virtax-one/.virtax-state/api-key"
 elif . scripts/env.sh && worker=$(timeout 20 vx --json node list | jq -er '.members[] | select(.kind == "worker" and .health == "alive") | .name'); then
   ok "cluster at $VIRTAX_API, worker $worker"

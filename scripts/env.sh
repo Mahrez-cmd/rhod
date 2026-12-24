@@ -1,6 +1,7 @@
 # Shared settings, sourced by the other scripts.
 export PATH="$HOME/.local/bin:$PATH"
-export VIRTAX_API="${VIRTAX_API:-10.0.2.15}"
+[ -n "${VIRTAX_API:-}" ] || { echo "Rhod does not know your cluster: export VIRTAX_API=ADDRESS, where its API answers" >&2; exit 1; }
+export VIRTAX_API
 if [ -z "${VIRTAX_API_KEY:-}" ]; then
   VIRTAX_API_KEY=$(cat "$HOME/virtax-one/.virtax-state/api-key" 2>/dev/null) ||
     { echo "there is no Virtax API key: set VIRTAX_API_KEY, or put the key in ~/virtax-one/.virtax-state/api-key" >&2; exit 1; }

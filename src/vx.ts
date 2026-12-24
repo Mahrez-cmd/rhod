@@ -13,7 +13,7 @@ const KEY = join(homedir(), 'virtax-one/.virtax-state/api-key');
 
 export function vxEnv(): NodeJS.ProcessEnv {
   const env = { ...process.env };
-  env.VIRTAX_API ??= '10.0.2.15';
+  if (!env.RHOD_VX && !env.VIRTAX_API) throw new Error('Rhod does not know your cluster: export VIRTAX_API=ADDRESS, where its API answers');
   if (!env.RHOD_VX && !env.VIRTAX_API_KEY) {
     try { env.VIRTAX_API_KEY = fs.readFileSync(KEY, 'utf8').trim(); } catch {
       throw new Error(`there is no Virtax API key: set VIRTAX_API_KEY, or put the key in ${KEY}`);

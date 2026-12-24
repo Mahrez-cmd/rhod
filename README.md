@@ -118,8 +118,8 @@ You need:
   pool for the full demo
 - Node 22.18 or later; `setup.sh` gets it if it is missing
 
-The scripts expect the API at `10.0.2.15` (Virtax inside a VirtualBox machine) and its key in
-`~/virtax-one/.virtax-state/api-key`. On any other setup, set both first, for example in `~/.bashrc`:
+Tell Rhod where your cluster is, for example in `~/.bashrc`. The key is only needed when it is not in
+`~/virtax-one/.virtax-state/api-key`, where the installer of a single node puts it:
 
     export VIRTAX_API=192.168.1.20        # where your cluster's API answers
     export VIRTAX_API_KEY=$(cat /path/to/api-key)
