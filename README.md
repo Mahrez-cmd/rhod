@@ -315,6 +315,39 @@ The two saves are those of the last `rewind bisect`, if it asked the same `--pat
 
 It takes `--path`, `--port`, `--log` and `--ways` like bisect, and `--send-to` (`/transfer`), where the requests go.
 
+### rewind fix, apply
+
+    rewind fix --try restart --try 'block={"from":4,"amount":137}' --try file=server-fixed.js:/app/server.js
+
+    Copies of save 3 (2026-12-24 03:43:03.003), each sent seq 82 to 165.
+    BROKEN  (500)  no fix; after seq 139
+    BROKEN  (500)  restart; after seq 139
+    holds   (200)  block={"from":4,"amount":137}; 1 blocked
+    holds   (200)  file=server-fixed.js:/app/server.js; 1 of 84 refused
+
+Tries fixes that you propose; it does not think of any. Each gets a copy of the last healthy save, which is then sent the
+requests that led to the bug, with a check after every one. The first copy has no fix and has to break. Like blame, it uses the pair of saves of the last bisect, or `--good` and
+`--bad`, and takes the same options.
+
+| Fix | |
+| - | - |
+| `block={"field":value}` | leaves out requests whose body has these values |
+| `file=HERE:/THERE` | puts a file of this computer in the machine, and restarts it |
+| `run=COMMAND` | runs a command in the machine with `sh`, for example to change its configuration |
+| `restart` | stops and starts the machine |
+
+With several machines the fix goes to the first. "Holds" means that the health check passed until the first broken save, not that nothing else changed:
+look at the refused requests too. Here one is right: the bug had left account 4 with 137 too much, and a later
+transfer in the log spends it.
+
+`fix` never changes the real machine. That is a command of its own:
+
+    rewind apply file=server-fixed.js:/app/server.js --machine tinybank
+
+It shows the difference between the files, or the command, and whether the machine will restart, and does nothing unless you type the machine's name.
+It has to be run in a terminal, so no script does this by accident. It repairs the code, not the data that is already wrong. A `block`
+cannot be applied: it belongs in whatever passes requests on to the app.
+
 ### rewind whatif
 
     $ rewind whatif --index 1
@@ -441,6 +474,21 @@ Ten runs of the hunt on `splitbank`, each with new machines of 512 MB and the bu
 **Blame named the right request in 10 of 10**, in 4 to 7 s for bisect and 1 to 2 s for the replay. Both machines stand still
 between the captures, so the 14 ms do not make their points disagree. The raw times are in
 [bench/results/group.jsonl](bench/results/group.jsonl).
+
+### Which fix works
+
+Ten rounds of `test/live/fix.sh 10`, each a new recording of tinybank with the bug at a random request, and five copies:
+
+| | `/verify` after the replay |
+| - | - |
+| No fix | broken at the planted request, 10 of 10 |
+| `restart` | broken, 10 of 10 |
+| `run=rm -f /data/ledger.json`, which has nothing to do with it | broken, 10 of 10 |
+| `block={"from":4,"amount":137}` | holds, 10 of 10 |
+| `file=`, the server without the bug | holds, 10 of 10; one transfer refused in 1 of them |
+
+The new server also reads its ledger when it starts, so that the restart loses nothing. At the end of the test `rewind apply` puts it on tinybank itself:
+unconfirmed it changed nothing, and confirmed the bad transfer did no harm any more.
 
 ### What if
 

@@ -8,6 +8,7 @@ import { record } from '../src/recorder.ts';
 import { savePage, servePage } from '../src/page.ts';
 import { requestsBetween } from '../src/requests.ts';
 import { vx } from '../src/vx.ts';
+import { apply, parseFix, tryFixes, type Fix } from '../src/fix.ts';
 import { whatIf } from '../src/whatif.ts';
 import { blameFile, foundFile, readJson, readTimeline, writeJson, type Blamed, type Found, type Save } from '../src/timeline.ts';
 
@@ -25,6 +26,9 @@ const HELP = `Usage:
                 [--ways 4] [--port 8080] [--log FILE]           --ways: how many copies to check at once
   rewind blame [--good N --bad N] [--send-to /transfer]   name the request that broke it, by replaying the log on a copy
   rewind whatif --index N [--count 40]                    cause ordinary faults in copies of save N, and see which break it
+  rewind fix --try FIX [--try FIX ...] [--good N --bad N] try fixes of yours on copies, with the requests that broke it
+                block='{"from":4}' | file=HERE:/THERE | run=COMMAND | restart
+  rewind apply FIX --machine NAME                         make the change to the real machine, after asking
   open, bisect and blame take --disk-only: copies that boot from the disks of a save, without its memory
   rewind page [--port 8082] | --save FILE                 show the saves and the search in a browser, or save that as a file`;
 
@@ -145,6 +149,21 @@ async function runBlame(good: string | undefined, bad: string | undefined, sendT
   console.log(`Replayed ${replayed} of ${requests.length} requests in ${secondsSince(started)}.`);
 }
 
+async function runFix(fixes: Fix[], good: string | undefined, bad: string | undefined, sendTo: string, where: Where) {
+  const all = readTimeline(FILE), pair = await pairForBlame(all, good, bad, where);
+  const requests = requestsBetween(where.log, pair.good, pair.bad, 2000);
+  if (!requests.length) throw new Error(`there are no requests from that time in ${where.log}`);
+  console.log(`Copies of save ${row(all, pair.good)} (${time(pair.good.askedAt)}), each sent seq ${requests[0].seq} to ${requests.at(-1)!.seq}.`);
+  const held: string[] = [];
+  await tryFixes({ ...where, fixes, good: pair.good, requests, sendTo, onTried: (t) => {
+    const name = t.fix?.text ?? 'no fix';
+    if (!t.brokeAt && t.status === 200) held.push(name);
+    const notes = [t.brokeAt ? `after seq ${t.brokeAt.seq}` : t.status === 200 ? '' : 'as soon as it was in place', t.blocked && `${t.blocked} blocked`, t.refused && `${t.refused} of ${t.sent} refused`];
+    console.log(`${t.status === 200 ? 'holds ' : 'BROKEN'}  (${t.status})  ${name}${notes.filter(Boolean).map((n) => `; ${n}`).join('')}`);
+  } });
+  console.log(held.length ? `\n${where.path} holds with: ${held.join('; ')}\nThe real machine was not changed.` : '\nNone of these fixes it. The real machine was not changed.');
+}
+
 async function runWhatIf(index: number, count: number, sendTo: string, where: Where) {
   const all = readTimeline(FILE), save = saveByIndex(all, index);
   const requests = requestsBetween(where.log, save, { ...save, readyAt: Infinity }, 2000).slice(0, count);
@@ -221,6 +240,19 @@ async function main() {
       good: { type: 'string' }, bad: { type: 'string' }, 'send-to': { type: 'string', default: '/transfer' }, ...SEARCH,
     } });
     return runBlame(v.good, v.bad, urlPath('send-to', v['send-to']!), where(v));
+  }
+  if (command === 'fix') {
+    const { values: v } = parseArgs({ args, options: {
+      try: { type: 'string', multiple: true }, good: { type: 'string' }, bad: { type: 'string' }, 'send-to': { type: 'string', default: '/transfer' }, ...SEARCH,
+    } });
+    if (!v.try) throw new Error('--try is needed: a fix to try, such as --try restart');
+    if (v['disk-only']) throw new Error('fix needs the memory of the saves');
+    return runFix(v.try.map(parseFix), v.good, v.bad, urlPath('send-to', v['send-to']!), where(v));
+  }
+  if (command === 'apply') {
+    const { values: v, positionals } = parseArgs({ args, options: { machine: { type: 'string' } }, allowPositionals: true });
+    if (positionals.length !== 1 || !v.machine) throw new Error('give one fix, and --machine');
+    return apply(parseFix(positionals[0]), v.machine);
   }
   if (command === 'whatif') {
     const { values: v } = parseArgs({ args, options: {

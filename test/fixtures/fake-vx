@@ -56,6 +56,7 @@ if (cmd === 'machine create') {
   keep('machines.json', [...machines, n]); say(n);
 }
 if (cmd === 'machine exec') say({});
+if (cmd === 'machine fs') { if (what === 'read') fs.writeFileSync(flag('--output'), 'old line\n'); say({}); }
 if (['machine pause', 'machine resume', 'machine stop', 'machine start'].includes(cmd)) {
   if (process.env.FAKE_STUCK === m.name && args[1] === 'stop') say({ reason: `${m.name} is stuck` }, 1);
   m.phase = { pause: 'paused', resume: 'running', stop: 'stopped', start: 'running' }[args[1]]; keep('machines.json', machines); say(m);
