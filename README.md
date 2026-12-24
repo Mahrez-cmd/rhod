@@ -556,7 +556,7 @@ It names the read, where the count goes wrong, and not the trim just before it, 
 Redis's own image, so this is the upgrade, tried on a copy of the machine that needs it.
 
 In six rounds the restart seemed to help. Redis does not write its count of reads to disk, so a restart clears it, and the next read sets
-it again. In those six, and in no other, the save fell in the 0.25 s in which the worker had stopped reading, so nothing set it before the bad read. That
+it again. In those six, and in no other, the save fell in the 0.3 s in which the worker had stopped reading, so nothing set it before the bad read. That
 hides the bug until the worker falls behind again; it does not fix it.
 
 ### The bug in Dragonfly
