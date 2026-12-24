@@ -5,7 +5,6 @@ set -euo pipefail
 . "$(dirname "$0")/../../scripts/env.sh"
 : "${MACHINE:?run scripts/start-app.sh first}"
 OUT="$ROOT/run/disk-test"; mkdir -p "$OUT"; RHOD="$ROOT/bin/rhod.ts"; fails=0
-check() { if [[ "$3" == $2 ]]; then echo "ok    $1: $3"; else echo "FAIL  $1: wanted $2, got $3"; fails=1; fi; }
 REC=; trap '[ -z "$REC" ] || kill $REC 2>/dev/null || true' EXIT
 
 "$RHOD" close --all >/dev/null

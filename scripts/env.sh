@@ -46,3 +46,10 @@ find_helper() {
   name=$(vx --json guest-service list | jq -r '[.guestServices[].name | select(. == "rhod-helper" or . == "rewind-helper")] | sort | last // empty')
   [ -z "$name" ] || SERVICES=(--service "$name")
 }
+# For the live tests: is GOT like WANT? Sets fails=1 when not. With $RAW, a file, every answer is added to it as JSON.
+check() { # WHAT WANT GOT
+  local ok=true
+  if [[ "$3" == $2 ]]; then echo "ok    $1: $3"; else echo "FAIL  $1: wanted $2, got $3"; fails=1 ok=false; fi
+  [ -z "${RAW:-}" ] || jq -nc --arg test "$(basename "$0" .sh)" --arg what "$1" --arg got "${3//$ROOT\//}" --argjson ok $ok \
+    '{at: (now | todate), test: $test, what: $what, got: $got, ok: $ok}' >> "$RAW"
+}

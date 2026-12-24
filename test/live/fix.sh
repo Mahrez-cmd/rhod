@@ -6,7 +6,6 @@ set -euo pipefail
 . "$(dirname "$0")/../../scripts/env.sh"
 : "${MACHINE:?run scripts/start-app.sh first}"
 OUT="$ROOT/run/fix-test"; mkdir -p "$OUT"; RHOD="$ROOT/bin/rhod.ts"; fails=0
-check() { if [[ "$3" == $2 ]]; then echo "ok    $1: $3"; else echo "FAIL  $1: wanted $2, got $3"; fails=1; fi; }
 URL="http://$(vx --json machine get "$MACHINE" | jq -r '.shape.devices[] | select(.kind == "net") | .address'):8080"
 BUG='{"seq":999999,"from":4,"to":2,"amount":137}'
 code() { vx machine fs write "$MACHINE" /app/server.js --input "$ROOT/demo/server.js" >/dev/null; "$ROOT/scripts/reset-app.sh" >/dev/null 2>&1; }

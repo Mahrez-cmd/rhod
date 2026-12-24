@@ -4,7 +4,6 @@ set -euo pipefail
 . "$(dirname "$0")/../../scripts/env.sh"
 : "${MACHINE:?run scripts/start-app.sh first}"
 OUT="$ROOT/run/open-test"; mkdir -p "$OUT"; RHOD="$ROOT/bin/rhod.ts"; fails=0
-check() { if [[ "$3" == $2 ]]; then echo "ok    $1: $3"; else echo "FAIL  $1: wanted $2, got $3"; fails=1; fi; }
 address() { vx --json machine list | jq -r --arg n "$1" '.machines[] | select(.name == $n) | .shape.devices[] | select(.kind == "net") | .address'; }
 get() { curl -s -m "${2:-5}" -w ' %{http_code}' "http://$1" | tr -d '\n' || true; }
 machine_id() { vx machine exec "$1" --no-terminal -- cat /etc/machine-id </dev/null; }

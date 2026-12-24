@@ -4,7 +4,6 @@
 set -euo pipefail
 . "$(dirname "$0")/../../scripts/env.sh"
 OUT="$ROOT/run/group-test"; mkdir -p "$OUT"; RHOD="$ROOT/bin/rhod.ts"; fails=0
-check() { if [[ "$3" == $2 ]]; then echo "ok    $1: $3"; else echo "FAIL  $1: wanted $2, got $3"; fails=1; fi; }
 REC= LOAD=; trap 'for p in $REC $LOAD; do kill "$p" 2>/dev/null || true; done; "$ROOT/scripts/split-bank.sh" remove' EXIT
 
 for ((i = 1; i <= ${1:-2}; i++)); do
