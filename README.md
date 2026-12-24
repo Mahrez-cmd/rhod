@@ -117,22 +117,6 @@ the **request that broke a machine while it was running**, afterwards, and shows
 
 What it builds on is Virtax's: points of a running machine with its memory, and machines started from them.
 
-#### Beside three other entries of this hackathon
-
-They answer other questions, and each does something that Rhod cannot. From their own READMEs and docs, read on 24 December 2026:
-
-| | Rhod | [whodunit](https://github.com/itssaharsh/whodunit/tree/180f4b8) | [Ramify](https://github.com/JahanzaibMohsin9/ramify/tree/2d193e3) | [blackout](https://github.com/swiftbotlabs/blackout/tree/125f5a2) |
-| - | - | - | - | - |
-| The question | which request broke it, and what prevents that? | which line of code wrote this wrong value? | which fault dooms a cluster, and when? | which power cuts lose data? |
-| It names | a request, and the earlier ones that it needs | **the line of code**, its call chain and the request | a fault, with a confidence interval | the smallest sets of servers |
-| What it needs from the app | plain HTTP and a health check; any language, no change, no debug symbols | [a C or C++ server](https://github.com/itssaharsh/whodunit/blob/180f4b8/README.md#what-it-needs) with debug symbols and shared libraries; any protocol over TCP | [its agent in each machine](https://github.com/JahanzaibMohsin9/ramify/blob/2d193e3/README.md#how-a-cluster-is-captured-at-one-instant), and a check that you write | [an image, and how to write and read](https://github.com/swiftbotlabs/blackout/blob/125f5a2/README.md#test-your-own-cluster) |
-| How it knows that a replay is true | the app's data, as your `--state` prints it, against a real save | **[all writable memory](https://github.com/itssaharsh/whodunit/blob/180f4b8/README.md#how-it-does-that), word for word**, and the replies | [it is not a replay](https://github.com/JahanzaibMohsin9/ramify/blob/2d193e3/README.md#what-it-does-not-do); shares of many forks | not a replay; every future starts from one instant |
-| Machines | one, or several at one moment | one | **a cluster**, also on two servers, packets checked | **a cluster**, also on two servers, packets checked |
-| Traffic it was measured with | 70 requests a second, about 170 in the race | **20,000 a second** | faults under load | about 80 writes a second |
-| Time to an answer | about 6 s; about a minute with `--verify` | [5 to 32 s](https://github.com/itssaharsh/whodunit/blob/180f4b8/docs/limits.md#how-long-an-answer-takes); about 6 minutes in ten minutes at 20,000 a second | a first finding [mostly within a minute](https://github.com/JahanzaibMohsin9/ramify/blob/2d193e3/README.md#run-it) in its etcd example | not given as one number |
-| Tries a fix | on copies, from the moment before; suggests one to block a request | runs without one client, as a counter-check | compares releases | [another build](https://github.com/swiftbotlabs/blackout/blob/125f5a2/README.md#how-it-works) on the same frozen moment |
-| Bugs that it was used on | one nobody had reported, in Dragonfly, found with random commands before Rhod was pointed at it; one known, in Redis | [ten known ones](https://github.com/itssaharsh/whodunit/blob/180f4b8/README.md#ten-old-mistakes-in-released-servers), all public | **[one it found in Virtax](https://github.com/boxd-sh/virtax/issues/1903)**; known ones in etcd and PostgreSQL | **[one in Consul](https://github.com/swiftbotlabs/blackout/blob/125f5a2/README.md#what-it-says-about-databases)** whose cause was new, and six in Virtax met on the way |
-
 ## Setup
 
 You need:
