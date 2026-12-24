@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # "redisqueue": Redis from its official image with demo/redis-queue.js in front, on a network without a way out.
-# Usage: redis-queue.sh start [VERSION] | program VERSION | remove [--all]
-#   start    makes it anew (7.2.8, or dragonfly for Dragonfly 2.2.1); ids are in run/redis.env
+# Usage: redis-queue.sh start [VERSION | dragonfly | alone] | program VERSION | remove [--all]
+#   start    makes it anew (7.2.8, or dragonfly for Dragonfly 2.2.1; alone: Dragonfly 2.2.1 with nothing in front, asked over
+#            its own HTTP interface at port 6379); ids are in run/redis.env
 #   program  gets the redis-server of a version into .cache/, to try as a fix
 #   remove   the machine and its saves; --all: the prepared disks as well
 set -euo pipefail
@@ -50,20 +51,28 @@ case "${1:-}" in
   program) base "${2:?which version?}"; echo "$ROOT/.cache/redis-server-$2" ;;
   start)
     remove
-    kind=; [ "${2:-}" != dragonfly ] || { kind=dragonfly; dragonfly; set -- start; }
+    kind=; case "${2:-}" in dragonfly | alone) kind=$2; dragonfly; set -- start ;; esac
     base "${2:-7.2.8}" # its disk has Node as well
     NET=$(vx --json network create --name redisqueue --label rhod=demo | jq -r .id); remember NET "$NET"
     boot=$(vx --json disk copy "$DISK" --name redisqueue-boot --label rhod=demo | jq -r .id); vx disk wait "$boot" >/dev/null
+    main='until [ -f /app/redis-queue.js ]; do sleep 0.2; done; exec node /app/redis-queue.js '$kind
+    [ "$kind" != alone ] || main='until [ -f /app/ready ]; do sleep 0.2; done; exec dragonfly --dir=/data --dbfilename= --proactor_threads=1 --maxmemory=256mb --version_check=false --logtostderr --expose_http_api'
     APP=$(vx --json machine create "$boot" --name redisqueue --label rhod=demo --memory 512M --net "eth0=$NET" --egress eth0=none --wait -- \
-      sh -c "${kind:+mount -t cgroup2 none /sys/fs/cgroup; }"'mkdir -p /app /data; until [ -f /app/redis-queue.js ]; do sleep 0.2; done; exec node /app/redis-queue.js '$kind | jq -r .id); remember APP "$APP"
+      sh -c "${kind:+mount -t cgroup2 none /sys/fs/cgroup; }"'mkdir -p /app /data; '"$main" | jq -r .id); remember APP "$APP"
     if [ -n "$kind" ]; then
       # It does not start without a cgroup to read its limits from, hence the mount above.
       vx machine fs write "$APP" /usr/local/bin/dragonfly --input "$ROOT/.cache/dragonfly" >/dev/null
       vx machine exec "$APP" --no-terminal -- chmod +x /usr/local/bin/dragonfly </dev/null
     fi
+    if [ "$kind" = alone ]; then
+      vx machine exec "$APP" --no-terminal -- sh -c 'sync; touch /app/ready' </dev/null
+      URL="http://$(vx --json machine get "$APP" | jq -r '.shape.devices[] | select(.kind == "net") | .address'):6379"
+      for _ in {1..50}; do [ "$(curl -s -m 2 -d '["PING"]' "$URL/api" | jq -r .result)" != PONG ] || { echo "$URL"; exit 0; }; sleep 0.2; done
+      echo "dragonfly does not answer" >&2; vx machine logs "$APP" >&2; exit 1
+    fi
     vx machine fs write "$APP" /app/redis-queue.js --input "$ROOT/demo/redis-queue.js" >/dev/null
     vx machine exec "$APP" --no-terminal -- sync </dev/null
     MACHINE=$APP give_machine_id >/dev/null
     MACHINE=$APP wait_verify ;;
-  *) sed -n '3,6s/^# //p' "$0" >&2; exit 2 ;;
+  *) sed -n '3,7s/^# //p' "$0" >&2; exit 2 ;;
 esac

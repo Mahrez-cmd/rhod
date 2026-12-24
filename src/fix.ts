@@ -54,8 +54,13 @@ async function put(fix: Fix, id: string) {
 export function suggest(culprit: LoggedRequest, all: LoggedRequest[]): Record<string, unknown> | null {
   const { body } = culprit;
   if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
-  const fields = Object.entries(body).filter(([k]) => k !== 'seq').slice(0, 10); // seq is another in every request
   const others = all.filter((r) => r.seq !== culprit.seq);
+  // A field with another value in every request, such as an id, tells nothing about what was wrong with this one.
+  const isName = (k: string) => {
+    const values = all.flatMap((r) => (r.body as any)?.[k] === undefined ? [] : [JSON.stringify((r.body as any)[k])]);
+    return k === 'seq' || (values.length >= 10 && new Set(values).size === values.length);
+  };
+  const fields = Object.entries(body).filter(([k]) => !isName(k)).slice(0, 10);
   const sets = Array.from({ length: 2 ** fields.length - 1 }, (_, i) => fields.filter((_, f) => (i + 1) & (1 << f))).sort((a, b) => a.length - b.length);
   for (const set of sets) {
     const pattern = Object.fromEntries(set);
@@ -69,14 +74,14 @@ export type TryOptions = { fixes: Fix[]; good: Save; requests: LoggedRequest[]; 
 
 /** Each fix on a copy of its own, which then gets the same requests. First a copy without any, which has to break. */
 export async function tryFixes({ fixes, good, requests, path, sendTo, port, stop, onTried }: TryOptions) {
-  const run = (fix: Fix | null) => withCopy(good, port, stop, false, async (ask, ids) => {
+  const run = (fix: Fix | null) => withCopy(good, port, stop, false, async (ask, ids, send) => {
     if (fix) await put(fix, ids[0]).catch((e) => { throw new Error(`could not put "${fix.text}" in place: ${e.message}`); });
     const t: Tried = { fix, brokeAt: null, status: (await ask(path)).status, refused: 0, blocked: 0, sent: 0 };
     for (const request of t.status === 200 ? requests : []) {
       if (fix && blocks(fix, request.body)) { t.blocked++; continue; }
-      const { status } = await ask(sendTo, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(request.body) });
+      const { status } = await send(request, sendTo);
       t.sent++;
-      if (status !== 200) t.refused++;
+      if (status < 200 || status > 399) t.refused++;
       t.status = (await ask(path)).status;
       if (t.status !== 200) { t.brokeAt = request; break; }
     }

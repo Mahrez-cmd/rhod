@@ -4,6 +4,7 @@ import { parseArgs } from 'node:util';
 import { bisect, NothingBroken } from '../src/bisect.ts';
 import { blame } from '../src/blame.ts';
 import { close, open, parseTime, resume, saveAt, saveByIndex } from '../src/copies.ts';
+import { journalFile } from '../src/journal.ts';
 import { record } from '../src/recorder.ts';
 import { savePage, servePage } from '../src/page.ts';
 import { readRequests, requestsBetween, type LoggedRequest } from '../src/requests.ts';
@@ -16,7 +17,8 @@ const FILE = process.env.RHOD_TIMELINE ?? join(import.meta.dirname, '../run/time
 const LOG = join(import.meta.dirname, '../run/requests.jsonl');
 const HELP = `Usage:
   rhod record --machine NAME [--every 5s] [--keep 60]   save the machine on a timer; Ctrl-C stops
-                [--proxy 8081] [--port 8080]            --proxy: also save it when the app answers 500 or above, or not at all
+                [--proxy 8081] [--port 8080]            --proxy: write down every request sent there, for blame, and
+                                                          also save when the app answers 500 or above, or not at all
                                                           --machine again: save several at one moment; the first is the one to ask
   rhod list                                             show the saves, oldest first
   rhod open --at 14:02:06 | --index N [--freeze]        start a copy from the last save at or before a time, or save N
@@ -24,6 +26,7 @@ const HELP = `Usage:
   rhod close COPY | --all                               stop and remove a copy, or every copy
   rhod bisect [--from N] [--to N] [--path /verify]      find the two saves between which the machine broke
                 [--ways 4] [--port 8080] [--log FILE]           --ways: how many copies to check at once
+                [--check COMMAND]                               instead of --path: 0 is healthy, 1 broken; the copy is at $RHOD_URL
   rhod blame [--good N --bad N] [--send-to /transfer]   name the request that broke it, by replaying the log on a copy
   rhod whatif --index N [--count 40]                    cause ordinary faults in copies of save N, and see which break it
   rhod fix --try FIX [--try FIX ...] [--good N --bad N] try fixes of yours on copies, with the requests that broke it
@@ -74,11 +77,14 @@ function onStop(message: string): AbortSignal {
 }
 
 const SEARCH = {
-  path: { type: 'string', default: '/verify' }, port: { type: 'string', default: '8080' }, log: { type: 'string', default: LOG },
+  path: { type: 'string', default: '/verify' }, port: { type: 'string', default: '8080' }, log: { type: 'string' }, check: { type: 'string' },
   ways: { type: 'string', default: '1' }, 'disk-only': { type: 'boolean', default: false },
 } as const;
 
-type Where = { path: string; port: number; log: string; ways: number; diskOnly: boolean; stop: AbortSignal };
+type Where = { path: string; port: number; log?: string; ways: number; diskOnly: boolean; stop: AbortSignal };
+
+/** What the recorder wrote down, if this save was made with --proxy; else the log of numbered requests. */
+const logFor = (where: { log?: string }, good: Save) => where.log ?? (good.holds !== undefined ? journalFile(FILE) : LOG);
 
 const row = (all: Save[], s: Save) => all.indexOf(s) + 1;
 const secondsSince = (start: number) => `${((performance.now() - start) / 1000).toFixed(0)} s`;
@@ -134,22 +140,23 @@ async function runBlame(good: string | undefined, bad: string | undefined, sendT
     return console.log('No request broke the data: the newest save is healthy.');
   }
   // 2 s earlier than the save, for requests that were on their way when it was taken.
-  const requests = requestsBetween(where.log, pair.good, pair.bad, 2000);
-  if (!requests.length) throw new Error(`there are no requests from that time in ${where.log}`);
-  console.log(`Replaying seq ${requests[0].seq} to ${requests.at(-1)!.seq} on a copy of save ${row(all, pair.good)} (${time(pair.good.askedAt)}).`);
+  const log = logFor(where, pair.good), requests = requestsBetween(log, pair.good, pair.bad, 2000);
+  if (!requests.length) throw new Error(`there are no requests from that time in ${log}`);
+  const word = requests[0].sent ? 'Request' : 'Seq';
+  console.log(`Replaying ${word.toLowerCase()} ${requests[0].seq} to ${requests.at(-1)!.seq} on a copy of save ${row(all, pair.good)} (${time(pair.good.askedAt)}).`);
   const started = performance.now();
   let after = '';
   const { culprit, answer, replayed } = await blame({ good: pair.good, requests, sendTo, ...where });
   writeJson(blameFile(FILE), { good: pair.good.point, bad: pair.bad.point,
     request: culprit && { seq: culprit.seq, sentAt: culprit.sentAt, body: culprit.body } } as Blamed);
   if (culprit) {
-    console.log(`\nSeq ${culprit.seq} broke the data, sent at ${time(culprit.sentAt)}:`);
+    console.log(`\n${word} ${culprit.seq} broke the data, sent at ${time(culprit.sentAt)}:`);
     console.log(`  ${JSON.stringify(culprit.body)}`);
-    console.log(`After it, ${where.path} answered ${answer.status} ${answer.text}`);
-    after = suggestion(culprit, where.log, [
+    console.log(where.path.startsWith('$ ') ? `After it, the check said: ${answer.text}` : `After it, ${where.path} answered ${answer.status} ${answer.text}`);
+    after = suggestion(culprit, log, [
       ...(good !== undefined ? ['--good', good, '--bad', bad!] : []), ...(sendTo !== '/transfer' ? ['--send-to', sendTo] : []),
-      ...(where.path !== SEARCH.path.default ? ['--path', where.path] : []), ...(String(where.port) !== SEARCH.port.default ? ['--port', String(where.port)] : []),
-      ...(where.log !== LOG ? ['--log', where.log] : [])]);
+      ...(where.path.startsWith('$ ') ? ['--check', where.path.slice(2)] : where.path !== SEARCH.path.default ? ['--path', where.path] : []), ...(String(where.port) !== SEARCH.port.default ? ['--port', String(where.port)] : []),
+      ...(where.log ? ['--log', where.log] : [])]);
   } else console.log('\nNo request broke the data: the copy was healthy after every one.');
   console.log(`Replayed ${replayed} of ${requests.length} requests in ${secondsSince(started)}.${after}`);
 }
@@ -166,14 +173,14 @@ function suggestion(culprit: LoggedRequest, log: string, options: string[]): str
 
 async function runFix(fixes: Fix[], good: string | undefined, bad: string | undefined, sendTo: string, where: Where) {
   const all = readTimeline(FILE), pair = await pairForBlame(all, good, bad, where);
-  const requests = requestsBetween(where.log, pair.good, pair.bad, 2000);
-  if (!requests.length) throw new Error(`there are no requests from that time in ${where.log}`);
-  console.log(`Copies of save ${row(all, pair.good)} (${time(pair.good.askedAt)}), each sent seq ${requests[0].seq} to ${requests.at(-1)!.seq}.`);
+  const log = logFor(where, pair.good), requests = requestsBetween(log, pair.good, pair.bad, 2000);
+  if (!requests.length) throw new Error(`there are no requests from that time in ${log}`);
+  console.log(`Copies of save ${row(all, pair.good)} (${time(pair.good.askedAt)}), each sent ${requests[0].sent ? 'request' : 'seq'} ${requests[0].seq} to ${requests.at(-1)!.seq}.`);
   const held: string[] = [];
   await tryFixes({ ...where, fixes, good: pair.good, requests, sendTo, onTried: (t) => {
     const name = t.fix?.text ?? 'no fix';
     if (!t.brokeAt && t.status === 200) held.push(name);
-    const notes = [t.brokeAt ? `after seq ${t.brokeAt.seq}` : t.status === 200 ? '' : 'as soon as it was in place', t.blocked && `${t.blocked} blocked`, t.refused && `${t.refused} of ${t.sent} refused`];
+    const notes = [t.brokeAt ? `after ${t.brokeAt.sent ? 'request' : 'seq'} ${t.brokeAt.seq}` : t.status === 200 ? '' : 'as soon as it was in place', t.blocked && `${t.blocked} blocked`, t.refused && `${t.refused} of ${t.sent} refused`];
     console.log(`${t.status === 200 ? 'holds ' : 'BROKEN'}  (${t.status})  ${name}${notes.filter(Boolean).map((n) => `; ${n}`).join('')}`);
   } });
   console.log(held.length ? `\n${where.path} holds with: ${held.join('; ')}\nThe real machine was not changed.` : '\nNone of these fixes it. The real machine was not changed.');
@@ -182,10 +189,10 @@ async function runFix(fixes: Fix[], good: string | undefined, bad: string | unde
 async function runWhatIf(index: number, count: number, sendTo: string, where: Where) {
   const all = readTimeline(FILE), save = saveByIndex(all, index);
   // None from well before the save, as blame does: the copy ignores what the save holds, and the fault would meet no work.
-  const requests = requestsBetween(where.log, save, { ...save, readyAt: Infinity }).slice(0, count);
-  if (requests.length < 3) throw new Error(`there are too few requests from after save ${index} in ${where.log}`);
+  const log = logFor(where, save), requests = requestsBetween(log, save, null).slice(0, count);
+  if (requests.length < 3) throw new Error(`there are too few requests from after save ${index} in ${log}`);
   const names = await Promise.all([save.machine, ...(save.others ?? []).map((o) => o.machine)].map((id) => vx(['machine', 'get', id]).then((m) => m.name, () => id)));
-  console.log(`Copies of save ${index} (${time(save.askedAt)}), each sent seq ${requests[0].seq} to ${requests.at(-1)!.seq}, with a fault a third of the way in.`);
+  console.log(`Copies of save ${index} (${time(save.askedAt)}), each sent ${requests[0].sent ? 'request' : 'seq'} ${requests[0].seq} to ${requests.at(-1)!.seq}, with a fault a third of the way in.`);
   const broke: string[] = [];
   await whatIf({ ...where, save, requests, sendTo, onOutcome: ({ fault, machine, answer, refused, sent }) => {
     const what = machine < 0 ? fault : `${fault}, ${names[machine]}`;
@@ -206,8 +213,8 @@ function rowNumber(option: string, text: string): number {
   return n;
 }
 
-const where = (v: { path?: string; port?: string; log?: string; ways?: string; 'disk-only'?: boolean }): Where =>
-  ({ path: urlPath('path', v.path!), port: portNumber('port', v.port!), log: v.log!, ways: Number(v.ways), diskOnly: v['disk-only']!, stop: onStop('stopping, and removing what is open') });
+const where = (v: { path?: string; check?: string; port?: string; log?: string; ways?: string; 'disk-only'?: boolean }): Where =>
+  ({ path: v.check ? `$ ${v.check}` : urlPath('path', v.path!), port: portNumber('port', v.port!), log: v.log, ways: Number(v.ways), diskOnly: v['disk-only']!, stop: onStop('stopping, and removing what is open') });
 
 async function main() {
   const [command, ...args] = process.argv.slice(2);
@@ -244,10 +251,10 @@ async function main() {
     const { values: v } = parseArgs({ args, options: { from: { type: 'string', default: '1' }, to: { type: 'string' }, ...SEARCH } });
     const all = readTimeline(FILE);
     const { good, bad } = await runBisect(all, Number(v.from), v.to === undefined ? all.length : Number(v.to), where(v));
-    const sent = requestsBetween(v.log!, good, bad);
+    const log = logFor(v, good), sent = requestsBetween(log, good, bad);
     console.log(sent.length
-      ? `Requests sent in between: seq ${sent[0].seq} to ${sent.at(-1)!.seq} (${sent.length} of them). To find the one: rhod blame`
-      : `No requests from that time in ${v.log}.`);
+      ? `Requests sent in between: ${sent[0].sent ? 'number' : 'seq'} ${sent[0].seq} to ${sent.at(-1)!.seq} (${sent.length} of them). To find the one: rhod blame`
+      : `No requests from that time in ${log}.`);
     console.log(`Last healthy moment: rhod open --index ${row(all, good)}`);
     return;
   }
@@ -273,7 +280,7 @@ async function main() {
   if (command === 'whatif') {
     const { values: v } = parseArgs({ args, options: {
       index: { type: 'string' }, count: { type: 'string', default: '40' }, 'send-to': { type: 'string', default: '/transfer' },
-      path: SEARCH.path, port: SEARCH.port, log: SEARCH.log,
+      path: SEARCH.path, check: SEARCH.check, port: SEARCH.port, log: SEARCH.log,
     } });
     if (v.index === undefined) throw new Error('--index is needed: a healthy save of rhod list');
     return runWhatIf(rowNumber('index', v.index), rowNumber('count', v.count!), urlPath('send-to', v['send-to']!), where({ ...v, ways: '1', 'disk-only': false }));

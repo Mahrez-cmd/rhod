@@ -292,3 +292,36 @@ test('--proxy: 502 and one save when the app is gone, none when the client leave
   assert.ok(!fs.existsSync(path.join(dir, 'run/recorder.pid')));
   assert.match(run('--proxy', 'x').stderr, /--proxy must be a port/);
 });
+
+test('--proxy writes every request down, and keeps new ones out until the save is ready', async (t) => {
+  const { args, get } = await appBehindProxy(t);
+  const lines = () => fs.readFileSync(path.join(dir, 'run/recorded.jsonl'), 'utf8').trim().split('\n').map(JSON.parse);
+  env.RHOD_READY_LIMIT_MS = '1500';
+  put('plan', 'ok\nnever-ready');
+  const p = start('--every', '2s', '--keep', '5', ...args);
+  await until(() => saved(p) >= 1);
+  await get('/pay?a=1', { method: 'POST', body: 'one', headers: { 'x-who': 'me' } });
+  await get('/pay', { method: 'POST', body: Buffer.alloc(10_000_001) });
+  const [first, big] = lines();
+  assert.deepEqual([first.seq, first.method, first.url, first.headers['x-who'], Buffer.from(first.raw, 'base64').toString()], [1, 'POST', '/pay?a=1', 'me', 'one']);
+  assert.deepEqual([big.seq, big.raw], [2, null]);
+  assert.equal(fs.statSync(path.join(dir, 'run/recorded.jsonl')).mode & 0o777, 0o600);
+  assert.equal(timeline()[0].holds, 0);
+
+  // The second save never becomes ready: a request meanwhile waits until that is given up, and then goes through.
+  await until(() => points().length === 2);
+  const asked = performance.now();
+  assert.equal((await get('/late')).status, 200);
+  assert.ok(performance.now() - asked > 700, 'it did not wait');
+  await until(() => saved(p) >= 2);
+  await ctrlC(p);
+  const last = timeline().at(-1);
+  assert.equal(last.holds, 3);
+
+  // The next recorder goes on counting, and marks that it does not know what came in between.
+  const next = start('--every', '1m', '--keep', '5', ...args);
+  await until(() => saved(next) >= 1);
+  await get('/again');
+  await ctrlC(next);
+  assert.deepEqual(lines().slice(-2).map((r) => [r.seq, r.method]), [[4, 'not recorded'], [5, 'GET']]);
+});

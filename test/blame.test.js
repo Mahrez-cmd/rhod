@@ -44,7 +44,7 @@ beforeEach(async () => {
     return { point: `pnt_${i + 1}`, name: `rhod-bank-${askedAt}`, machine: 'mch_1', askedAt, readyAt: askedAt + 300, status: 'ready' };
   })));
   fs.writeFileSync(path.join(dir, 'requests.jsonl'), Array.from({ length: 30 }, (_, i) =>
-    JSON.stringify({ seq: i + 1, sentAt: T0 + i * 1000, body: { seq: i + 1, from: 4, to: 2, amount: 100 + i }, status: 200 })).join('\n') + '\n');
+    JSON.stringify({ seq: i + 1, sentAt: T0 + i * 1000, body: { seq: i + 1, from: 4, to: 2, amount: 100 + i % 25 }, status: 200 })).join('\n') + '\n');
 });
 afterEach(async () => { app.closeAllConnections(); await new Promise((ok) => app.close(ok)); fs.rmSync(dir, { recursive: true }); });
 
@@ -125,4 +125,67 @@ test('errors are not mistaken for a culprit, and still close the copy', async ()
   assert.match((await rhod('blame', '--good', '4', '--bad', '3')).text, /earlier save/);
   fs.writeFileSync(path.join(dir, 'requests.jsonl'), '');
   assert.match((await rhod('blame', '--good', '3', '--bad', '4')).text, /no requests from that time/);
+});
+
+/** The same requests as rhod record --proxy writes them down: without a number in them, so sending one twice would count twice. */
+function recorded() {
+  const saves = read('timeline.json').map((s, i) => ({ ...s, holds: 5 * i + 101 }));
+  fs.writeFileSync(env.RHOD_TIMELINE, JSON.stringify(saves));
+  const lines = Array.from({ length: 30 }, (_, i) => ({ seq: 101 + i, sentAt: T0 + i * 1000, method: 'PUT', url: `/plain?n=${i}`,
+    headers: { 'content-type': 'text/plain', 'x-who': 'me', host: 'bank' }, raw: Buffer.from(`pay ${i}`).toString('base64') }));
+  [lines[12], lines[13]] = [lines[13], lines[12]]; // written when each has ended, which can be in another order
+  fs.writeFileSync(path.join(dir, 'recorded.jsonl'), lines.map((r) => JSON.stringify(r) + '\n').join(''));
+  const got = [];
+  app.removeAllListeners('request');
+  app.on('request', async (req, res) => {
+    const m = copyNow();
+    if (current?.id !== m.id) current = { id: m.id, count: 5 * (Number(m.args[m.args.indexOf('--point') + 1].slice(4)) - 1) + 1 };
+    let text = '';
+    for await (const d of req) text += d;
+    if (req.url.startsWith('/plain')) { current.count++; got.push([req.method, req.url, req.headers['x-who'], text]); }
+    res.writeHead(req.url === '/verify' && current.count >= 14 ? 500 : 200).end(`${current.count}`);
+  });
+  return got;
+}
+async function plain(command, ...args) {
+  const p = spawn(RHOD, [command, '--port', String(app.address().port), ...args], { env });
+  let text = '';
+  for (const s of [p.stdout, p.stderr]) s.on('data', (d) => { text += d; });
+  const code = await new Promise((ok) => p.on('close', ok));
+  return { code, text };
+}
+
+test('replays recorded requests as they were, each once, and only those that the save does not hold', async () => {
+  const got = recorded();
+  const { code, text } = await plain('blame');
+  assert.equal(code, 0, text);
+  assert.match(text, /Replaying request 112 to 116 on a copy of save 3/);
+  assert.match(text, /Request 114 broke the data, .*\n  \{"request":"PUT \/plain\?n=13","body":"pay 13"\}/);
+  assert.deepEqual(got, [11, 12, 13].map((i) => ['PUT', `/plain?n=${i}`, 'me', `pay ${i}`]));
+});
+
+test('--check: a command judges the copies, and one that cannot tell is no verdict', async () => {
+  recorded();
+  const { code, text } = await plain('blame', '--check', 'c=$(curl -s $RHOD_URL/count); echo "count $c"; [ $c -lt 14 ]');
+  assert.equal(code, 0, text);
+  assert.match(text, /Request 114 broke the data/);
+  assert.match(text, /After it, the check said: count 14/);
+  env.RHOD_ANSWER_LIMIT_MS = '600';
+  const unsure = await plain('blame', '--good', '1', '--bad', '2', '--check', 'echo no idea; exit 7');
+  assert.equal(unsure.code, 1);
+  assert.match(unsure.text, /could not tell whether the copy is healthy.*no idea/);
+});
+
+test('says so when requests may be missing, or one was too big to keep', async () => {
+  recorded();
+  const log = path.join(dir, 'recorded.jsonl');
+  const lines = fs.readFileSync(log, 'utf8').trim().split('\n').map(JSON.parse);
+  Object.assign(lines[11], { method: 'not recorded', url: '', raw: '' });
+  fs.writeFileSync(log, lines.map((r) => JSON.stringify(r) + '\n').join(''));
+  assert.match((await plain('blame')).text, /requests may be missing/);
+  Object.assign(lines[11], { method: 'PUT', raw: null });
+  fs.writeFileSync(log, lines.map((r) => JSON.stringify(r) + '\n').join(''));
+  const big = await plain('blame');
+  assert.equal(big.code, 1);
+  assert.match(big.text, /request 112, PUT .* was too big to be recorded/);
 });

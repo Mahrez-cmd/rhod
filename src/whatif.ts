@@ -38,7 +38,7 @@ export type Outcome = { fault: string; machine: number; answer: Answer; refused:
 export type WhatIfOptions = { save: Save; requests: LoggedRequest[]; path: string; sendTo: string; port: number; stop: AbortSignal; onOutcome: (o: Outcome) => void };
 
 export async function whatIf({ save, requests, path, sendTo, port, stop, onOutcome }: WhatIfOptions) {
-  const run = (fault: string, machine: number) => withCopy(save, port, stop, false, async (ask, ids) => {
+  const run = (fault: string, machine: number) => withCopy(save, port, stop, false, async (ask, ids, send) => {
     const before = await ask(path);
     if (before.status !== 200) throw new Error('this save is already broken; choose an earlier one');
     // Rejects when the fault could not be caused or undone: a copy left without its network would never answer.
@@ -53,8 +53,8 @@ export async function whatIf({ save, requests, path, sendTo, port, stop, onOutco
         // Filling the disk can take longer than the rest of the requests, which would then all find room.
         if (fault === 'full disk') await Promise.race([failed, happening]);
       }
-      const { status } = await Promise.race([failed, ask(sendTo, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(request.body) }, TRY_MS)]);
-      if (status !== 200) refused++;
+      const { status } = await Promise.race([failed, send(request, sendTo, TRY_MS)]);
+      if (status < 200 || status > 399) refused++;
     }
     await happening;
     const answer = await Promise.race([failed, ask(path, undefined, TRY_MS)]);

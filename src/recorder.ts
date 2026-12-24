@@ -4,7 +4,8 @@ import * as fs from 'node:fs';
 import { dirname, join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { hold } from './lock.ts';
-import { startProxy } from './proxy.ts';
+import { Journal, journalFile } from './journal.ts';
+import { startProxy, type Proxy } from './proxy.ts';
 import { pointsOf, readTimeline, writeTimeline, type Save } from './timeline.ts';
 import { findMachine, machineAddress, MISSING, NOT_NOW, poolRoom, vx, VxError } from './vx.ts';
 
@@ -15,6 +16,7 @@ const ERRORS_KEPT = 3; // error saves that outlive --keep, each with the save be
 // The last three are for saves on an error.
 const MOST_SAVES = Number(process.env.RHOD_MOST_SAVES ?? 60);
 const READY_LIMIT = Number(process.env.RHOD_READY_LIMIT_MS ?? 30_000);
+const HOLD_LIMIT = Math.min(5000, READY_LIMIT); // the same, while the proxy keeps requests waiting
 
 export type RecordOptions = { machines: string[]; // the first is the one that is asked for its health
   everyMs: number; keep: number; file: string; stop: AbortSignal; proxy?: { listen: number; port: number } };
@@ -32,7 +34,7 @@ export async function record({ machines, everyMs, keep, file, stop, proxy }: Rec
     ids.push(id);
   }
   const unlock = await lock(join(dirname(file), 'recorder.pid'));
-  let stopProxy: Awaited<ReturnType<typeof startProxy>> | undefined;
+  let front: Proxy | undefined, journal: Journal | undefined;
   try {
     const prefix = `rhod-${machine}-`;
     let saves = await reconcile(readTimeline(file), ids);
@@ -45,13 +47,14 @@ export async function record({ machines, everyMs, keep, file, stop, proxy }: Rec
     let last: Promise<unknown> = Promise.resolve();
     const add = (error?: string): Promise<Save> => {
       const mine = last.then(async () => { // one at a time, so the timeline stays in order
-        const save = await take(ids, prefix);
+        const save = await take(ids, prefix, front);
         if (error) save.error = error;
         save.layers = 1 + layersOf(saves);
         saves.push(save);
         store(); // before any removal: the file never misses a save that exists
         if (save.status === 'ready') {
           saves = await prune(saves, keep, began, store);
+          journal?.trim(saves);
           say(`saved ${save.name}, ready in ${save.readyAt! - save.askedAt} ms; ${saves.filter((s) => s.status === 'ready').length} kept${save.others ? `; ${ids.length} machines captured within ${save.spreadMs} ms, held for ${save.heldMs} ms` : ''}${error ? `; because of ${error}` : ''}`);
         }
         return save;
@@ -61,8 +64,10 @@ export async function record({ machines, everyMs, keep, file, stop, proxy }: Rec
     };
     if (proxy) {
       const onAnswer = saveOnError(add, everyMs, stop);
-      stopProxy = await startProxy({ listen: proxy.listen, host: await machineAddress(ids[0]), port: proxy.port, onAnswer });
-      say(`send requests to http://127.0.0.1:${proxy.listen} to have errors saved too`);
+      const host = await machineAddress(ids[0]);
+      journal = new Journal(journalFile(file), saves);
+      front = await startProxy({ listen: proxy.listen, host, port: proxy.port, journal, onAnswer });
+      say(`send all requests to http://127.0.0.1:${proxy.listen}, to have them written down for rhod blame, and errors saved`);
     }
 
     let next = performance.now();
@@ -83,10 +88,10 @@ export async function record({ machines, everyMs, keep, file, stop, proxy }: Rec
       while (next < performance.now()) next += everyMs;
       await sleep(next - performance.now(), undefined, { signal: stop }).catch(() => {});
     }
-    await stopProxy?.();
+    await front?.stop();
     await last;
     say(`stopped; ${saves.filter((s) => s.status === 'ready').length} saves in ${file}`);
-  } finally { await stopProxy?.(0); unlock(); }
+  } finally { await front?.stop(0); journal?.close(); unlock(); }
 }
 
 /** Decides which answers are worth a save: the first error of a request that was fine before,
@@ -142,14 +147,16 @@ async function goOn(id: string) {
   }
 }
 
-async function take(ids: string[], prefix: string): Promise<Save> {
+async function take(ids: string[], prefix: string, front?: Proxy): Promise<Save> {
   const id = ids[0];
   const ask = async (): Promise<Save> => {
     const askedAt = Date.now();
     const save: Save = { point: null, name: prefix + askedAt, machine: id, askedAt, readyAt: null, status: 'failed' };
     try {
+      if (front) save.holds = await front.hold();
       Object.assign(save, await capture(ids, save.name));
     } catch (e) {
+      front?.release();
       const notNow = e instanceof VxError && e.code === NOT_NOW;
       if (notNow && ids.length === 1) throw e;
       if (!notNow) say(`save failed: ${(e as Error).message}`);
@@ -161,10 +168,13 @@ async function take(ids: string[], prefix: string): Promise<Save> {
       return save;
     }
     try {
-      await Promise.all(pointsOf(save).map((p) => vx(['point', 'wait', p], READY_LIMIT)));
+      // The capture is answered before the machine is paused for it, so only a ready point says that the moment has passed.
+      await Promise.all(pointsOf(save).map((p) => vx(['point', 'wait', p], front ? HOLD_LIMIT : READY_LIMIT)));
+      front?.release();
       save.readyAt = Date.now();
       save.status = 'ready';
     } catch (e) {
+      front?.release();
       say(`save never became ready, removing it: ${(e as Error).message}`);
       await removeAll(save);
     }

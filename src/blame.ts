@@ -16,14 +16,14 @@ export type BlameOptions = {
 };
 export type Blame = { culprit: LoggedRequest | null; answer: Answer; replayed: number };
 
-/** Requests from before the save may be among them: the app ignores a seq it already applied. */
+/** In a log of numbered requests some may be from before the save: the app ignores a seq it already applied. */
 export function blame({ good, requests, path, sendTo, port, stop, diskOnly = false }: BlameOptions): Promise<Blame> {
-  return withCopy(good, port, stop, diskOnly, async (ask) => {
+  return withCopy(good, port, stop, diskOnly, async (ask, _, send) => {
     let answer = await ask(path);
     if (answer.status !== 200) throw new Error('the save to start from is already broken; run rhod bisect again');
     let replayed = 0;
     for (const request of requests) {
-      await ask(sendTo, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(request.body) });
+      await send(request, sendTo);
       replayed++;
       answer = await ask(path);
       if (answer.status !== 200) return { culprit: request, answer, replayed };
