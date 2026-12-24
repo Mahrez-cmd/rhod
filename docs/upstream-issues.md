@@ -1,6 +1,8 @@
 # Issues filed with Virtax
 
 Three problems found while writing Rhod's helper, a guest service, on Virtax 0.1.19. All three were filed on 24 December 2026.
+The same day Virtax changed its main branch so that none of the three should happen there any more ([#1986](https://github.com/boxd-sh/virtax/pull/1986) and
+[#1989](https://github.com/boxd-sh/virtax/pull/1989)); that is read in their source, not tried. The newest release is still 0.1.19, which has them.
 Virtax takes issues and no pull requests from outside
 ([CONTRIBUTING.md](https://github.com/boxd-sh/virtax/blob/v0.1.19/CONTRIBUTING.md)), so each patch is a suggestion
 in its issue.
