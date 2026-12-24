@@ -35,7 +35,7 @@ plain() { # sets DISK to one with Debian, enough for Dragonfly alone: that of Re
     remember BASE_debian "$DISK" # now, so that a download that takes long goes on the next time
   fi
   local code=0
-  timeout 300 vx disk wait "$DISK" >&2 || code=$?
+  timeout 1200 vx disk wait "$DISK" >&2 || code=$? # Virtax gives up by itself when nothing comes for 2 minutes
   [ $code != 124 ] || { echo "debian:bookworm-slim is still on its way from Docker Hub; try again in a while" >&2; return 1; }
   [ $code = 0 ] || { vx disk remove "$DISK" >&2; forget BASE_debian; echo "debian:bookworm-slim could not be downloaded from Docker Hub" >&2; return 1; }
 }

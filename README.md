@@ -31,7 +31,7 @@ More on [Dragonfly](#a-bug-nobody-had-reported-in-dragonfly) and [Redis](#a-real
     ./hunt.sh                                         # the bug in Dragonfly, from start to end, in 2 to 3 minutes
 
 `hunt.sh` starts the official release of Dragonfly in a new machine, sends it ordinary requests from five clients, and lets Rhod find the one that makes it count wrong.
-Then it [puts that to the test](#is-it-really-that-request) on copies, and removes the machine. The first time it downloads Dragonfly and Debian as well.
+Then it [puts that to the test](#is-it-really-that-request) on copies, and removes the machine. The first time it also downloads Dragonfly and a small Debian image, which can take longer than the hunt.
 
 `./demo.sh` shows the rest, with a small bank that has a planted bug, [tinybank](#the-demo-tinybank). It takes 3 to 5 minutes; `./demo.sh 600` is a short one.
 
