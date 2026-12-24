@@ -16,7 +16,8 @@ test('whatif gives each copy one fault, says which broke, and leaves nothing beh
   put('points.json', '[]');
   put('calls', '');
   put('timeline.json', JSON.stringify([{ point: 'pnt_1', name: 'rhod-bank-1000', machine: 'mch_1', askedAt: 1000, readyAt: 1100, status: 'ready' }]));
-  put('requests.jsonl', [1, 2, 3, 4, 5, 6].map((seq) => JSON.stringify({ seq, sentAt: 1000 + seq * 100, body: { seq } })).join('\n'));
+  put('requests.jsonl', [1, 2, 3, 4, 5, 6, 7, 8].map((seq) => JSON.stringify({ seq, sentAt: 700 + seq * 100, // the save, at 1000, holds the first two
+     body: { seq } })).join('\n'));
   const calls = () => fs.readFileSync(path.join(dir, 'calls'), 'utf8');
   // The app of every copy: it does not survive a crash.
   let always = false, sent = 0;
@@ -37,7 +38,7 @@ test('whatif gives each copy one fault, says which broke, and leaves nothing beh
 
   const r = await whatif('--index', '1', '--count', '5');
   assert.equal(r.code, 0, r.text);
-  assert.match(r.text, /each sent seq 1 to 5,/);
+  assert.match(r.text, /each sent seq 2 to 6,/);
   assert.match(r.text, /no fault +healthy  \(200\)\ncrash and restart, bank +BROKEN   \(500\)\nfreeze for 3 s, bank +healthy .*\nno network for 3 s, bank +healthy .*\nfull disk, bank +healthy /);
   assert.match(r.text, /\/verify fails after: crash and restart, bank\n$/);
   assert.equal(sent, 25);

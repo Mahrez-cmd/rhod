@@ -181,7 +181,8 @@ async function runFix(fixes: Fix[], good: string | undefined, bad: string | unde
 
 async function runWhatIf(index: number, count: number, sendTo: string, where: Where) {
   const all = readTimeline(FILE), save = saveByIndex(all, index);
-  const requests = requestsBetween(where.log, save, { ...save, readyAt: Infinity }, 2000).slice(0, count);
+  // None from well before the save, as blame does: the copy ignores what the save holds, and the fault would meet no work.
+  const requests = requestsBetween(where.log, save, { ...save, readyAt: Infinity }).slice(0, count);
   if (requests.length < 3) throw new Error(`there are too few requests from after save ${index} in ${where.log}`);
   const names = await Promise.all([save.machine, ...(save.others ?? []).map((o) => o.machine)].map((id) => vx(['machine', 'get', id]).then((m) => m.name, () => id)));
   console.log(`Copies of save ${index} (${time(save.askedAt)}), each sent seq ${requests[0].seq} to ${requests.at(-1)!.seq}, with a fault a third of the way in.`);
