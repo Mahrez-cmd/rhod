@@ -64,6 +64,7 @@ MACHINE=$(vx --json machine create "$DISK" --name tinybank --label rewind=demo -
   sh -c 'mkdir -p /app /data; until [ -f /app/server.js ]; do sleep 0.5; done; exec node /app/server.js' | jq -r .id)
 remember MACHINE "$MACHINE"
 vx machine fs write "$MACHINE" /app/server.js --input "$ROOT/demo/server.js"
+vx machine exec "$MACHINE" --no-terminal -- sync </dev/null   # or a crash loses the app itself
 give_machine_id
 wait_verify
 echo "tinybank is running: $MACHINE"

@@ -9,7 +9,8 @@ const PREFIX = 'rw-copy-';
 const HELPER = 'rewind-helper'; // the guest service in helper/
 const SPARE = 512 * 1024 ** 2; // memory to leave free on the worker
 
-export type Copy = { id: string; name: string; address: string | null; startedInMs: number };
+export type Copy = { id: string; ids: string[]; // ids: of every machine, in the order of the save
+  name: string; address: string | null; startedInMs: number };
 
 /** The save at row `index` of `rewind list`. */
 export function saveByIndex(saves: Save[], index: number): Save {
@@ -116,13 +117,14 @@ export async function open(save: Save, freeze: boolean, stop?: AbortSignal, disk
   };
   try {
     // The one that is asked comes last: what it needs is there by then.
-    for (let i = points.length - 1; i > 0; i--) await start(points[i], `${name}-${i + 1}`);
-    const id = await start(points[0], name);
+    const ids: string[] = [];
+    for (let i = points.length - 1; i >= 0; i--) ids.unshift(await start(points[i], i ? `${name}-${i + 1}` : name));
+    const id = ids[0];
     const startedInMs = Math.round(performance.now() - started);
 
     const { shape } = await vx(['machine', 'get', id]);
     goOn();
-    return { id, name, address: shape.devices.find((d: any) => d.kind === 'net')?.address ?? null, startedInMs };
+    return { id, ids, name, address: shape.devices.find((d: any) => d.kind === 'net')?.address ?? null, startedInMs };
   } catch (e) {
     await discard(name, disks, [...networks.values()]);
     throw e;

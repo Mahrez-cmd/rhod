@@ -315,6 +315,28 @@ The two saves are those of the last `rewind bisect`, if it asked the same `--pat
 
 It takes `--path`, `--port`, `--log` and `--ways` like bisect, and `--send-to` (`/transfer`), where the requests go.
 
+### rewind whatif
+
+    $ rewind whatif --index 1
+    Copies of save 1 (2026-12-24 03:38:16.718), each sent seq 1 to 40, with a fault a third of the way in.
+    no fault                              healthy  (200)
+    crash and restart, splitbank          BROKEN   (500)
+    crash and restart, splitbank-db       BROKEN   (500)
+    freeze for 3 s, splitbank             healthy  (200)
+    ...
+    full disk, splitbank-db               healthy  (200)
+
+    /verify fails after: crash and restart, splitbank; crash and restart, splitbank-db
+
+Asks what would have happened. Each line is a copy of the same healthy save that gets the same logged requests, from that save
+on, and one ordinary fault while they arrive: a crash (stopped by force and started again), a freeze, no network, or
+a full disk, for each machine of the save. Then it is asked for `/verify`. The first copy has no fault; if that one breaks too, the
+others would say nothing, and it stops there.
+
+It takes `--count` (`40`), how many requests to send, and `--path`, `--port`, `--log` and `--send-to` like blame. A request
+without an answer is sent again after 10 seconds. The faults are caused with `sh`, `ip`, `df`, `dd` and `fallocate` in the copy, so the
+machine must have those. See [the results](#what-if).
+
 ### rewind page
 
     rewind page                   # http://127.0.0.1:8082, or --port
@@ -419,6 +441,20 @@ Ten runs of the hunt on `splitbank`, each with new machines of 512 MB and the bu
 **Blame named the right request in 10 of 10**, in 4 to 7 s for bisect and 1 to 2 s for the replay. Both machines stand still
 between the captures, so the 14 ms do not make their points disagree. The raw times are in
 [bench/results/group.jsonl](bench/results/group.jsonl).
+
+### What if
+
+Five rounds of `test/live/whatif.sh`, each with new recordings, gave the same answers every time:
+
+| | tinybank | tinybank on two machines |
+| - | - | - |
+| No fault, a freeze or no network for 3 s | healthy | healthy |
+| Crash and restart | healthy, see below | broken, whichever of the two crashes |
+| Full disk | healthy, but 10 to 13 of 40 requests refused | healthy |
+
+One run on the pair, nine copies one after the other, took 28 s. The pair breaks because the machine that crashed starts with new
+accounts and the other one still has the old. tinybank alone loses its accounts in the same way, but its `/verify` only adds them up, and
+new ones add up too. A fault that the health check does not see is not found.
 
 ### Storage
 

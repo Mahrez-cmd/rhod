@@ -56,9 +56,9 @@ if (cmd === 'machine create') {
   keep('machines.json', [...machines, n]); say(n);
 }
 if (cmd === 'machine exec') say({});
-if (['machine pause', 'machine resume', 'machine stop'].includes(cmd)) {
+if (['machine pause', 'machine resume', 'machine stop', 'machine start'].includes(cmd)) {
   if (process.env.FAKE_STUCK === m.name && args[1] === 'stop') say({ reason: `${m.name} is stuck` }, 1);
-  m.phase = { pause: 'paused', resume: 'running', stop: 'stopped' }[args[1]]; keep('machines.json', machines); say(m);
+  m.phase = { pause: 'paused', resume: 'running', stop: 'stopped', start: 'running' }[args[1]]; keep('machines.json', machines); say(m);
 }
 if (cmd === 'machine remove') { keep('machines.json', machines.filter((x) => x !== m)); keep('disks.json', disks.filter((d) => d.id !== m.disk)); say({}); }
 if (cmd === 'disk copy') { const d = { id: 'dsk_' + Math.random().toString(16).slice(2), name: flag('--name'), labels: { rewind: 'copy' } }; keep('disks.json', [...disks, d]); say(d); }

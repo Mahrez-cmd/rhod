@@ -7,6 +7,8 @@ import { close, open, parseTime, resume, saveAt, saveByIndex } from '../src/copi
 import { record } from '../src/recorder.ts';
 import { savePage, servePage } from '../src/page.ts';
 import { requestsBetween } from '../src/requests.ts';
+import { vx } from '../src/vx.ts';
+import { whatIf } from '../src/whatif.ts';
 import { blameFile, foundFile, readJson, readTimeline, writeJson, type Blamed, type Found, type Save } from '../src/timeline.ts';
 
 const FILE = process.env.REWIND_TIMELINE ?? join(import.meta.dirname, '../run/timeline.json');
@@ -22,6 +24,7 @@ const HELP = `Usage:
   rewind bisect [--from N] [--to N] [--path /verify]      find the two saves between which the machine broke
                 [--ways 4] [--port 8080] [--log FILE]           --ways: how many copies to check at once
   rewind blame [--good N --bad N] [--send-to /transfer]   name the request that broke it, by replaying the log on a copy
+  rewind whatif --index N [--count 40]                    cause ordinary faults in copies of save N, and see which break it
   open, bisect and blame take --disk-only: copies that boot from the disks of a save, without its memory
   rewind page [--port 8082] | --save FILE                 show the saves and the search in a browser, or save that as a file`;
 
@@ -142,6 +145,21 @@ async function runBlame(good: string | undefined, bad: string | undefined, sendT
   console.log(`Replayed ${replayed} of ${requests.length} requests in ${secondsSince(started)}.`);
 }
 
+async function runWhatIf(index: number, count: number, sendTo: string, where: Where) {
+  const all = readTimeline(FILE), save = saveByIndex(all, index);
+  const requests = requestsBetween(where.log, save, { ...save, readyAt: Infinity }, 2000).slice(0, count);
+  if (requests.length < 3) throw new Error(`there are too few requests from after save ${index} in ${where.log}`);
+  const names = await Promise.all([save.machine, ...(save.others ?? []).map((o) => o.machine)].map((id) => vx(['machine', 'get', id]).then((m) => m.name, () => id)));
+  console.log(`Copies of save ${index} (${time(save.askedAt)}), each sent seq ${requests[0].seq} to ${requests.at(-1)!.seq}, with a fault a third of the way in.`);
+  const broke: string[] = [];
+  await whatIf({ ...where, save, requests, sendTo, onOutcome: ({ fault, machine, answer, refused, sent }) => {
+    const what = machine < 0 ? fault : `${fault}, ${names[machine]}`;
+    if (answer.status !== 200) broke.push(what);
+    console.log(`${what.padEnd(36)}  ${answer.status === 200 ? 'healthy' : 'BROKEN '}  (${answer.status})${refused ? `  ${refused} of ${sent} requests refused` : ''}`);
+  } });
+  console.log(broke.length ? `\n${where.path} fails after: ${broke.join('; ')}` : `\n${where.path} held through every fault.`);
+}
+
 function urlPath(option: string, text: string): string {
   if (!text.startsWith('/')) throw new Error(`--${option} must start with a /, such as /verify`);
   return text;
@@ -203,6 +221,14 @@ async function main() {
       good: { type: 'string' }, bad: { type: 'string' }, 'send-to': { type: 'string', default: '/transfer' }, ...SEARCH,
     } });
     return runBlame(v.good, v.bad, urlPath('send-to', v['send-to']!), where(v));
+  }
+  if (command === 'whatif') {
+    const { values: v } = parseArgs({ args, options: {
+      index: { type: 'string' }, count: { type: 'string', default: '40' }, 'send-to': { type: 'string', default: '/transfer' },
+      path: SEARCH.path, port: SEARCH.port, log: SEARCH.log,
+    } });
+    if (v.index === undefined) throw new Error('--index is needed: a healthy save of rewind list');
+    return runWhatIf(rowNumber('index', v.index), rowNumber('count', v.count!), urlPath('send-to', v['send-to']!), where({ ...v, ways: '1', 'disk-only': false }));
   }
   if (command === 'page') {
     const { values: v } = parseArgs({ args, options: { port: { type: 'string', default: '8082' }, save: { type: 'string' } } });

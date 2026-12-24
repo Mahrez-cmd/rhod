@@ -24,6 +24,7 @@ make() { # NAME ROLE [NET OPTIONS]; prints the id
   id=$(vx --json machine create "$disk" --name "$name" --label rewind=demo --cpus 1 --memory 512M --net "eth0=$NET" "$@" --wait -- \
     sh -c "mkdir -p /app; until [ -f /app/split.js ]; do sleep 0.2; done; exec node /app/split.js $role" | jq -r .id)
   vx machine fs write "$id" /app/split.js --input "$ROOT/demo/split.js" >/dev/null
+  vx machine exec "$id" --no-terminal -- sync </dev/null   # or a crash loses the app itself
   MACHINE=$id give_machine_id >/dev/null
   echo "$id"
 }
