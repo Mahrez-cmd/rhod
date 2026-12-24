@@ -436,7 +436,7 @@ there. `demo/redis-load.ts` sends ordinary traffic, in which the worker falls be
 
     npm test             # no cluster needed; also runs on GitHub with every push
     npm run test:helper  # the helper, needs Go 1.24; one test needs a pid namespace and is skipped where Linux forbids that
-    npm run test:live    # against the running tinybank, 10 to 19 minutes; resets it
+    npm run test:live    # against the running tinybank, about 12 minutes; resets it
 
 ## Results
 
