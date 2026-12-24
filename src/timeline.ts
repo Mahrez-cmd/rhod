@@ -29,7 +29,7 @@ export type Blamed = { good: string; bad: string; request: { seq: number; sentAt
   again?: { copies: number; with: Counted; without: Counted }; // the first test, on new copies: checks that failed
   verified?: { verdict: string; why?: string; from: string; before: number; copies: number; with: Counted; without: Counted; alone?: Counted; these?: Counted; theseWithout?: Counted;
     smallest?: boolean; needs: { seq: number; body: unknown; without: Counted }[] };
-  answers?: { of: number; same: number; unsteady: number; other: number; first?: { seq: number; body: unknown; real: string; copy: string } }; // of the replays, compared with the recording
+  answers?: { of: number; same: number; renamed: number; unsteady: number; other: number; first?: { seq: number; body: unknown; real: string; copy: string } }; // of the replays, compared with the recording
   matched?: { same: number; of: number; lines: number; differ?: { line: number; real: string | null; copy: string | null }[] } }; // replays that ended in what the broken save holds, when that was compared
 
 /** Every point of a save. */

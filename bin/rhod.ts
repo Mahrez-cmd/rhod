@@ -241,7 +241,7 @@ function answersSaid(requests: LoggedRequest[], replays: Said[][]): { text: stri
   if (unsteady) lines.push(`To ${unsteady} the copies did not all answer the same, so ${unsteady === 1 ? 'that one says' : 'those say'} nothing.`);
   if (other.length) lines.push(`warning: so this replay is not quite what happened. ${other.length} got another answer than in the recording, on every copy. Something is missing in it, or two requests raced. The first:`,
     ...other.slice(0, 3).map((o) => `  request ${o.request.seq} ${JSON.stringify(o.request.body).slice(0, 200)}\n    real: ${o.real}\n    copy: ${o.copy}`));
-  return { text: `${lines.join('\n')}\n`, answers: { of, same, unsteady, other: other.length, ...(other.length && { first: { seq: other[0].request.seq, body: other[0].request.body, real: other[0].real, copy: other[0].copy } }) } };
+  return { text: `${lines.join('\n')}\n`, answers: { of, same, renamed, unsteady, other: other.length, ...(other.length && { first: { seq: other[0].request.seq, body: other[0].request.body, real: other[0].real, copy: other[0].copy } }) } };
 }
 
 /** What the replays show, and no more than that. */

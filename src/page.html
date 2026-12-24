@@ -110,7 +110,7 @@ function tests({ request, suspect, again, verified: v }) {
 function facts({ matched, answers }) {
   const list = [], alike = (d) => `real: ${d.real ?? '(no such line)'}\ncopy: ${d.copy ?? '(no such line)'}`;
   if (matched) list.push({ good: matched.same === matched.of, text: `${matched.same} of ${matched.of} replays ended in just what save ${data.bad} of the real machine holds.`, more: matched.differ?.map((d) => `line ${d.line}\n${alike(d)}`).join('\n') });
-  if (answers) list.push({ good: !answers.other, text: `${answers.same} of ${answers.of} requests got the answer that the real app gave.${answers.unsteady ? ` To ${answers.unsteady} the copies did not all answer the same, which says nothing.` : ''}${answers.other ? ` ${answers.other} got another one. The first:` : ''}`,
+  if (answers) list.push({ good: !answers.other, text: `${answers.same} of ${answers.of} requests got the answer that the real app gave${answers.renamed ? `, ${answers.renamed} of them but for ids and times` : ''}.${answers.unsteady ? ` To ${answers.unsteady} the copies did not all answer the same, which says nothing.` : ''}${answers.other ? ` ${answers.other} got another one. The first:` : ''}`,
     more: answers.first && `request ${answers.first.seq}  ${said(answers.first.body)}\n${alike(answers.first)}` });
   return list;
 }

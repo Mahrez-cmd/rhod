@@ -106,7 +106,7 @@ test('without --state too, says whether the copies answered as the recording has
   assert.match(r.text, /Request 13 triggers the failure/);
   assert.match(r.text, /on 6 copies: 3 of 3 requests got the answer that the real app gave, 3 of them but for ids and times\./);
   assert.doesNotMatch(r.text, /warning/);
-  assert.deepEqual(read('blame.json').answers, { of: 3, same: 3, unsteady: 0, other: 0 });
+  assert.deepEqual(read('blame.json').answers, { of: 3, same: 3, renamed: 3, unsteady: 0, other: 0 });
   said((n) => n < 12 ? n : n + 1); // something else had added one just before request 12
   r = await blame();
   assert.match(r.text, /1 of 3 requests got the answer/);
