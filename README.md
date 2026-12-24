@@ -611,7 +611,7 @@ and blame:
 | 1 GB machine | Median | Worst | Measured |
 | - | - | - | - |
 | App frozen during a save | 0.04 s | 0.08 s | 300 saves |
-| Longest wait for an answer between saves | 0.02 s | 0.02 s | 250 gaps |
+| Longest wait for an answer between saves | 0.01 s | 0.02 s | 250 gaps |
 | Save ready | 0.20 s | 0.72 s | 300 saves |
 | Storage counted per save | 291 MB | 291 MB | 50 runs |
 | Copy open | 0.31 s | 0.42 s | 100 copies |
