@@ -16,7 +16,7 @@ and named the command after which the count is wrong in 50 of 50 rounds:
 **In Virtax itself, three, changed on its main branch the same day we filed them:** [#1983](https://github.com/boxd-sh/virtax/issues/1983),
 [#1984](https://github.com/boxd-sh/virtax/issues/1984) and [#1985](https://github.com/boxd-sh/virtax/issues/1985), all in how `vx machine call` passes messages to a program inside a machine. We ran into
 them while writing [the helper](#the-helper); the changes are [#1986](https://github.com/boxd-sh/virtax/pull/1986) and
-[#1989](https://github.com/boxd-sh/virtax/pull/1989). [More about them](docs/upstream-issues.md).
+[#1989](https://github.com/boxd-sh/virtax/pull/1989). All are released in [Virtax 0.1.20](https://github.com/boxd-sh/virtax/releases/tag/v0.1.20), which we have not run ourselves. [More about them](docs/upstream-issues.md).
 
 **In Redis 7.2.8, known: [redis/redis#13957](https://github.com/redis/redis/issues/13957).** Rhod named the command in 60 of 60 rounds, and showed on a copy that Redis 7.2.9 repairs it.
 
