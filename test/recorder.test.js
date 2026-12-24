@@ -15,7 +15,7 @@ beforeEach(() => {
   env = { ...process.env, RHOD_VX: path.join(__dirname, 'fixtures/fake-vx'), FAKE_DIR: dir, RHOD_TIMELINE: path.join(dir, 'run/timeline.json'), RHOD_READY_LIMIT_MS: '1000' };
   put('points.json', []);
 });
-afterEach(() => { running?.kill('SIGKILL'); running = undefined; fs.rmSync(dir, { recursive: true, force: true }); });
+afterEach(() => { running?.kill('SIGKILL'); running = undefined; fs.rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }); }); // the guard may still be at work in it
 
 const put = (f, v) => fs.writeFileSync(path.join(dir, f), typeof v === 'string' ? v : JSON.stringify(v));
 const points = () => JSON.parse(fs.readFileSync(path.join(dir, 'points.json'), 'utf8'));
