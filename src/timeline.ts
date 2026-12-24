@@ -21,12 +21,16 @@ export type Save = {
 /** The last bisect, kept beside the timeline for rhod blame and the page. Points by id; good
  *  and bad are missing until it is done. `all`: every save was checked. `path` and `port`: the health check that was asked. */
 export type Found = { path?: string; port?: number; diskOnly?: boolean; all?: boolean; good?: string; bad?: string; checks?: { point: string; healthy: boolean }[] };
-/** What the last blame named, and the two saves it looked between. */
+type Counted = { failed: number; of: number };
+/** What the last blame found, the two saves it looked between, and what it has to show for it. */
 export type Blamed = { good: string; bad: string; request: { seq: number; sentAt: number; body: unknown } | null;
-  verified?: { verdict: string; with: { failed: number; of: number }; without: { failed: number; of: number }; smallest?: boolean; needs: { seq: number; body: unknown }[] };
-  unsure?: string; // why none is named, though the check failed after one
-  answers?: { of: number; same: number; unsteady: number; other: number }; // of the replays, compared with the recording
-  matched?: { same: number; of: number; lines: number } }; // replays that ended in what the broken save holds, when that was compared
+  suspect?: { seq: number; body: unknown }; unsure?: string; // the check failed after it, but this is why it is not named
+  span?: { of: number; at: number; needs: number[] };        // how many requests lie between the saves, and which are the one named and those it needs
+  again?: { copies: number; with: Counted; without: Counted }; // the first test, on new copies: checks that failed
+  verified?: { verdict: string; why?: string; from: string; before: number; copies: number; with: Counted; without: Counted; alone?: Counted; these?: Counted; theseWithout?: Counted;
+    smallest?: boolean; needs: { seq: number; body: unknown; without: Counted }[] };
+  answers?: { of: number; same: number; unsteady: number; other: number; first?: { seq: number; body: unknown; real: string; copy: string } }; // of the replays, compared with the recording
+  matched?: { same: number; of: number; lines: number; differ?: { line: number; real: string | null; copy: string | null }[] } }; // replays that ended in what the broken save holds, when that was compared
 
 /** Every point of a save. */
 export const pointsOf = (s: Save): string[] => [s.point!, ...(s.others ?? []).map((o) => o.point)];

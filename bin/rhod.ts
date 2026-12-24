@@ -168,7 +168,7 @@ async function runBlame(good: string | undefined, bad: string | undefined, sendT
   if (state) {
     if (!requests[0].sent || pair.bad.holds === undefined) throw new Error('--state needs saves made with rhod record --proxy, which know the last request that they hold');
     const from = performance.now(), m = await match({ ...pair, requests, state, sendTo, ...where, room: (save) => copiesThatFit(save, where.ways) });
-    matched = { same: m.same, of: m.of, lines: m.lines };
+    matched = { same: m.same, of: m.of, lines: m.lines, ...(m.differ.length && { differ: m.differ.slice(0, 3) }) };
     const real = `save ${row(all, pair.bad)}`;
     if (m.same < m.of) {
       writeJson(blameFile(FILE), { good: pair.good.point, bad: pair.bad.point, request: null, matched } as Blamed);
@@ -189,17 +189,18 @@ async function runBlame(good: string | undefined, bad: string | undefined, sendT
   const again = culprit && await recheck(requests.slice(0, replayed), { good: pair.good, sendTo, ...where }, () => copiesThatFit(pair.good, where.again));
   // The copies that had no health checks in between, as the real machine had none, if there are such.
   const { text: compared, answers } = answersSaid(requests.slice(0, replayed), again ? again.said : said);
+  const tested = again ? { copies: again.copies, with: again.with, without: again.without } : undefined;
   if (again && again.verdict !== 'confirmed') {
     const counts = `on ${again.copies} new copies the check said broken ${say(again.with)} times with it and ${say(again.without)} without`;
     const unsure = `${again.verdict}: it failed after ${word.toLowerCase()} ${culprit.seq}, but ${counts}. So no request is named.`;
-    writeJson(blameFile(FILE), { good: pair.good.point, bad: pair.bad.point, request: null, matched, answers, unsure } as Blamed);
+    writeJson(blameFile(FILE), { good: pair.good.point, bad: pair.bad.point, request: null, suspect: { seq: culprit.seq, body: culprit.body }, span: { of: requests.length, at: replayed - 1, needs: [] }, again: tested, matched, answers, unsure } as Blamed);
     return console.log(`\n${unsure}\n${{
       'NOT REPRODUCED': 'It failed once and not again.',
       'NOT THIS REQUEST': 'It fails without that request too, so something else leads to it, such as time that passes.',
       INCONCLUSIVE: 'The check or the failure comes and goes. A check that sees the failure every time would help.',
     }[again.verdict]}\n${compared}${summary}`);
   }
-  const blamed = { good: pair.good.point, bad: pair.bad.point, matched, answers, request: culprit && { seq: culprit.seq, sentAt: culprit.sentAt, body: culprit.body } } as Blamed;
+  const blamed = { good: pair.good.point, bad: pair.bad.point, matched, answers, again: tested, ...(culprit && { span: { of: requests.length, at: replayed - 1, needs: [] } }), request: culprit && { seq: culprit.seq, sentAt: culprit.sentAt, body: culprit.body } } as Blamed;
   writeJson(blameFile(FILE), blamed);
   if (culprit) {
     console.log(`\n${word} ${culprit.seq} triggers the failure, sent at ${time(culprit.sentAt)}:`);
@@ -218,7 +219,11 @@ async function runBlame(good: string | undefined, bad: string | undefined, sendT
   const saves = all.filter((s) => s.status === 'ready' && s.askedAt <= pair.good.askedAt), from = performance.now();
   console.log(`\nTesting ${word.toLowerCase()} ${culprit.seq}, every replay on a copy of its own:`);
   const v = await verify({ saves, trigger: culprit, room: (save) => copiesThatFit(save, where.ways), fails: (save, requests) => replayFails(save, requests, { ...where, sendTo }), requestsFrom: (save) => requestsBetween(log, save, pair.bad, 2000), onStep: (text) => console.log(`  ${text}`) });
-  writeJson(blameFile(FILE), { ...blamed, verified: { verdict: v.verdict, with: v.with, without: v.without, smallest: v.smallest, needs: v.needs.map(({ request: r }) => ({ seq: r.seq, body: r.body })) } } as Blamed);
+  // Those that it needs may be from before the last healthy save.
+  const seqs = (v.from === pair.good ? requests : requestsBetween(log, v.from, pair.bad, 2000)).map((r) => r.seq);
+  writeJson(blameFile(FILE), { ...blamed, span: { of: seqs.length, at: seqs.indexOf(culprit.seq), needs: v.needs.map((n) => seqs.indexOf(n.request.seq)) },
+    verified: { verdict: v.verdict, why: v.why, from: v.from.point, before: v.before, copies: v.copies, with: v.with, without: v.without, alone: v.alone, these: v.these, theseWithout: v.theseWithout, smallest: v.smallest,
+      needs: v.needs.map(({ request: r, without }) => ({ seq: r.seq, body: r.body, without })) } } as Blamed);
   console.log(`\n${verdict(v, all, `${word} ${culprit.seq}`)}\n${v.copies} copies in ${secondsSince(from)}.`);
 }
 
@@ -236,7 +241,7 @@ function answersSaid(requests: LoggedRequest[], replays: Said[][]): { text: stri
   if (unsteady) lines.push(`To ${unsteady} the copies did not all answer the same, so ${unsteady === 1 ? 'that one says' : 'those say'} nothing.`);
   if (other.length) lines.push(`warning: so this replay is not quite what happened. ${other.length} got another answer than in the recording, on every copy. Something is missing in it, or two requests raced. The first:`,
     ...other.slice(0, 3).map((o) => `  request ${o.request.seq} ${JSON.stringify(o.request.body).slice(0, 200)}\n    real: ${o.real}\n    copy: ${o.copy}`));
-  return { text: `${lines.join('\n')}\n`, answers: { of, same, unsteady, other: other.length } };
+  return { text: `${lines.join('\n')}\n`, answers: { of, same, unsteady, other: other.length, ...(other.length && { first: { seq: other[0].request.seq, body: other[0].request.body, real: other[0].real, copy: other[0].copy } }) } };
 }
 
 /** What the replays show, and no more than that. */

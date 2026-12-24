@@ -50,7 +50,10 @@ test('names the request when the replays end in what the broken save holds', asy
   assert.equal(code, 0, text);
   assert.match(text, /The replay is true to what happened: 3 of 3 replays of all 5 ended in just what save 3 of the real machine holds, by --state \(15 lines/);
   assert.match(text, /Request 13 triggers the failure/);
-  assert.deepEqual(read('blame.json').matched, { same: 3, of: 3, lines: 15 });
+  const { matched, span, again } = read('blame.json');
+  assert.deepEqual(matched, { same: 3, of: 3, lines: 15 });
+  assert.deepEqual(span, { of: 5, at: 2, needs: [] });
+  assert.deepEqual(again, { copies: 6, with: { failed: 15, of: 15 }, without: { failed: 0, of: 15 } });
 });
 
 test('names none when the real machine holds something that the replays do not lead to, and shows where', async () => {
@@ -61,6 +64,7 @@ test('names none when the real machine holds something that the replays do not l
   assert.match(text, /line 16\n    real: 99\n    copy: \(no such line\)/);
   assert.doesNotMatch(text, /triggers the failure|REPRODUCIBLE/);
   assert.equal(read('blame.json').request, null);
+  assert.deepEqual(read('blame.json').matched.differ, [{ line: 16, real: '99', copy: null }]);
   assert.match((await blame()).text, /Request 13 triggers/, 'without --state it is not compared');
 });
 
@@ -107,5 +111,19 @@ test('without --state too, says whether the copies answered as the recording has
   r = await blame();
   assert.match(r.text, /1 of 3 requests got the answer/);
   assert.match(r.text, /warning: so this replay is not quite what happened\. 2 got another answer [^]*request 12 \{"request":"POST \/add\/12"\}\n    real: 200 \{"count":13,.*\n    copy: 200 \{"count":12,/);
-  assert.equal(read('blame.json').answers.other, 2);
+  const { answers } = read('blame.json');
+  assert.equal(answers.other, 2);
+  assert.deepEqual([answers.first.seq, answers.first.body], [12, { request: 'POST /add/12' }]);
+  assert.match(answers.first.real, /"count":13/);
+});
+
+test('--verify leaves all its counts for the page', async () => {
+  const { code, text } = await blame('--verify');
+  assert.equal(code, 0, text);
+  const { span, verified: v } = read('blame.json');
+  assert.equal(v.verdict, 'reproducible');
+  assert.deepEqual([v.with, v.without, v.needs], [{ failed: 5, of: 5 }, { failed: 0, of: 5 }, []]);
+  assert.equal(v.from, 'pnt_1'); // alone it is enough, so it went back as far as it could
+  assert.deepEqual(span, { of: 10, at: 7, needs: [] });
+  assert.ok(v.copies > 10 && v.alone.failed === v.alone.of);
 });

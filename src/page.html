@@ -34,6 +34,23 @@
   .bar > span { flex: 1 1 320px; }
   .button { font: inherit; font-size: 15px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 6px; background: none; color: inherit; cursor: pointer; white-space: nowrap; }
   .button:hover { border-color: var(--text); } .button:disabled { opacity: .5; cursor: default; }
+  h2 { margin: 44px 0 0; font-size: 20px; }
+  .strip { position: relative; height: 34px; margin: 16px 0 4px; border-radius: 6px; background: var(--range); }
+  .strip i { position: absolute; top: 9px; bottom: 9px; width: 1px; background: var(--dot); }
+  .strip i.need, .strip i.trigger { top: 3px; bottom: 3px; width: 5px; margin-left: -2px; border-radius: 2px; background: var(--text); }
+  .strip i.trigger { background: var(--bad); }
+  .key { display: inline-block; width: 5px; height: 14px; border-radius: 2px; background: var(--text); } .key.trigger { background: var(--bad); } .key.other { width: 1px; background: var(--dot); }
+  .test { display: grid; grid-template-columns: minmax(0, 1fr) auto 128px; gap: 4px 20px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+  .test:first-child { border-top: 0; }
+  .test.part { padding-left: 24px; border-top: 0; padding-top: 0; }
+  .test code { font-size: 13px; color: var(--soft); }
+  .copies { display: flex; flex-wrap: wrap; gap: 5px; max-width: 200px; }
+  .copies .mark { width: 18px; height: 18px; }
+  .count { font-size: 14px; color: var(--soft); font-variant-numeric: tabular-nums; }
+  .facts { margin: 0; padding: 0; list-style: none; } .facts li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 10px; padding: 8px 0; } .facts .mark { margin-top: 3px; }
+  .facts .mark.unsure { width: 18px; height: 18px; } .mark.unsure::before { content: "?"; }
+  pre { margin: 6px 0 0; font: 13px/1.5 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--soft); }
+  @media (max-width: 640px) { .test { grid-template-columns: minmax(0, 1fr) auto; } .test > :first-child { grid-column: 1 / -1; } }
   details { margin-top: 28px; } summary { cursor: pointer; color: var(--soft); }
   table { border-collapse: collapse; margin-top: 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
   td, th { padding: 4px 20px 4px 0; text-align: left; border-bottom: 1px solid var(--line); font-weight: 400; } th { color: var(--soft); }
@@ -50,6 +67,7 @@
 </div>
 <div class="scroll"><div id="chart"></div></div>
 <div class="bar"><span id="about" role="status">Click a save to go back to it.</span><button class="button" id="open" hidden>Open a copy</button><button class="button" id="close" hidden>Close the copy</button></div>
+<section id="proof"></section>
 <details><summary>All saves as a table</summary><table id="table"></table></details>
 <script type="application/json" id="data">DATA</script>
 <script>
@@ -61,22 +79,105 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 const time = (ms, long) => new Date(ms).toLocaleTimeString('en-GB') + (long ? '.' + String(new Date(ms).getMilliseconds()).padStart(3, '0') : '');
 const word = (healthy) => healthy ? 'healthy' : 'broken';
 
+/** A request in words: "POST /api" and its body, when it was recorded so. */
+const said = (body) => {
+  if (!body?.request) return JSON.stringify(body);
+  const { request, ...rest } = body, text = JSON.stringify('body' in rest && Object.keys(rest).length === 1 ? rest.body : rest);
+  return text === '{}' ? request : `${request} ${text}`;
+};
+const of = (c) => `${c.failed} of ${c.of}`;
+
+/** The tests of blame, one row for each question: how many copies, or checks, failed. */
+function tests({ request, suspect, again, verified: v }) {
+  const it = request ?? suspect;
+  if (!it) return [];
+  const the = `request ${it.seq}`;
+  if (!v) return again ? [
+    { ask: `All requests up to ${the}`, count: again.with },
+    { ask: `The same without ${the}`, count: again.without }] : [];
+  const k = v.needs.length, others = k === 1 ? 'the 1 below' : `the ${k} below`;
+  return [
+    { ask: `All requests up to ${the}`, count: v.with },
+    { ask: `The same without ${the}`, count: v.without },
+    v.alone && { ask: `Only ${the}`, count: v.alone },
+    v.theseWithout && { ask: `Only ${others}, without ${the}`, count: v.theseWithout },
+    v.these && { ask: `Only ${the} and ${others}`, count: v.these },
+    ...v.needs.map((n) => ({ part: true, ask: n.without.of ? `Of those, without request ${n.seq}` : `Request ${n.seq}`, code: said(n.body), count: n.without })),
+  ].filter(Boolean);
+}
+
+/** What says that the copies went the way of the real machine, or that they did not. */
+function facts({ matched, answers }) {
+  const list = [], alike = (d) => `real: ${d.real ?? '(no such line)'}\ncopy: ${d.copy ?? '(no such line)'}`;
+  if (matched) list.push({ good: matched.same === matched.of, text: `${matched.same} of ${matched.of} replays ended in just what save ${data.bad} of the real machine holds.`, more: matched.differ?.map((d) => `line ${d.line}\n${alike(d)}`).join('\n') });
+  if (answers) list.push({ good: !answers.other, text: `${answers.same} of ${answers.of} requests got the answer that the real app gave.${answers.unsteady ? ` To ${answers.unsteady} the copies did not all answer the same, which says nothing.` : ''}${answers.other ? ` ${answers.other} got another one. The first:` : ''}`,
+    more: answers.first && `request ${answers.first.seq}  ${said(answers.first.body)}\n${alike(answers.first)}` });
+  return list;
+}
+
+/** Everything that blame has to show, of which the first `rows` tests. */
+function proof(blame, rows) {
+  const box = $('proof'); box.textContent = '';
+  if (!blame) return;
+  const { span, verified: v, again } = blame, it = blame.request ?? blame.suspect, asked = tests(blame), known = facts(blame);
+  if (span && it) {
+    box.append(el('h2', '', `${span.of} requests from save ${blame.from} to save ${data.bad}`));
+    const strip = el('div', 'strip'), at = (i) => `${(i + .5) / span.of * 100}%`;
+    strip.setAttribute('role', 'img');
+    strip.setAttribute('aria-label', `Request ${span.at + 1} of ${span.of} is the ${blame.request ? 'one that triggers the failure' : 'suspect'}${span.needs.length ? `; it needs number ${span.needs.map((i) => i + 1).join(', ')}` : ''}`);
+    if (span.of <= 400) for (let i = 0; i < span.of; i++) if (i !== span.at && !span.needs.includes(i)) { const t = el('i'); t.style.left = at(i); strip.append(t); }
+    span.needs.forEach((i, k) => { const t = el('i', 'need'); t.style.left = at(i); t.title = `Request ${v.needs[k].seq}: ${said(v.needs[k].body)}`; strip.append(t); });
+    const t = el('i', 'trigger'); t.style.left = at(span.at); t.title = `Request ${it.seq}: ${said(it.body)}`; strip.append(t);
+    const legend = el('div', 'legend'); legend.style.margin = '8px 0 0';
+    const key = (cls, text) => { const s = el('span'); s.append(el('i', 'key ' + cls), text); legend.append(s); };
+    key('trigger', `request ${it.seq}, ${blame.request ? 'which triggers the failure' : 'the suspect'}`);
+    if (span.needs.length) key('', v.smallest ? `${span.needs.length} that it needs before it` : `${span.needs.length} among which are those it needs`);
+    key('other', 'other requests');
+    box.append(strip, legend);
+  }
+  if (asked.length) {
+    box.append(el('h2', '', 'Tried on copies'));
+    box.append(el('p', '', v ? `Every mark is a new copy of save ${blame.from}, sent the requests in question and then checked. ${v.copies} copies in all, with those that narrowed it down.` : `Every mark is one check of a copy, ${again.copies} copies in all.`));
+    const list = el('div'); list.style.marginTop = '12px';
+    asked.slice(0, rows).forEach(({ ask, code, count, part }) => {
+      const row = el('div', part ? 'test part' : 'test'), what = el('div', '', ask), marks = el('div', 'copies');
+      if (code) what.append(' ', el('code', '', code));
+      for (let i = 0; i < count.of; i++) marks.append(el('i', 'mark ' + (i < count.failed ? 'broken' : 'healthy')));
+      marks.setAttribute('aria-hidden', 'true');
+      row.append(what, marks, el('div', 'count', count.of ? `broken ${of(count)}` : 'not tried'));
+      list.append(row);
+    });
+    box.append(list);
+    if (v && rows >= asked.length) box.append(el('p', '', v.verdict === 'reproducible' ? 'This is what reproduces the failure on copies. Where the fault is in the code, it does not show.' : `${v.verdict[0].toUpperCase()}${v.verdict.slice(1)}${v.why ? `: ${v.why}` : ''}.`));
+  }
+  if (known.length && rows >= asked.length) {
+    box.append(el('h2', '', 'Did the copies do what the real machine did?'));
+    const list = el('ul', 'facts'); list.style.marginTop = '8px';
+    for (const { good, text, more } of known) {
+      const li = el('li'), what = el('div', '', text);
+      if (more) what.append(el('pre', '', more));
+      li.append(el('i', 'mark ' + (good ? 'healthy' : 'unsure')), what);
+      list.append(li);
+    }
+    box.append(list);
+  }
+}
+
 function draw() {
   const { saves, blame } = data, n = saves.length;
-  const steps = data.steps.slice(0, shown), all = shown >= data.steps.length;
+  const steps = data.steps.slice(0, shown), all = shown >= data.steps.length, found = all && data.good && blame;
+  const unproven = found && !blame.request && (blame.unsure || (blame.matched && blame.matched.same < blame.matched.of));
   $('title').textContent = !n ? 'No saves yet'
-    : all && blame && data.good ? `Request ${blame.seq} triggers the failure`
+    : found && blame.request ? `Request ${blame.request.seq} triggers the failure`
+    : unproven ? `Not proven which request it was`
     : all && data.good ? `${data.machine} broke between save ${data.good} and save ${data.bad}`
     : data.steps.length ? `Looking for the moment ${data.machine} broke` : `${n} saves of ${data.machine}`;
   const under = $('under'); under.textContent = '';
-  if (all && blame && data.good) {
-    under.append(`Sent at ${time(blame.sentAt, true)}, between save ${data.good} and save ${data.bad}: `, el('code', '', JSON.stringify(blame.body)));
-    if (data.matched) under.append(el('p', '', `${data.matched.same} of ${data.matched.of} replays ended in just what save ${data.bad} of the real machine holds.`));
-    if (data.answers) under.append(el('p', '', `On copies, ${data.answers.same} of ${data.answers.of} requests got the answer that the real app gave.${data.answers.other ? ` ${data.answers.other} got another, so the replay is not quite what happened.` : ''}`));
-    const v = blame.verified, say = (c) => `${c.failed} of ${c.of}`;
-    if (v) under.append(el('p', '', `Tested on copies, ${v.verdict}: fails ${say(v.with)} with it, ${say(v.without)} without.${v.needs.length ? ` It also needs ${v.needs.length} earlier requests: ${v.needs.map((n) => n.seq).join(', ')}.` : ''}`));
-  } else if (steps.length) under.textContent = `${steps.length} of ${n} saves checked.${all && data.matched && data.matched.same < data.matched.of ? ` Not proven: ${data.matched.of - data.matched.same} of ${data.matched.of} replays did not end in what save ${data.bad} holds, so no request is named.` : ''}${all && data.unsure ? ` ${data.unsure}` : ''}`;
+  if (found && blame.request) under.append(`Sent at ${time(blame.request.sentAt, true)}, between save ${data.good} and save ${data.bad}: `, el('code', '', said(blame.request.body)));
+  else if (unproven) under.textContent = `It broke between save ${data.good} and save ${data.bad}. ${blame.unsure ?? `Replays of all that was recorded in between did not end in what save ${data.bad} holds, so no request is named.`}`;
+  else if (steps.length) under.textContent = `${steps.length} of ${n} saves checked.`;
   else if (n) under.textContent = `From ${time(saves[0].at)} to ${time(saves[n - 1].at)}.`;
+  proof(found ? blame : null, shown - data.steps.length);
 
   const chart = $('chart'), focus = document.activeElement?.dataset?.n;
   chart.textContent = ''; chart.style.setProperty('--n', Math.max(n, 1));
@@ -121,7 +222,7 @@ function draw() {
 
 $('play').onclick = () => {
   shown = 0;
-  timer = setInterval(() => { shown++; if (shown > data.steps.length) { clearInterval(timer); timer = null; shown = Infinity; } draw(); }, 900);
+  timer = setInterval(() => { shown++; if (shown > data.steps.length + (data.blame ? tests(data.blame).length : 0)) { clearInterval(timer); timer = null; shown = Infinity; } draw(); }, 900);
   draw();
 };
 

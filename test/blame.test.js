@@ -136,6 +136,8 @@ test('names no request when new copies do not agree', async () => {
     const kept = read('blame.json');
     assert.equal(kept.request, null);
     assert.ok(text.includes(kept.unsure));
+    assert.equal(kept.suspect.seq, kept.span.at + 8); // the replay begins with seq 8
+    assert.equal(kept.again.copies, 6);
   }
 });
 

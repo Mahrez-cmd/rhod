@@ -38,7 +38,10 @@ test('shows the search and its result, and only when they are of this recording'
   assert.equal(d.machine, 'my-bank');
   assert.deepEqual(d.saves.map((s) => s.ready), [true, true, false, true]);
   assert.deepEqual(d.steps, [{ save: 4, healthy: false }, { save: 1, healthy: true }, { save: 2, healthy: true }]);
-  assert.deepEqual([d.good, d.bad, d.blame.seq], [2, 4, 9]);
+  assert.deepEqual([d.good, d.bad, d.blame.request.seq], [2, 4, 9]);
+  assert.equal(d.blame.from, 2);
+  put('blame.json', { good: 'pnt_2', bad: 'pnt_4', request: { seq: 9 }, verified: { from: 'pnt_1', needs: [] } });
+  assert.equal(pageData(env.RHOD_TIMELINE).blame.from, 1); // --verify went further back
   put('blame.json', { good: 'pnt_1', bad: 'pnt_4', request: { seq: 9 } }); // of an earlier search
   assert.equal(pageData(env.RHOD_TIMELINE).blame, null);
   put('bisect.json', { checks: [{ point: 'pnt_4', healthy: false }] }); // still searching
@@ -57,7 +60,7 @@ test('--save writes one file that stands alone', () => {
   const text = fs.readFileSync(file, 'utf8');
   assert.match(text, /const live = false;/);
   assert.equal(text.split('</script>').length, 3); // the one in the data is escaped
-  assert.equal(JSON.parse(/id="data">(.*)<\/script>/.exec(text)[1]).blame.body.text, '</script>');
+  assert.equal(JSON.parse(/id="data">(.*)<\/script>/.exec(text)[1]).blame.request.body.text, '</script>');
 });
 
 test('the page opens and closes copies, and nothing else can', async () => {

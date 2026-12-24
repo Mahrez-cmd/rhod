@@ -35,7 +35,7 @@ Then it [checks its replay against the real machine](#did-the-replay-do-what-rea
 
 `./demo.sh` shows the rest, with a small bank that has a planted bug, [tinybank](#the-demo-tinybank). It takes 3 to 5 minutes; `./demo.sh 600` is a short one.
 
-![The page of Rhod: a recording as a row of dots, and the search narrowing down to two saves](docs/timeline.png)
+![The page of Rhod: the search narrowing down to two saves, the request that triggers the failure among the others, and the tests on copies that show it](docs/timeline.png)
 
 | It can | Measured |
 | - | - |
@@ -559,7 +559,8 @@ machine must have those. See [the results](#what-if).
 
 Every save is a dot. Under them is a line for each check of the last bisect, with the stretch in which the
 moment could still be, so you see it narrow down to two saves; "Replay the search" plays that again. Once
-`rhod blame` has run, the request it named is the title. Click a save to open a copy of it, and to close
+`rhod blame` has run, the request it named is the title, and below is what there is to show for it: where that request and those it needs lie among the others, every
+test on copies with a mark for each copy, broken or healthy, and whether the copies did what the real machine did. When nothing is proven, it says that instead. Click a save to open a copy of it, and to close
 that copy again. The page follows a recording or a search while it is going on.
 
 It listens on 127.0.0.1 only. A saved file shows everything but cannot open copies.
