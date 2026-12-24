@@ -2066,3 +2066,4 @@
 {"at":"2026-12-24T16:24:56Z","test":"verified","what":"round 10, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
 {"at":"2026-12-24T16:24:56Z","test":"verified","what":"copies left","got":"0","ok":true}
 {"at":"2026-12-24T16:24:57Z","test":"verified","batch":5,"exit":0,"seconds":965,"mains":1,"code":"33def4d"}
+{"at":"2026-12-24T17:00:58Z","test":"times","batch":1,"exit":0,"seconds":357,"mains":1,"code":"cf89186"}

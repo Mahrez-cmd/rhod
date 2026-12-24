@@ -19,7 +19,7 @@ const SAVES = 6, TRANSFERS = 460; // 23 s of load, a save every 5 s
 const middle = (n: number[]) => { const s = n.toSorted((a, b) => a - b); return (s[(s.length - 1) >> 1] + s[s.length >> 1]) / 2; };
 
 function report() {
-  const runs = fs.readFileSync(RAW, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+  const runs = fs.readFileSync(RAW, 'utf8').trim().split('\n').map((l) => JSON.parse(l)).filter((r) => !r.note);
   const row = (name: string, n: number[], unit = 's', by = 1000) =>
     console.log(`| ${name} | ${(middle(n) / by).toFixed(2)} ${unit} | ${(Math.max(...n) / by).toFixed(2)} ${unit} | ${n.length} |`);
   console.log(`| ${runs.length} runs | median | worst | measured |\n| - | - | - | - |`);
@@ -119,7 +119,7 @@ async function measure() {
     } finally { await close(copy.id); }
   }
   const bisected = run(['bisect']), blamed = run(['blame']);
-  const planted = /bug at seq (\d+)/.exec(load)?.[1], found = /^Seq (\d+) broke/m.exec(blamed.out)?.[1];
+  const planted = /bug at seq (\d+)/.exec(load)?.[1], found = /^Seq (\d+) triggers/m.exec(blamed.out)?.[1];
   const result = {
     at: new Date().toISOString(), saves: saves.length, freezeMs, quietMs, readyMs: saves.map((s) => s.readyAt! - s.askedAt),
     poolPerSave: Math.round(used / saves.length), openMs, answerMs, bisectMs: bisected.ms,
