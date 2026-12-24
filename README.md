@@ -332,23 +332,27 @@ Measured on 24 December 2026 on one node, a laptop with an Intel Core i7-8565U (
 memory, on mains power unless it says otherwise. It runs Ubuntu 26.04 with Linux 7.0, and Virtax 0.1.19 directly on it. tinybank had
 [the helper](#the-helper).
 
-Five runs of `bench/times.ts`. Each sends 460 transfers in 23 s to a 1 GB
-tinybank, saves it every 5 s, opens two copies, and then runs bisect and blame:
+Twenty runs of `bench/times.ts`, each a hunt of its own: a new recording, with the bug at a random request.
+Each sends 460 transfers in 23 s to a 1 GB tinybank, saves it every 5 s, opens two copies, and then runs bisect
+and blame:
 
 | 1 GB machine | Median | Worst | Measured |
 | - | - | - | - |
-| App frozen during a save | 0.03 s | 0.05 s | 30 saves |
-| Longest wait for an answer between saves | 0.02 s | 0.02 s | 25 gaps |
-| Save ready | 0.13 s | 0.24 s | 30 saves |
-| Storage counted per save | 291 MB | 291 MB | 5 runs |
-| Copy open | 0.22 s | 0.26 s | 10 copies |
-| Copy open and answering | 0.27 s | 0.30 s | 10 copies |
-| Bisect over 6 saves, 4 checks | 2.5 s | 2.6 s | 5 runs |
-| Blame, 95 to 138 requests replayed | 0.7 s | 0.8 s | 5 runs |
+| App frozen during a save | 0.03 s | 0.06 s | 120 saves |
+| Longest wait for an answer between saves | 0.02 s | 0.02 s | 100 gaps |
+| Save ready | 0.13 s | 0.27 s | 120 saves |
+| Storage counted per save | 291 MB | 291 MB | 20 runs |
+| Copy open | 0.23 s | 0.28 s | 40 copies |
+| Copy open and answering | 0.27 s | 0.33 s | 40 copies |
+| Bisect over 6 saves, 4 or 5 checks | 2.6 s | 3.3 s | 20 runs |
+| Blame, 47 to 138 requests replayed | 0.7 s | 0.9 s | 20 runs |
 
-Blame named the right request in all 5. "Frozen" is the longest time without an answer around a save, asking
-again 10 ms after each answer. The raw times are in [bench/results/times.jsonl](bench/results/times.jsonl), and
+**Bisect and blame named the right request in 20 of 20.** "Frozen" is the longest time without an answer around
+a save, asking again 10 ms after each answer. The raw times are in [bench/results/times.jsonl](bench/results/times.jsonl), and
 `bench/times.ts report` prints this table.
+
+At a save every 5 s, that is 209 GB for an hour of saves of this machine if none were removed, by the pool's own
+count. `--keep 60`, the default, holds the last 5 minutes in about 17 GB.
 
 Other measurements on the same setup, all with the 1 GB machine:
 
