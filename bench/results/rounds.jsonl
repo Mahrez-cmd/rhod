@@ -1546,3 +1546,263 @@
 {"at":"2026-12-24T13:05:42Z","test":"plain","what":"round 10, visits in save 9","got":"517","ok":true}
 {"at":"2026-12-24T13:05:42Z","test":"plain","what":"copies left","got":"0","ok":true}
 {"at":"2026-12-24T13:05:43Z","test":"plain","batch":1,"exit":0,"seconds":327,"mains":0,"code":"08d783c"}
+{"at":"2026-12-24T14:02:12Z","test":"plain","what":"round 1, the request","got":"23350","ok":true}
+{"at":"2026-12-24T14:02:13Z","test":"plain","what":"round 1, visits in save 3","got":"89","ok":true}
+{"at":"2026-12-24T14:02:15Z","test":"plain","what":"round 1, visits in save 6","got":"309","ok":true}
+{"at":"2026-12-24T14:02:16Z","test":"plain","what":"round 1, visits in save 9","got":"535","ok":true}
+{"at":"2026-12-24T14:02:19Z","test":"plain","what":"round 1, visits after replaying from save 3 to 9","got":"535","ok":true}
+{"at":"2026-12-24T14:02:49Z","test":"plain","what":"round 2, the request","got":"24533","ok":true}
+{"at":"2026-12-24T14:02:50Z","test":"plain","what":"round 2, visits in save 3","got":"79","ok":true}
+{"at":"2026-12-24T14:02:52Z","test":"plain","what":"round 2, visits in save 6","got":"275","ok":true}
+{"at":"2026-12-24T14:02:54Z","test":"plain","what":"round 2, visits in save 9","got":"470","ok":true}
+{"at":"2026-12-24T14:02:57Z","test":"plain","what":"round 2, visits after replaying from save 3 to 9","got":"470","ok":true}
+{"at":"2026-12-24T14:03:20Z","test":"plain","what":"round 3, the request","got":"25900","ok":true}
+{"at":"2026-12-24T14:03:21Z","test":"plain","what":"round 3, visits in save 3","got":"92","ok":true}
+{"at":"2026-12-24T14:03:23Z","test":"plain","what":"round 3, visits in save 6","got":"312","ok":true}
+{"at":"2026-12-24T14:03:24Z","test":"plain","what":"round 3, visits in save 9","got":"530","ok":true}
+{"at":"2026-12-24T14:03:27Z","test":"plain","what":"round 3, visits after replaying from save 3 to 9","got":"530","ok":true}
+{"at":"2026-12-24T14:03:50Z","test":"plain","what":"round 4, the request","got":"26704","ok":true}
+{"at":"2026-12-24T14:03:51Z","test":"plain","what":"round 4, visits in save 3","got":"107","ok":true}
+{"at":"2026-12-24T14:03:52Z","test":"plain","what":"round 4, visits in save 6","got":"306","ok":true}
+{"at":"2026-12-24T14:03:54Z","test":"plain","what":"round 4, visits in save 9","got":"538","ok":true}
+{"at":"2026-12-24T14:03:57Z","test":"plain","what":"round 4, visits after replaying from save 3 to 9","got":"538","ok":true}
+{"at":"2026-12-24T14:04:30Z","test":"plain","what":"round 5, the request","got":"28081","ok":true}
+{"at":"2026-12-24T14:04:30Z","test":"plain","what":"round 5, visits in save 3","got":"103","ok":true}
+{"at":"2026-12-24T14:04:32Z","test":"plain","what":"round 5, visits in save 6","got":"326","ok":true}
+{"at":"2026-12-24T14:04:33Z","test":"plain","what":"round 5, visits in save 9","got":"534","ok":true}
+{"at":"2026-12-24T14:04:35Z","test":"plain","what":"round 5, visits after replaying from save 3 to 9","got":"534","ok":true}
+{"at":"2026-12-24T14:05:00Z","test":"plain","what":"round 6, the request","got":"29011","ok":true}
+{"at":"2026-12-24T14:05:00Z","test":"plain","what":"round 6, visits in save 3","got":"99","ok":true}
+{"at":"2026-12-24T14:05:02Z","test":"plain","what":"round 6, visits in save 6","got":"300","ok":true}
+{"at":"2026-12-24T14:05:03Z","test":"plain","what":"round 6, visits in save 9","got":"502","ok":true}
+{"at":"2026-12-24T14:05:05Z","test":"plain","what":"round 6, visits after replaying from save 3 to 9","got":"502","ok":true}
+{"at":"2026-12-24T14:05:40Z","test":"plain","what":"round 7, the request","got":"30181","ok":true}
+{"at":"2026-12-24T14:05:41Z","test":"plain","what":"round 7, visits in save 3","got":"103","ok":true}
+{"at":"2026-12-24T14:05:42Z","test":"plain","what":"round 7, visits in save 6","got":"311","ok":true}
+{"at":"2026-12-24T14:05:44Z","test":"plain","what":"round 7, visits in save 9","got":"515","ok":true}
+{"at":"2026-12-24T14:05:46Z","test":"plain","what":"round 7, visits after replaying from save 3 to 9","got":"515","ok":true}
+{"at":"2026-12-24T14:06:14Z","test":"plain","what":"round 8, the request","got":"31129","ok":true}
+{"at":"2026-12-24T14:06:14Z","test":"plain","what":"round 8, visits in save 3","got":"75","ok":true}
+{"at":"2026-12-24T14:06:16Z","test":"plain","what":"round 8, visits in save 6","got":"264","ok":true}
+{"at":"2026-12-24T14:06:17Z","test":"plain","what":"round 8, visits in save 9","got":"454","ok":true}
+{"at":"2026-12-24T14:06:20Z","test":"plain","what":"round 8, visits after replaying from save 3 to 9","got":"454","ok":true}
+{"at":"2026-12-24T14:06:45Z","test":"plain","what":"round 9, the request","got":"32274","ok":true}
+{"at":"2026-12-24T14:06:46Z","test":"plain","what":"round 9, visits in save 3","got":"75","ok":true}
+{"at":"2026-12-24T14:06:48Z","test":"plain","what":"round 9, visits in save 6","got":"266","ok":true}
+{"at":"2026-12-24T14:06:49Z","test":"plain","what":"round 9, visits in save 9","got":"461","ok":true}
+{"at":"2026-12-24T14:06:52Z","test":"plain","what":"round 9, visits after replaying from save 3 to 9","got":"461","ok":true}
+{"at":"2026-12-24T14:07:25Z","test":"plain","what":"round 10, the request","got":"33464","ok":true}
+{"at":"2026-12-24T14:07:25Z","test":"plain","what":"round 10, visits in save 3","got":"109","ok":true}
+{"at":"2026-12-24T14:07:27Z","test":"plain","what":"round 10, visits in save 6","got":"322","ok":true}
+{"at":"2026-12-24T14:07:28Z","test":"plain","what":"round 10, visits in save 9","got":"529","ok":true}
+{"at":"2026-12-24T14:07:31Z","test":"plain","what":"round 10, visits after replaying from save 3 to 9","got":"529","ok":true}
+{"at":"2026-12-24T14:07:31Z","test":"plain","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T14:07:32Z","test":"plain","batch":1,"exit":0,"seconds":352,"mains":0,"code":"baa64d1"}
+{"at":"2026-12-24T14:08:03Z","test":"plain","what":"round 1, the request","got":"34383","ok":true}
+{"at":"2026-12-24T14:08:03Z","test":"plain","what":"round 1, visits in save 3","got":"104","ok":true}
+{"at":"2026-12-24T14:08:05Z","test":"plain","what":"round 1, visits in save 6","got":"306","ok":true}
+{"at":"2026-12-24T14:08:06Z","test":"plain","what":"round 1, visits in save 9","got":"518","ok":true}
+{"at":"2026-12-24T14:08:08Z","test":"plain","what":"round 1, visits after replaying from save 3 to 9","got":"518","ok":true}
+{"at":"2026-12-24T14:08:33Z","test":"plain","what":"round 2, the request","got":"35449","ok":true}
+{"at":"2026-12-24T14:08:33Z","test":"plain","what":"round 2, visits in save 3","got":"107","ok":true}
+{"at":"2026-12-24T14:08:35Z","test":"plain","what":"round 2, visits in save 6","got":"310","ok":true}
+{"at":"2026-12-24T14:08:36Z","test":"plain","what":"round 2, visits in save 9","got":"514","ok":true}
+{"at":"2026-12-24T14:08:38Z","test":"plain","what":"round 2, visits after replaying from save 3 to 9","got":"514","ok":true}
+{"at":"2026-12-24T14:09:07Z","test":"plain","what":"round 3, the request","got":"36664","ok":true}
+{"at":"2026-12-24T14:09:08Z","test":"plain","what":"round 3, visits in save 3","got":"82","ok":true}
+{"at":"2026-12-24T14:09:09Z","test":"plain","what":"round 3, visits in save 6","got":"289","ok":true}
+{"at":"2026-12-24T14:09:11Z","test":"plain","what":"round 3, visits in save 9","got":"496","ok":true}
+{"at":"2026-12-24T14:09:13Z","test":"plain","what":"round 3, visits after replaying from save 3 to 9","got":"496","ok":true}
+{"at":"2026-12-24T14:09:44Z","test":"plain","what":"round 4, the request","got":"37695","ok":true}
+{"at":"2026-12-24T14:09:44Z","test":"plain","what":"round 4, visits in save 3","got":"116","ok":true}
+{"at":"2026-12-24T14:09:46Z","test":"plain","what":"round 4, visits in save 6","got":"312","ok":true}
+{"at":"2026-12-24T14:09:47Z","test":"plain","what":"round 4, visits in save 9","got":"516","ok":true}
+{"at":"2026-12-24T14:09:49Z","test":"plain","what":"round 4, visits after replaying from save 3 to 9","got":"516","ok":true}
+{"at":"2026-12-24T14:10:20Z","test":"plain","what":"round 5, the request","got":"38640","ok":true}
+{"at":"2026-12-24T14:10:21Z","test":"plain","what":"round 5, visits in save 3","got":"91","ok":true}
+{"at":"2026-12-24T14:10:22Z","test":"plain","what":"round 5, visits in save 6","got":"293","ok":true}
+{"at":"2026-12-24T14:10:23Z","test":"plain","what":"round 5, visits in save 9","got":"507","ok":true}
+{"at":"2026-12-24T14:10:25Z","test":"plain","what":"round 5, visits after replaying from save 3 to 9","got":"507","ok":true}
+{"at":"2026-12-24T14:10:50Z","test":"plain","what":"round 6, the request","got":"39998","ok":true}
+{"at":"2026-12-24T14:10:51Z","test":"plain","what":"round 6, visits in save 3","got":"91","ok":true}
+{"at":"2026-12-24T14:10:52Z","test":"plain","what":"round 6, visits in save 6","got":"295","ok":true}
+{"at":"2026-12-24T14:10:53Z","test":"plain","what":"round 6, visits in save 9","got":"500","ok":true}
+{"at":"2026-12-24T14:10:56Z","test":"plain","what":"round 6, visits after replaying from save 3 to 9","got":"500","ok":true}
+{"at":"2026-12-24T14:11:20Z","test":"plain","what":"round 7, the request","got":"40864","ok":true}
+{"at":"2026-12-24T14:11:20Z","test":"plain","what":"round 7, visits in save 3","got":"97","ok":true}
+{"at":"2026-12-24T14:11:22Z","test":"plain","what":"round 7, visits in save 6","got":"306","ok":true}
+{"at":"2026-12-24T14:11:23Z","test":"plain","what":"round 7, visits in save 9","got":"513","ok":true}
+{"at":"2026-12-24T14:11:25Z","test":"plain","what":"round 7, visits after replaying from save 3 to 9","got":"513","ok":true}
+{"at":"2026-12-24T14:11:51Z","test":"plain","what":"round 8, the request","got":"41865","ok":true}
+{"at":"2026-12-24T14:11:52Z","test":"plain","what":"round 8, visits in save 3","got":"100","ok":true}
+{"at":"2026-12-24T14:11:53Z","test":"plain","what":"round 8, visits in save 6","got":"297","ok":true}
+{"at":"2026-12-24T14:11:55Z","test":"plain","what":"round 8, visits in save 9","got":"504","ok":true}
+{"at":"2026-12-24T14:11:57Z","test":"plain","what":"round 8, visits after replaying from save 3 to 9","got":"504","ok":true}
+{"at":"2026-12-24T14:12:26Z","test":"plain","what":"round 9, the request","got":"43208","ok":true}
+{"at":"2026-12-24T14:12:27Z","test":"plain","what":"round 9, visits in save 3","got":"111","ok":true}
+{"at":"2026-12-24T14:12:28Z","test":"plain","what":"round 9, visits in save 6","got":"310","ok":true}
+{"at":"2026-12-24T14:12:29Z","test":"plain","what":"round 9, visits in save 9","got":"523","ok":true}
+{"at":"2026-12-24T14:12:32Z","test":"plain","what":"round 9, visits after replaying from save 3 to 9","got":"523","ok":true}
+{"at":"2026-12-24T14:12:54Z","test":"plain","what":"round 10, the request","got":"44232","ok":true}
+{"at":"2026-12-24T14:12:55Z","test":"plain","what":"round 10, visits in save 3","got":"100","ok":true}
+{"at":"2026-12-24T14:12:56Z","test":"plain","what":"round 10, visits in save 6","got":"296","ok":true}
+{"at":"2026-12-24T14:12:57Z","test":"plain","what":"round 10, visits in save 9","got":"508","ok":true}
+{"at":"2026-12-24T14:13:00Z","test":"plain","what":"round 10, visits after replaying from save 3 to 9","got":"508","ok":true}
+{"at":"2026-12-24T14:13:00Z","test":"plain","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T14:13:01Z","test":"plain","batch":2,"exit":0,"seconds":325,"mains":0,"code":"baa64d1"}
+{"at":"2026-12-24T14:13:38Z","test":"plain","what":"round 1, the request","got":"45280","ok":true}
+{"at":"2026-12-24T14:13:38Z","test":"plain","what":"round 1, visits in save 3","got":"99","ok":true}
+{"at":"2026-12-24T14:13:40Z","test":"plain","what":"round 1, visits in save 6","got":"283","ok":true}
+{"at":"2026-12-24T14:13:41Z","test":"plain","what":"round 1, visits in save 9","got":"488","ok":true}
+{"at":"2026-12-24T14:13:43Z","test":"plain","what":"round 1, visits after replaying from save 3 to 9","got":"488","ok":true}
+{"at":"2026-12-24T14:14:13Z","test":"plain","what":"round 2, the request","got":"46468","ok":true}
+{"at":"2026-12-24T14:14:14Z","test":"plain","what":"round 2, visits in save 3","got":"105","ok":true}
+{"at":"2026-12-24T14:14:15Z","test":"plain","what":"round 2, visits in save 6","got":"318","ok":true}
+{"at":"2026-12-24T14:14:17Z","test":"plain","what":"round 2, visits in save 9","got":"532","ok":true}
+{"at":"2026-12-24T14:14:19Z","test":"plain","what":"round 2, visits after replaying from save 3 to 9","got":"532","ok":true}
+{"at":"2026-12-24T14:14:50Z","test":"plain","what":"round 3, the request","got":"47686","ok":true}
+{"at":"2026-12-24T14:14:51Z","test":"plain","what":"round 3, visits in save 3","got":"106","ok":true}
+{"at":"2026-12-24T14:14:52Z","test":"plain","what":"round 3, visits in save 6","got":"313","ok":true}
+{"at":"2026-12-24T14:14:54Z","test":"plain","what":"round 3, visits in save 9","got":"519","ok":true}
+{"at":"2026-12-24T14:14:56Z","test":"plain","what":"round 3, visits after replaying from save 3 to 9","got":"519","ok":true}
+{"at":"2026-12-24T14:15:18Z","test":"plain","what":"round 4, the request","got":"48575","ok":true}
+{"at":"2026-12-24T14:15:18Z","test":"plain","what":"round 4, visits in save 3","got":"94","ok":true}
+{"at":"2026-12-24T14:15:20Z","test":"plain","what":"round 4, visits in save 6","got":"302","ok":true}
+{"at":"2026-12-24T14:15:21Z","test":"plain","what":"round 4, visits in save 9","got":"505","ok":true}
+{"at":"2026-12-24T14:15:23Z","test":"plain","what":"round 4, visits after replaying from save 3 to 9","got":"505","ok":true}
+{"at":"2026-12-24T14:15:50Z","test":"plain","what":"round 5, the request","got":"49811","ok":true}
+{"at":"2026-12-24T14:15:51Z","test":"plain","what":"round 5, visits in save 3","got":"115","ok":true}
+{"at":"2026-12-24T14:15:52Z","test":"plain","what":"round 5, visits in save 6","got":"316","ok":true}
+{"at":"2026-12-24T14:15:54Z","test":"plain","what":"round 5, visits in save 9","got":"520","ok":true}
+{"at":"2026-12-24T14:15:56Z","test":"plain","what":"round 5, visits after replaying from save 3 to 9","got":"520","ok":true}
+{"at":"2026-12-24T14:16:19Z","test":"plain","what":"round 6, the request","got":"50733","ok":true}
+{"at":"2026-12-24T14:16:19Z","test":"plain","what":"round 6, visits in save 3","got":"95","ok":true}
+{"at":"2026-12-24T14:16:21Z","test":"plain","what":"round 6, visits in save 6","got":"304","ok":true}
+{"at":"2026-12-24T14:16:22Z","test":"plain","what":"round 6, visits in save 9","got":"508","ok":true}
+{"at":"2026-12-24T14:16:24Z","test":"plain","what":"round 6, visits after replaying from save 3 to 9","got":"508","ok":true}
+{"at":"2026-12-24T14:16:51Z","test":"plain","what":"round 7, the request","got":"51629","ok":true}
+{"at":"2026-12-24T14:16:52Z","test":"plain","what":"round 7, visits in save 3","got":"100","ok":true}
+{"at":"2026-12-24T14:16:53Z","test":"plain","what":"round 7, visits in save 6","got":"301","ok":true}
+{"at":"2026-12-24T14:16:54Z","test":"plain","what":"round 7, visits in save 9","got":"507","ok":true}
+{"at":"2026-12-24T14:16:57Z","test":"plain","what":"round 7, visits after replaying from save 3 to 9","got":"507","ok":true}
+{"at":"2026-12-24T14:17:32Z","test":"plain","what":"round 8, the request","got":"52789","ok":true}
+{"at":"2026-12-24T14:17:33Z","test":"plain","what":"round 8, visits in save 3","got":"97","ok":true}
+{"at":"2026-12-24T14:17:34Z","test":"plain","what":"round 8, visits in save 6","got":"310","ok":true}
+{"at":"2026-12-24T14:17:35Z","test":"plain","what":"round 8, visits in save 9","got":"517","ok":true}
+{"at":"2026-12-24T14:17:38Z","test":"plain","what":"round 8, visits after replaying from save 3 to 9","got":"517","ok":true}
+{"at":"2026-12-24T14:18:05Z","test":"plain","what":"round 9, the request","got":"54041","ok":true}
+{"at":"2026-12-24T14:18:06Z","test":"plain","what":"round 9, visits in save 3","got":"96","ok":true}
+{"at":"2026-12-24T14:18:07Z","test":"plain","what":"round 9, visits in save 6","got":"302","ok":true}
+{"at":"2026-12-24T14:18:09Z","test":"plain","what":"round 9, visits in save 9","got":"508","ok":true}
+{"at":"2026-12-24T14:18:11Z","test":"plain","what":"round 9, visits after replaying from save 3 to 9","got":"508","ok":true}
+{"at":"2026-12-24T14:18:32Z","test":"plain","what":"round 10, the request","got":"54926","ok":true}
+{"at":"2026-12-24T14:18:32Z","test":"plain","what":"round 10, visits in save 3","got":"101","ok":true}
+{"at":"2026-12-24T14:18:33Z","test":"plain","what":"round 10, visits in save 6","got":"308","ok":true}
+{"at":"2026-12-24T14:18:34Z","test":"plain","what":"round 10, visits in save 9","got":"508","ok":true}
+{"at":"2026-12-24T14:18:35Z","test":"plain","what":"round 10, visits after replaying from save 3 to 9","got":"508","ok":true}
+{"at":"2026-12-24T14:18:35Z","test":"plain","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T14:18:35Z","test":"plain","batch":3,"exit":0,"seconds":330,"mains":1,"code":"baa64d1"}
+{"at":"2026-12-24T14:18:56Z","test":"plain","what":"round 1, the request","got":"56093","ok":true}
+{"at":"2026-12-24T14:18:56Z","test":"plain","what":"round 1, visits in save 3","got":"141","ok":true}
+{"at":"2026-12-24T14:18:57Z","test":"plain","what":"round 1, visits in save 6","got":"386","ok":true}
+{"at":"2026-12-24T14:18:58Z","test":"plain","what":"round 1, visits in save 9","got":"635","ok":true}
+{"at":"2026-12-24T14:18:59Z","test":"plain","what":"round 1, visits after replaying from save 3 to 9","got":"635","ok":true}
+{"at":"2026-12-24T14:19:17Z","test":"plain","what":"round 2, the request","got":"57696","ok":true}
+{"at":"2026-12-24T14:19:18Z","test":"plain","what":"round 2, visits in save 3","got":"144","ok":true}
+{"at":"2026-12-24T14:19:19Z","test":"plain","what":"round 2, visits in save 6","got":"393","ok":true}
+{"at":"2026-12-24T14:19:19Z","test":"plain","what":"round 2, visits in save 9","got":"637","ok":true}
+{"at":"2026-12-24T14:19:20Z","test":"plain","what":"round 2, visits after replaying from save 3 to 9","got":"637","ok":true}
+{"at":"2026-12-24T14:19:39Z","test":"plain","what":"round 3, the request","got":"58674","ok":true}
+{"at":"2026-12-24T14:19:39Z","test":"plain","what":"round 3, visits in save 3","got":"147","ok":true}
+{"at":"2026-12-24T14:19:40Z","test":"plain","what":"round 3, visits in save 6","got":"390","ok":true}
+{"at":"2026-12-24T14:19:40Z","test":"plain","what":"round 3, visits in save 9","got":"640","ok":true}
+{"at":"2026-12-24T14:19:42Z","test":"plain","what":"round 3, visits after replaying from save 3 to 9","got":"640","ok":true}
+{"at":"2026-12-24T14:19:59Z","test":"plain","what":"round 4, the request","got":"59741","ok":true}
+{"at":"2026-12-24T14:20:00Z","test":"plain","what":"round 4, visits in save 3","got":"144","ok":true}
+{"at":"2026-12-24T14:20:01Z","test":"plain","what":"round 4, visits in save 6","got":"390","ok":true}
+{"at":"2026-12-24T14:20:01Z","test":"plain","what":"round 4, visits in save 9","got":"644","ok":true}
+{"at":"2026-12-24T14:20:03Z","test":"plain","what":"round 4, visits after replaying from save 3 to 9","got":"644","ok":true}
+{"at":"2026-12-24T14:20:21Z","test":"plain","what":"round 5, the request","got":"61354","ok":true}
+{"at":"2026-12-24T14:20:22Z","test":"plain","what":"round 5, visits in save 3","got":"147","ok":true}
+{"at":"2026-12-24T14:20:22Z","test":"plain","what":"round 5, visits in save 6","got":"383","ok":true}
+{"at":"2026-12-24T14:20:23Z","test":"plain","what":"round 5, visits in save 9","got":"623","ok":true}
+{"at":"2026-12-24T14:20:24Z","test":"plain","what":"round 5, visits after replaying from save 3 to 9","got":"623","ok":true}
+{"at":"2026-12-24T14:20:45Z","test":"plain","what":"round 6, the request","got":"62525","ok":true}
+{"at":"2026-12-24T14:20:45Z","test":"plain","what":"round 6, visits in save 3","got":"144","ok":true}
+{"at":"2026-12-24T14:20:46Z","test":"plain","what":"round 6, visits in save 6","got":"391","ok":true}
+{"at":"2026-12-24T14:20:47Z","test":"plain","what":"round 6, visits in save 9","got":"647","ok":true}
+{"at":"2026-12-24T14:20:48Z","test":"plain","what":"round 6, visits after replaying from save 3 to 9","got":"647","ok":true}
+{"at":"2026-12-24T14:21:08Z","test":"plain","what":"round 7, the request","got":"63728","ok":true}
+{"at":"2026-12-24T14:21:08Z","test":"plain","what":"round 7, visits in save 3","got":"148","ok":true}
+{"at":"2026-12-24T14:21:09Z","test":"plain","what":"round 7, visits in save 6","got":"390","ok":true}
+{"at":"2026-12-24T14:21:10Z","test":"plain","what":"round 7, visits in save 9","got":"645","ok":true}
+{"at":"2026-12-24T14:21:11Z","test":"plain","what":"round 7, visits after replaying from save 3 to 9","got":"645","ok":true}
+{"at":"2026-12-24T14:21:30Z","test":"plain","what":"round 8, the request","got":"64719","ok":true}
+{"at":"2026-12-24T14:21:30Z","test":"plain","what":"round 8, visits in save 3","got":"156","ok":true}
+{"at":"2026-12-24T14:21:31Z","test":"plain","what":"round 8, visits in save 6","got":"409","ok":true}
+{"at":"2026-12-24T14:21:32Z","test":"plain","what":"round 8, visits in save 9","got":"651","ok":true}
+{"at":"2026-12-24T14:21:33Z","test":"plain","what":"round 8, visits after replaying from save 3 to 9","got":"651","ok":true}
+{"at":"2026-12-24T14:21:52Z","test":"plain","what":"round 9, the request","got":"66276","ok":true}
+{"at":"2026-12-24T14:21:52Z","test":"plain","what":"round 9, visits in save 3","got":"143","ok":true}
+{"at":"2026-12-24T14:21:53Z","test":"plain","what":"round 9, visits in save 6","got":"384","ok":true}
+{"at":"2026-12-24T14:21:54Z","test":"plain","what":"round 9, visits in save 9","got":"629","ok":true}
+{"at":"2026-12-24T14:21:55Z","test":"plain","what":"round 9, visits after replaying from save 3 to 9","got":"629","ok":true}
+{"at":"2026-12-24T14:22:15Z","test":"plain","what":"round 10, the request","got":"67321","ok":true}
+{"at":"2026-12-24T14:22:15Z","test":"plain","what":"round 10, visits in save 3","got":"154","ok":true}
+{"at":"2026-12-24T14:22:16Z","test":"plain","what":"round 10, visits in save 6","got":"390","ok":true}
+{"at":"2026-12-24T14:22:17Z","test":"plain","what":"round 10, visits in save 9","got":"646","ok":true}
+{"at":"2026-12-24T14:22:18Z","test":"plain","what":"round 10, visits after replaying from save 3 to 9","got":"646","ok":true}
+{"at":"2026-12-24T14:22:18Z","test":"plain","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T14:22:18Z","test":"plain","batch":4,"exit":0,"seconds":220,"mains":1,"code":"baa64d1"}
+{"at":"2026-12-24T14:22:40Z","test":"plain","what":"round 1, the request","got":"68759","ok":true}
+{"at":"2026-12-24T14:22:40Z","test":"plain","what":"round 1, visits in save 3","got":"141","ok":true}
+{"at":"2026-12-24T14:22:41Z","test":"plain","what":"round 1, visits in save 6","got":"385","ok":true}
+{"at":"2026-12-24T14:22:42Z","test":"plain","what":"round 1, visits in save 9","got":"629","ok":true}
+{"at":"2026-12-24T14:22:43Z","test":"plain","what":"round 1, visits after replaying from save 3 to 9","got":"629","ok":true}
+{"at":"2026-12-24T14:23:01Z","test":"plain","what":"round 2, the request","got":"69833","ok":true}
+{"at":"2026-12-24T14:23:02Z","test":"plain","what":"round 2, visits in save 3","got":"143","ok":true}
+{"at":"2026-12-24T14:23:03Z","test":"plain","what":"round 2, visits in save 6","got":"387","ok":true}
+{"at":"2026-12-24T14:23:03Z","test":"plain","what":"round 2, visits in save 9","got":"633","ok":true}
+{"at":"2026-12-24T14:23:04Z","test":"plain","what":"round 2, visits after replaying from save 3 to 9","got":"633","ok":true}
+{"at":"2026-12-24T14:23:24Z","test":"plain","what":"round 3, the request","got":"71088","ok":true}
+{"at":"2026-12-24T14:23:24Z","test":"plain","what":"round 3, visits in save 3","got":"148","ok":true}
+{"at":"2026-12-24T14:23:25Z","test":"plain","what":"round 3, visits in save 6","got":"394","ok":true}
+{"at":"2026-12-24T14:23:26Z","test":"plain","what":"round 3, visits in save 9","got":"642","ok":true}
+{"at":"2026-12-24T14:23:27Z","test":"plain","what":"round 3, visits after replaying from save 3 to 9","got":"642","ok":true}
+{"at":"2026-12-24T14:23:45Z","test":"plain","what":"round 4, the request","got":"72376","ok":true}
+{"at":"2026-12-24T14:23:45Z","test":"plain","what":"round 4, visits in save 3","got":"148","ok":true}
+{"at":"2026-12-24T14:23:46Z","test":"plain","what":"round 4, visits in save 6","got":"384","ok":true}
+{"at":"2026-12-24T14:23:47Z","test":"plain","what":"round 4, visits in save 9","got":"624","ok":true}
+{"at":"2026-12-24T14:23:48Z","test":"plain","what":"round 4, visits after replaying from save 3 to 9","got":"624","ok":true}
+{"at":"2026-12-24T14:24:05Z","test":"plain","what":"round 5, the request","got":"73582","ok":true}
+{"at":"2026-12-24T14:24:06Z","test":"plain","what":"round 5, visits in save 3","got":"138","ok":true}
+{"at":"2026-12-24T14:24:07Z","test":"plain","what":"round 5, visits in save 6","got":"380","ok":true}
+{"at":"2026-12-24T14:24:07Z","test":"plain","what":"round 5, visits in save 9","got":"628","ok":true}
+{"at":"2026-12-24T14:24:08Z","test":"plain","what":"round 5, visits after replaying from save 3 to 9","got":"628","ok":true}
+{"at":"2026-12-24T14:24:26Z","test":"plain","what":"round 6, the request","got":"74566","ok":true}
+{"at":"2026-12-24T14:24:26Z","test":"plain","what":"round 6, visits in save 3","got":"144","ok":true}
+{"at":"2026-12-24T14:24:27Z","test":"plain","what":"round 6, visits in save 6","got":"395","ok":true}
+{"at":"2026-12-24T14:24:28Z","test":"plain","what":"round 6, visits in save 9","got":"648","ok":true}
+{"at":"2026-12-24T14:24:29Z","test":"plain","what":"round 6, visits after replaying from save 3 to 9","got":"648","ok":true}
+{"at":"2026-12-24T14:24:46Z","test":"plain","what":"round 7, the request","got":"75803","ok":true}
+{"at":"2026-12-24T14:24:46Z","test":"plain","what":"round 7, visits in save 3","got":"143","ok":true}
+{"at":"2026-12-24T14:24:47Z","test":"plain","what":"round 7, visits in save 6","got":"393","ok":true}
+{"at":"2026-12-24T14:24:48Z","test":"plain","what":"round 7, visits in save 9","got":"639","ok":true}
+{"at":"2026-12-24T14:24:49Z","test":"plain","what":"round 7, visits after replaying from save 3 to 9","got":"639","ok":true}
+{"at":"2026-12-24T14:25:08Z","test":"plain","what":"round 8, the request","got":"77091","ok":true}
+{"at":"2026-12-24T14:25:08Z","test":"plain","what":"round 8, visits in save 3","got":"141","ok":true}
+{"at":"2026-12-24T14:25:09Z","test":"plain","what":"round 8, visits in save 6","got":"385","ok":true}
+{"at":"2026-12-24T14:25:09Z","test":"plain","what":"round 8, visits in save 9","got":"633","ok":true}
+{"at":"2026-12-24T14:25:10Z","test":"plain","what":"round 8, visits after replaying from save 3 to 9","got":"633","ok":true}
+{"at":"2026-12-24T14:25:30Z","test":"plain","what":"round 9, the request","got":"78342","ok":true}
+{"at":"2026-12-24T14:25:31Z","test":"plain","what":"round 9, visits in save 3","got":"146","ok":true}
+{"at":"2026-12-24T14:25:32Z","test":"plain","what":"round 9, visits in save 6","got":"390","ok":true}
+{"at":"2026-12-24T14:25:32Z","test":"plain","what":"round 9, visits in save 9","got":"634","ok":true}
+{"at":"2026-12-24T14:25:33Z","test":"plain","what":"round 9, visits after replaying from save 3 to 9","got":"634","ok":true}
+{"at":"2026-12-24T14:25:53Z","test":"plain","what":"round 10, the request","got":"79448","ok":true}
+{"at":"2026-12-24T14:25:54Z","test":"plain","what":"round 10, visits in save 3","got":"156","ok":true}
+{"at":"2026-12-24T14:25:55Z","test":"plain","what":"round 10, visits in save 6","got":"418","ok":true}
+{"at":"2026-12-24T14:25:55Z","test":"plain","what":"round 10, visits in save 9","got":"686","ok":true}
+{"at":"2026-12-24T14:25:57Z","test":"plain","what":"round 10, visits after replaying from save 3 to 9","got":"686","ok":true}
+{"at":"2026-12-24T14:25:57Z","test":"plain","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T14:25:57Z","test":"plain","batch":5,"exit":0,"seconds":216,"mains":1,"code":"baa64d1"}
