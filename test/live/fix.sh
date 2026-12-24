@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Records tinybank through the planted bug and tries four fixes on copies, ROUNDS times with the bug at a
 # random seq. Then applies the one that repairs the code to tinybank itself, and puts the old code back.
-# Usage: fix.sh [ROUNDS]   (2, about 25 s each)
+# Usage: fix.sh [ROUNDS]   (2, about 30 s each)
 set -euo pipefail
 . "$(dirname "$0")/../../scripts/env.sh"
 : "${MACHINE:?run scripts/start-app.sh first}"
@@ -28,6 +28,10 @@ for ((i = 1; i <= ${1:-2}; i++)); do
   "$RHOD" fix --try restart --try 'run=rm -f /data/ledger.json' --try "$BLOCK" --try "$FILE" > "$OUT/fix-$i.txt" 2>&1 || true
   check "round $i, bug at $bug" "BROKEN  (500)  no fix; after seq $bug" "$(grep 'no fix' "$OUT/fix-$i.txt")"
   check "round $i, what works" "/verify holds with: ${BLOCK//[\{\}\"]/?}; $FILE" "$(grep 'holds with' "$OUT/fix-$i.txt")"
+  # What blame suggests, just as it prints it.
+  "$RHOD" blame > "$OUT/blame-$i.txt" 2>&1 || true
+  suggested=$(sed -n "s/^  rhod fix --try '\(block=.*\)'$/\1/p" "$OUT/blame-$i.txt")
+  check "round $i, the suggested fix, $suggested" "holds *; 1 blocked*" "$("$RHOD" fix --try "${suggested:-none}" 2>&1 | grep '^holds')"
   # The bug left account 4 with 137 too much, and the log has it spent later on: right code refuses that.
   check "round $i, few requests refused with the new code" "[0-9]" "$(grep -F "$FILE" "$OUT/fix-$i.txt" | sed -n 's/.*; \([0-9]*\) of .* refused$/\1/p' | grep . || echo 0)"
 done

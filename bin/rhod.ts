@@ -6,9 +6,9 @@ import { blame } from '../src/blame.ts';
 import { close, open, parseTime, resume, saveAt, saveByIndex } from '../src/copies.ts';
 import { record } from '../src/recorder.ts';
 import { savePage, servePage } from '../src/page.ts';
-import { requestsBetween } from '../src/requests.ts';
+import { readRequests, requestsBetween, type LoggedRequest } from '../src/requests.ts';
 import { vx } from '../src/vx.ts';
-import { apply, parseFix, tryFixes, type Fix } from '../src/fix.ts';
+import { apply, parseFix, suggest, tryFixes, type Fix } from '../src/fix.ts';
 import { whatIf } from '../src/whatif.ts';
 import { blameFile, foundFile, readJson, readTimeline, writeJson, type Blamed, type Found, type Save } from '../src/timeline.ts';
 
@@ -138,6 +138,7 @@ async function runBlame(good: string | undefined, bad: string | undefined, sendT
   if (!requests.length) throw new Error(`there are no requests from that time in ${where.log}`);
   console.log(`Replaying seq ${requests[0].seq} to ${requests.at(-1)!.seq} on a copy of save ${row(all, pair.good)} (${time(pair.good.askedAt)}).`);
   const started = performance.now();
+  let after = '';
   const { culprit, answer, replayed } = await blame({ good: pair.good, requests, sendTo, ...where });
   writeJson(blameFile(FILE), { good: pair.good.point, bad: pair.bad.point,
     request: culprit && { seq: culprit.seq, sentAt: culprit.sentAt, body: culprit.body } } as Blamed);
@@ -145,8 +146,22 @@ async function runBlame(good: string | undefined, bad: string | undefined, sendT
     console.log(`\nSeq ${culprit.seq} broke the data, sent at ${time(culprit.sentAt)}:`);
     console.log(`  ${JSON.stringify(culprit.body)}`);
     console.log(`After it, ${where.path} answered ${answer.status} ${answer.text}`);
+    after = suggestion(culprit, where.log, [
+      ...(good !== undefined ? ['--good', good, '--bad', bad!] : []), ...(sendTo !== '/transfer' ? ['--send-to', sendTo] : []),
+      ...(where.path !== SEARCH.path.default ? ['--path', where.path] : []), ...(String(where.port) !== SEARCH.port.default ? ['--port', String(where.port)] : []),
+      ...(where.log !== LOG ? ['--log', where.log] : [])]);
   } else console.log('\nNo request broke the data: the copy was healthy after every one.');
-  console.log(`Replayed ${replayed} of ${requests.length} requests in ${secondsSince(started)}.`);
+  console.log(`Replayed ${replayed} of ${requests.length} requests in ${secondsSince(started)}.${after}`);
+}
+
+/** A fix to try next. Nothing is tried or changed here. */
+function suggestion(culprit: LoggedRequest, log: string, options: string[]): string {
+  const pattern = suggest(culprit, readRequests(log));
+  const quote = (word: string) => /^[\w./:=-]+$/.test(word) ? word : `'${word.replaceAll("'", "'\\''")}'`;
+  const command = (fix: string) => `  rhod fix --try ${quote(fix)}${options.map((o) => ` ${quote(o)}`).join('')}`;
+  return pattern
+    ? `\n\nSuggested fix, to try on a copy: keep requests like it out until the code is right. No other in the log is.\n${command(`block=${JSON.stringify(pattern)}`)}`
+    : `\n\nOther requests just like it did no harm, so keeping it out is no fix. Suggested instead, on a copy: a corrected program.\n${command('file=HERE:/PATH/IN/THE/MACHINE')}`;
 }
 
 async function runFix(fixes: Fix[], good: string | undefined, bad: string | undefined, sendTo: string, where: Where) {

@@ -63,3 +63,12 @@ test('apply shows the change and makes it only when the name is typed in a termi
   assert.match(text, /Applied to bank/);
   assert.match(calls(), /machine fs write mch_1 \/app\/x\.js .*\nmachine stop mch_1 --wait\nmachine start mch_1 --wait\n/);
 });
+
+test('suggests keeping out what only the bad request has', async () => {
+  const { suggest } = await import('../src/fix.ts');
+  const log = [{ from: 1, amount: 137 }, { from: 4, amount: 5 }, { from: 4, amount: 137 }, { from: 2, amount: 9 }].map((b, i) => ({ seq: i + 1, sentAt: 0, body: { seq: i + 1, ...b } }));
+  assert.deepEqual(suggest(log[2], log), { from: 4, amount: 137 }); // neither alone is enough
+  assert.deepEqual(suggest(log[3], log), { from: 2 });
+  const same = [1, 2].map((seq) => ({ seq, sentAt: 0, body: { seq, command: ['READ'] } }));
+  assert.equal(suggest(same[1], same), null);
+});

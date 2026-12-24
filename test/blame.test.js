@@ -67,6 +67,7 @@ test('names the request after a bisect, wherever it is between two saves', async
     assert.equal(code, 0, text);
     assert.match(text, new RegExp(`Seq ${bug} broke the data, sent at 2026-12-22 14:00:${bug - 1}.000`));
     assert.match(text, new RegExp(`"seq":${bug},"from":4,"to":2,"amount":${99 + bug}}`));
+    assert.match(text, new RegExp(`Suggested fix, .*\\n  rhod fix --try 'block={"amount":${99 + bug}}' --port \\d+ --log \\S+requests\\.jsonl\\n$`));
     // starts 2 s before the save (seq 9), and one more; in order; stops at the culprit
     assert.deepEqual(received, Array.from({ length: bug - 7 }, (_, i) => i + 8));
   }

@@ -49,6 +49,21 @@ async function put(fix: Fix, id: string) {
   if (fix.kind === 'file' || fix.kind === 'restart') await restart(id);
 }
 
+/** What sets the request that broke the data apart from every other one in the log: the fewest of its fields that no other
+ *  request has with the same values. Null when others were just like it. A guess from the log, for a person to try. */
+export function suggest(culprit: LoggedRequest, all: LoggedRequest[]): Record<string, unknown> | null {
+  const { body } = culprit;
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
+  const fields = Object.entries(body).filter(([k]) => k !== 'seq').slice(0, 10); // seq is another in every request
+  const others = all.filter((r) => r.seq !== culprit.seq);
+  const sets = Array.from({ length: 2 ** fields.length - 1 }, (_, i) => fields.filter((_, f) => (i + 1) & (1 << f))).sort((a, b) => a.length - b.length);
+  for (const set of sets) {
+    const pattern = Object.fromEntries(set);
+    if (!others.some((r) => blocks({ kind: 'block', text: '', pattern }, r.body))) return pattern;
+  }
+  return null;
+}
+
 export type Tried = { fix: Fix | null; brokeAt: LoggedRequest | null; status: number; refused: number; blocked: number; sent: number };
 export type TryOptions = { fixes: Fix[]; good: Save; requests: LoggedRequest[]; path: string; sendTo: string; port: number; stop: AbortSignal; onTried: (t: Tried) => void };
 
