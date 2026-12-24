@@ -23,7 +23,9 @@ for ((i = 1; i <= ${1:-1}; i++)); do
   check "round $i, one machine, full disk" '*healthy*requests refused' "$(grep '^full disk' "$OUT/one-$i.txt")"
   "$ROOT/scripts/split-bank.sh" start >/dev/null 2>&1
   hunt "two-$i" "$(sed -n 's/^APP=//p' "$ROOT/run/split.env")" splitbank splitbank-db
-  check "round $i, two machines" '/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db' "$(tail -1 "$OUT/two-$i.txt")"
+  # At times losing its network breaks it too: when the answer to a transfer is lost, the app gives that transfer up, and the
+  # database has it. Not planted; it depends on the moment.
+  check "round $i, two machines" '/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db?(; no network for 3 s, splitbank)' "$(tail -1 "$OUT/two-$i.txt")"
 done
 check "copies left" 0 "$(vx --json machine list | jq '[.machines[] | select(.name | startswith("rhod-copy-"))] | length')"
 exit $fails

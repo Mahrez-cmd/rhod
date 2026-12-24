@@ -50,6 +50,8 @@ export async function whatIf({ save, requests, path, sendTo, port, stop, onOutco
       // A third of the way in, while the rest go on arriving.
       if (i === Math.floor(requests.length / 3) && machine >= 0) {
         happening = FAULTS[fault](ids[machine]).catch((e) => fail(new Error(`could not cause "${fault}": ${e.message}`)));
+        // Filling the disk can take longer than the rest of the requests, which would then all find room.
+        if (fault === 'full disk') await Promise.race([failed, happening]);
       }
       const { status } = await Promise.race([failed, ask(sendTo, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(request.body) }, TRY_MS)]);
       if (status !== 200) refused++;
