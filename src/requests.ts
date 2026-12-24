@@ -52,7 +52,12 @@ export function requestsBetween(log: string, good: Save, bad: Save | null, margi
   if (all.some((r) => r.sent)) {
     if (good.holds === undefined) return [];
     const some = all.filter((r) => r.seq > good.holds! && (bad?.holds !== undefined ? r.seq <= bad.holds : r.sentAt <= until));
+    // Every request has the next number, also one that could not be written down.
+    const there = new Set(some.map((r) => r.seq)), newest = bad?.holds ?? Math.max(good.holds, ...there);
+    let missing = 0;
+    for (let n = good.holds + 1; n <= newest; n++) if (!there.has(n)) missing++;
     if (some.some((r) => r.sent!.method === LOST)) console.error('warning: rhod record was not running all the time between these saves, so requests may be missing');
+    if (missing) console.error(`warning: ${missing} of the ${newest - good.holds} requests between these saves ${missing === 1 ? 'is' : 'are'} missing in the recording: not written down, as when the disk is full, or cut off by the client. So this replay is not all that happened`);
     const name = (n: number) => { const r = all.find((x) => x.seq === n)?.sent; return `${n}${r ? ` (${r.method} ${r.url})` : ''}`; };
     if (good.open?.length) console.error(`warning: still being answered when this save was made, so it may hold only part of what they did, and they are not sent again: ${good.open.map(name).join(', ')}`);
     const unanswered = some.filter((r) => r.sent!.method !== LOST && r.status == null);

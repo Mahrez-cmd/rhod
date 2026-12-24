@@ -16,6 +16,7 @@ const ERRORS_KEPT = 3; // error saves that outlive --keep, each with the save be
 // memory below it, 64 at most, and layers with a name are not merged (github.com/boxd-sh/virtax/issues/1935).
 // The last three are for saves on an error.
 const MOST_SAVES = Number(process.env.RHOD_MOST_SAVES ?? 60);
+const ROOM_FOR_COPIES = 2 * 1024 ** 3; // of storage, left when recording stops, so that what is recorded can still be searched
 const READY_LIMIT = Number(process.env.RHOD_READY_LIMIT_MS ?? 30_000);
 const HOLD_LIMIT = Math.min(5000, READY_LIMIT); // the same, while the proxy keeps requests waiting, or the machines stand still
 
@@ -34,13 +35,24 @@ export async function record({ machines, everyMs, keep, file, stop, proxy }: Rec
     if (ids.includes(id)) throw new Error(`${name} is given twice`);
     ids.push(id);
   }
+  // The output may go to a file on a disk that is full. Nobody can be told then, but the app must go on.
+  for (const out of [process.stdout, process.stderr]) out.on('error', () => {});
   const unlock = await lock(join(dirname(file), 'recorder.pid'));
   let front: Proxy | undefined, journal: Journal | undefined, guard: Guard | undefined;
   try {
     const prefix = `rhod-${machine}-`;
     let saves = await reconcile(readTimeline(file), ids);
-    const store = () => writeTimeline(file, saves);
-    store();
+    writeTimeline(file, saves);
+    let unwritten = false;
+    const store = () => {
+      try { writeTimeline(file, saves); } catch (e) {
+        if (!unwritten) say(`could not write ${file}, trying again at every save: ${(e as Error).message}`);
+        unwritten = true;
+        return;
+      }
+      if (unwritten) say(`${file} is written again`);
+      unwritten = false;
+    };
     await warnIfTooBig(ids, keep + (proxy ? 2 * ERRORS_KEPT : 0), saves.length);
     say(`saving ${machines.join(' and ')} every ${everyMs / 1000} s, keeping ${keep}; Ctrl-C to stop`);
 
@@ -72,8 +84,9 @@ export async function record({ machines, everyMs, keep, file, stop, proxy }: Rec
       say(`send all requests to http://127.0.0.1:${proxy.listen}, to have them written down for rhod blame, and errors saved`);
     }
 
-    let next = performance.now();
-    while (!stop.aborted) {
+    const tell = () => { const lost = journal?.trouble(); if (lost) say(`warning: ${lost}`); };
+    let next = performance.now(), failure: unknown;
+    try { while (!stop.aborted) {
       await last;
       if (layersOf(saves) >= MOST_SAVES) {
         if (saves.some((s) => s.error && s.askedAt >= began)) {
@@ -84,14 +97,28 @@ export async function record({ machines, everyMs, keep, file, stop, proxy }: Rec
         say(`starting over: virtax takes no more than 63 saves of a running machine, so the ${MOST_SAVES} before are gone`);
       }
       await add();
+      tell();
       if (await tooFull(ids)) break;
       next += everyMs;
       // After a slow save, wait for the next regular moment; no burst to catch up.
       while (next < performance.now()) next += everyMs;
       await sleep(next - performance.now(), undefined, { signal: stop }).catch(() => {});
+    } } catch (e) {
+      if (!front) throw e;
+      failure = e;
+      say(`stopping: ${(e as Error).message}`);
+    }
+    if (front && !stop.aborted) { // the app's clients still come this way
+      await last;
+      journal!.close();
+      say('no more saves, and nothing more is written down, but requests are still passed on to the app, until Ctrl-C');
+      await new Promise((ok) => stop.addEventListener('abort', ok, { once: true }));
     }
     await front?.stop();
     await last;
+    tell();
+    if (unwritten) store();
+    if (failure) throw failure;
     say(`stopped; ${saves.filter((s) => s.status === 'ready').length} saves in ${file}`);
   } finally { await front?.stop(0); journal?.close(); guard?.end(); unlock(); }
 }
@@ -116,8 +143,8 @@ function saveOnError(add: (error: string) => Promise<Save>, gapMs: number, stop:
 /** Asks for a point of each machine. Several are all paused first, and go on only when every point is ready: nothing
  *  that one sent after its own point can be in another's, so together the points are one moment. That a capture is answered does
  *  not do: virtax makes a machine run again before it takes a capture that is still waiting, when it finds both at once. */
-export async function capture(ids: string[], name: string, guard?: Guard): Promise<Pick<Save, 'point' | 'others' | 'spreadMs' | 'heldMs'>> {
-  const point = async (id: string): Promise<string> => (await vx(['machine', 'capture', id, '--name', name, '--label', LABEL])).id;
+export async function capture(ids: string[], name: string, guard?: Guard, limitMs?: number): Promise<Pick<Save, 'point' | 'others' | 'spreadMs' | 'heldMs'>> {
+  const point = async (id: string): Promise<string> => (await vx(['machine', 'capture', id, '--name', name, '--label', LABEL], limitMs)).id;
   if (ids.length === 1) return { point: await point(ids[0]) };
   const began = performance.now();
   let points: string[], spreadMs: number;
@@ -162,7 +189,7 @@ async function take(ids: string[], prefix: string, front?: Proxy, guard?: Guard)
         const { holds, open } = await front.hold();
         Object.assign(save, { holds }, open.length && { open });
       }
-      Object.assign(save, await capture(ids, save.name, guard));
+      Object.assign(save, await capture(ids, save.name, guard, front && HOLD_LIMIT));
     } catch (e) {
       front?.release();
       const notNow = e instanceof VxError && e.code === NOT_NOW;
@@ -286,15 +313,22 @@ async function warnIfTooBig(ids: string[], keep: number, have: number) {
   } catch (e) { say(`could not check the free storage: ${(e as Error).message}`); }
 }
 
+let unknown = 0; // times in a row that the free storage could not be asked
 /** Whether to stop before the pool is so full that the recorded machine stands still. Says why.
  *  The layers of removed saves stay for as long as the machine exists, so a lower --keep alone does not help. */
 async function tooFull(ids: string[]): Promise<boolean> {
   try {
     const [room, memory] = await Promise.all([poolRoom(), memoryOf(ids)]);
-    if (room > 2 * memory) return false;
+    unknown = 0;
+    if (room > Math.max(2 * memory, ROOM_FOR_COPIES)) return false;
     say(`stopping: the storage is almost full (${(Math.max(0, room) / 1e9).toFixed(1)} GB left), and the machine would stand still without any`);
     return true;
-  } catch (e) { say(`could not check the free storage: ${(e as Error).message}`); return false; }
+  } catch (e) {
+    say(`could not check the free storage: ${(e as Error).message}`);
+    if (++unknown < 3) return false;
+    say('stopping: nobody knows how much storage is left, and the machine would stand still without any');
+    return true;
+  }
 }
 
 /** One recorder for a timeline. The file is only for telling which process it is. */

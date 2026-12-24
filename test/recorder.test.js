@@ -148,8 +148,11 @@ test('before virtax takes no more saves it removes all and starts over, but not 
   const q = start('--keep', '3', ...args);
   await until(() => saved(q) >= 1);
   await get('/verify');
-  await until(() => q.exitCode !== null);
-  assert.match(q.text, /stopping: virtax takes no more/);
+  await until(() => /stopping: virtax takes no more[^]*still passed on/.test(q.text));
+  broken.clear();
+  assert.equal((await get('/after')).status, 200, 'its clients are cut off');
+  assert.ok(!fs.readFileSync(path.join(dir, 'run/recorded.jsonl'), 'utf8').includes('/after'));
+  await ctrlC(q);
   assert.ok(timeline().some((s) => s.error));
 });
 
@@ -371,4 +374,73 @@ test('--proxy: a save tells which requests were still being answered, and what i
   assert.equal(status, 501);
   await ctrlC(p);
   await long;
+});
+
+test('--proxy: a full disk keeps no request from the app, and what is missing in the recording is said', async (t) => {
+  const { args, get } = await appBehindProxy(t);
+  // No file may grow over 16 KB, which to the recorder looks like a full disk.
+  running = spawn('bash', ['-c', 'trap "" XFSZ; ulimit -f 16; exec "$0" "$@"', RHOD, 'record', '--machine', 'bank', '--every', '300ms', '--keep', '50', ...args], { env });
+  const p = running;
+  p.text = '';
+  for (const s of [p.stdout, p.stderr]) s.on('data', (d) => { p.text += d; });
+  await until(() => saved(p) >= 1);
+  for (let i = 1; i <= 40; i++) assert.deepEqual(await get(`/pay?n=${i}`, { method: 'POST', body: 'x'.repeat(900) }), { status: 200, app: 'yes', text: `POST /pay?n=${i} ${'x'.repeat(900)}` });
+  const before = saved(p);
+  await until(() => saved(p) >= before + 2);
+  await ctrlC(p);
+  assert.match(p.text, /warning: \d+ requests? passed on but not written down/);
+  const saves = timeline(), log = path.join(dir, 'run/recorded.jsonl');
+  assert.equal(saves.at(-1).holds, 40);
+  const { requestsBetween } = await import('../src/requests.ts');
+  const said = t.mock.method(console, 'error', () => {});
+  const got = requestsBetween(log, saves[0], saves.at(-1));
+  assert.ok(got.length >= 5 && got.length < 40, `${got.length} written`);
+  const all = said.mock.calls.map((c) => c.arguments[0]).join('\n');
+  assert.match(all, new RegExp(`${40 - got.length} of the 40 requests between these saves are missing in the recording`));
+});
+
+test('the journal goes on after the disk was full, and a half-written line spoils no other', async (t) => {
+  const { Journal } = await import('../src/journal.ts');
+  const { readRequests } = await import('../src/requests.ts');
+  const file = path.join(dir, 'j/recorded.jsonl'), journal = new Journal(file, []);
+  const put = (seq) => journal.write({ seq, sentAt: seq, method: 'GET', url: `/${seq}`, headers: {}, raw: '' });
+  put(1);
+  const { syncBuiltinESMExports } = require('node:module');
+  const real = fs.writeFileSync;
+  fs.writeFileSync = (fd, text) => { fs.writeSync(fd, text.slice(0, 9)); throw new Error('ENOSPC: no space left on device'); };
+  syncBuiltinESMExports();
+  try { put(2); put(3); } finally { fs.writeFileSync = real; syncBuiltinESMExports(); }
+  put(4);
+  put(5);
+  assert.match(journal.trouble(), /^2 requests passed on but not written down, .*ENOSPC/);
+  assert.equal(journal.trouble(), null);
+  journal.close();
+  put(6); // of no use any more, but no error either
+  t.mock.method(console, 'error', () => {});
+  assert.deepEqual(readRequests(file).map((r) => r.seq), [1, 4, 5]);
+});
+
+test('--proxy: goes on, and still passes requests on, when the list of saves cannot be written', async (t) => {
+  const { args, get } = await appBehindProxy(t);
+  const p = start('--keep', '5', ...args);
+  await until(() => saved(p) >= 1);
+  fs.mkdirSync(env.RHOD_TIMELINE + '.tmp'); // in the way of the file that it writes first
+  await until(() => /could not write .*timeline\.json, trying again/.test(p.text));
+  assert.equal((await get('/a')).status, 200);
+  const had = saved(p);
+  await until(() => saved(p) >= had + 2);
+  assert.equal(p.text.split('could not write').length, 2, 'said once');
+  fs.rmdirSync(env.RHOD_TIMELINE + '.tmp');
+  await until(() => /timeline\.json is written again/.test(p.text));
+  await ctrlC(p);
+  assert.deepEqual(points().map((x) => x.id), timeline().map((s) => s.point));
+});
+
+test('--proxy: output to a full disk does not end it', { skip: !fs.existsSync('/dev/full') }, async (t) => {
+  const { args, get } = await appBehindProxy(t);
+  running = spawn(RHOD, ['record', '--machine', 'bank', '--every', '200ms', ...args], { env, stdio: ['ignore', fs.openSync('/dev/full', 'w'), fs.openSync('/dev/full', 'w')] });
+  running.text = '';
+  await until(() => timeline().length >= 3);
+  assert.equal((await get('/a')).status, 200);
+  await ctrlC(running);
 });

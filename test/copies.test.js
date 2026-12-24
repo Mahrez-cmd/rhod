@@ -201,6 +201,22 @@ test('close --all goes on after a copy it cannot remove, and removes disks a cra
   assert.match(rhod(['open', '--index', '1']).stdout, /^rhod-copy-10 /);
 });
 
+test('a copy does not take the last of the storage', () => {
+  const r = rhod(['open', '--index', '1'], { FAKE_RESERVE: '18.8e9' }); // of 20 GB free
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /not enough storage: 1\.1 GB is left above what virtax keeps back/);
+  assert.deepEqual(names(), []);
+  assert.deepEqual(read('disks.json'), []);
+});
+
+test('a search says which copies are there already', () => {
+  const none = rhod(['bisect', '--from', '9']).stderr;
+  assert.doesNotMatch(none, /note:/);
+  rhod(['open', '--index', '1']);
+  fs.writeFileSync(path.join(dir, 'networks.json'), JSON.stringify([{ id: 'net_x', name: 'rhod-copy-4', labels: { rhod: 'copy' } }])); // all that is left of one
+  assert.match(rhod(['bisect', '--from', '9']).stderr, /^note: rhod-copy-1, rhod-copy-4 are there already: .*rhod close --all/);
+});
+
 test('wrong choices are explained', () => {
   assert.match(rhod(['open', '--index', '3']).stderr, /save 3 failed/);
   assert.match(rhod(['open', '--index', '9']).stderr, /no save 9/);

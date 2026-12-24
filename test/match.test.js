@@ -25,7 +25,7 @@ beforeEach(async () => {
     res.writeHead(req.url === '/verify' && current.has.includes(13) ? 500 : 200).end('ok');
   });
   await new Promise((ok) => app.listen(0, '127.0.0.1', ok));
-  env = { ...process.env, RHOD_VX: path.join(__dirname, 'fixtures/fake-vx'), FAKE_DIR: dir, VIRTAX_API: dir, FAKE_ADDRESS: '127.0.0.1', RHOD_TIMELINE: path.join(dir, 'timeline.json') };
+  env = { ...process.env, RHOD_VX: path.join(__dirname, 'fixtures/fake-vx'), FAKE_DIR: dir, VIRTAX_API: dir, FAKE_ADDRESS: '127.0.0.1', FAKE_IN_USE: '7e9' /* room for one copy at a time */, RHOD_TIMELINE: path.join(dir, 'timeline.json') };
   fs.writeFileSync(path.join(dir, 'points.json'), '[]');
   saves((n) => ({ holds: 5 * n, open: [] }));
   fs.writeFileSync(path.join(dir, 'recorded.jsonl'), Array.from({ length: 20 }, (_, i) =>

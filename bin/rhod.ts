@@ -4,12 +4,12 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { bisect, NothingBroken } from '../src/bisect.ts';
 import { blame, recheck, replayFails } from '../src/blame.ts';
-import { close, copiesThatFit, open, parseTime, resume, saveAt, saveByIndex } from '../src/copies.ts';
+import { close, copiesThatFit, open, openNow, parseTime, resume, saveAt, saveByIndex } from '../src/copies.ts';
 import { journalFile } from '../src/journal.ts';
 import { record } from '../src/recorder.ts';
 import { match, show } from '../src/match.ts';
 import { savePage, servePage } from '../src/page.ts';
-import { withCopy } from '../src/probe.ts';
+import { inTurns, withCopy } from '../src/probe.ts';
 import { readRequests, requestsBetween, type LoggedRequest } from '../src/requests.ts';
 import { vx } from '../src/vx.ts';
 import { apply, parseFix, suggest, tryFixes, type Fix } from '../src/fix.ts';
@@ -84,13 +84,14 @@ function onStop(message: string): AbortSignal {
   return stop.signal;
 }
 
+const AT_ONCE = 4;  // copies that try blame's answer again, when there is room for them and no --ways
 const REPLAYS = 3; // before blame gives up on a failure that does not come back
 const SEARCH = {
   path: { type: 'string', default: '/verify' }, port: { type: 'string', default: '8080' }, log: { type: 'string' }, check: { type: 'string' },
-  ways: { type: 'string', default: '1' }, 'disk-only': { type: 'boolean', default: false },
+  ways: { type: 'string' }, 'disk-only': { type: 'boolean', default: false },
 } as const;
 
-type Where = { path: string; port: number; log?: string; ways: number; diskOnly: boolean; stop: AbortSignal };
+type Where = { path: string; port: number; log?: string; ways: number; again: number; diskOnly: boolean; stop: AbortSignal };
 
 /** What the recorder wrote down, if this save was made with --proxy; else the log of numbered requests. */
 const logFor = (where: { log?: string }, good: Save) => where.log ?? (good.holds !== undefined ? journalFile(FILE) : LOG);
@@ -98,7 +99,7 @@ const logFor = (where: { log?: string }, good: Save) => where.log ?? (good.holds
 const row = (all: Save[], s: Save) => all.indexOf(s) + 1;
 const secondsSince = (start: number) => `${((performance.now() - start) / 1000).toFixed(0)} s`;
 
-async function runBisect(all: Save[], from: number, to: number, { path, port, ways, diskOnly, stop }: Where, every = false) {
+async function runBisect(all: Save[], from: number, to: number, { path, port, ways, again: atOnce, diskOnly, stop }: Where, every = false) {
   if (!Number.isInteger(ways) || ways < 1 || ways > 16) throw new Error('--ways must be from 1 to 16');
   if (!all.length) throw new Error('there are no saves yet; make some with rhod record');
   if (![from, to].every(Number.isInteger) || from < 1 || to > all.length || from > to) throw new Error('--from and --to must be rows of rhod list');
@@ -116,8 +117,7 @@ async function runBisect(all: Save[], from: number, to: number, { path, port, wa
   } });
   const { good, bad, breaks } = found;
   // Once more, each on a new copy: a check that comes and goes would lead the search astray.
-  const again = await Promise.all((ways > 1 ? [good, bad] : [good]).map((s) => askAgain(s)));
-  if (again.length === 1) again.push(await askAgain(bad));
+  const again = await inTurns([good, bad], () => copiesThatFit(good, Math.min(2, atOnce)), askAgain);
   store({ good: good.point!, bad: bad.point! });
   console.log(`\nIt broke between save ${row(all, good)} (${time(good.askedAt)}) and save ${row(all, bad)} (${time(bad.askedAt)}).`);
   console.log(`Checked ${checks.length} of ${saves.length} saves in ${ways > 1 ? `${found.rounds} rounds, ` : ''}${secondsSince(started)}.`);
@@ -184,7 +184,7 @@ async function runBlame(good: string | undefined, bad: string | undefined, sendT
   const { culprit, answer, replayed, differed } = result;
   const summary = `Replayed ${replayed} of ${requests.length} requests in ${secondsSince(started)}.`;
   // Named only when it holds on new copies too.
-  const again = culprit && await recheck(requests.slice(0, replayed), { good: pair.good, sendTo, ...where }, () => copiesThatFit(pair.good, where.ways));
+  const again = culprit && await recheck(requests.slice(0, replayed), { good: pair.good, sendTo, ...where }, () => copiesThatFit(pair.good, where.again));
   if (again && again.verdict !== 'confirmed') {
     const counts = `on ${again.copies} new copies the check said broken ${say(again.with)} times with it and ${say(again.without)} without`;
     const unsure = `${again.verdict}: it failed after ${word.toLowerCase()} ${culprit.seq}, but ${counts}. So no request is named.`;
@@ -216,6 +216,12 @@ async function runBlame(good: string | undefined, bad: string | undefined, sendT
   const v = await verify({ saves, trigger: culprit, room: (save) => copiesThatFit(save, where.ways), fails: (save, requests) => replayFails(save, requests, { ...where, sendTo }), requestsFrom: (save) => requestsBetween(log, save, pair.bad, 2000), onStep: (text) => console.log(`  ${text}`) });
   writeJson(blameFile(FILE), { ...blamed, verified: { verdict: v.verdict, with: v.with, without: v.without, smallest: v.smallest, needs: v.needs.map(({ request: r }) => ({ seq: r.seq, body: r.body })) } } as Blamed);
   console.log(`\n${verdict(v, all, `${word} ${culprit.seq}`)}\n${v.copies} copies in ${secondsSince(from)}.`);
+}
+
+/** A search that was killed cannot remove its copies, and they take memory and storage from this one. */
+async function noteOpen() {
+  const names = await openNow();
+  if (names.length) console.error(`note: ${names.join(', ')} ${names.length === 1 ? 'is' : 'are'} there already: opened by you, in use by another search, or left by one that was killed. rhod close --all removes all of them`);
 }
 
 /** What the replays show, and no more than that. */
@@ -283,7 +289,7 @@ function rowNumber(option: string, text: string): number {
 }
 
 const where = (v: { path?: string; check?: string; port?: string; log?: string; ways?: string; 'disk-only'?: boolean }): Where =>
-  ({ path: v.check ? `$ ${v.check}` : urlPath('path', v.path!), port: portNumber('port', v.port!), log: v.log, ways: Number(v.ways), diskOnly: v['disk-only']!, stop: onStop('stopping, and removing what is open') });
+  ({ path: v.check ? `$ ${v.check}` : urlPath('path', v.path!), port: portNumber('port', v.port!), log: v.log, ways: Number(v.ways ?? 1), again: Number(v.ways ?? AT_ONCE), diskOnly: v['disk-only']!, stop: onStop('stopping, and removing what is open') });
 
 async function main() {
   const [command, ...args] = process.argv.slice(2);
@@ -319,6 +325,7 @@ async function main() {
   if (command === 'bisect') {
     const { values: v } = parseArgs({ args, options: { from: { type: 'string', default: '1' }, to: { type: 'string' }, all: { type: 'boolean', default: false }, ...SEARCH } });
     const all = readTimeline(FILE);
+    await noteOpen();
     const { good, bad } = await runBisect(all, Number(v.from), v.to === undefined ? all.length : Number(v.to), where(v), v.all);
     const log = logFor(v, good), sent = requestsBetween(log, good, bad);
     console.log(sent.length
@@ -333,6 +340,7 @@ async function main() {
     } });
     if (v.verify && v['disk-only']) throw new Error('--verify needs the memory of the saves');
     if (v.state && v['disk-only']) throw new Error('--state needs the memory of the saves');
+    await noteOpen();
     return runBlame(v.good, v.bad, urlPath('send-to', v['send-to']!), where(v), v.verify, v.state && (v.state.startsWith('/') && !/\s/.test(v.state) && !existsSync(v.state) ? v.state : `$ ${v.state}`));
   }
   if (command === 'fix') {
@@ -341,6 +349,7 @@ async function main() {
     } });
     if (!v.try) throw new Error('--try is needed: a fix to try, such as --try restart');
     if (v['disk-only']) throw new Error('fix needs the memory of the saves');
+    await noteOpen();
     return runFix(v.try.map(parseFix), v.good, v.bad, urlPath('send-to', v['send-to']!), where(v));
   }
   if (command === 'apply') {
@@ -354,6 +363,7 @@ async function main() {
       path: SEARCH.path, check: SEARCH.check, port: SEARCH.port, log: SEARCH.log,
     } });
     if (v.index === undefined) throw new Error('--index is needed: a healthy save of rhod list');
+    await noteOpen();
     return runWhatIf(rowNumber('index', v.index), rowNumber('count', v.count!), urlPath('send-to', v['send-to']!), where({ ...v, ways: '1', 'disk-only': false }));
   }
   if (command === 'page') {

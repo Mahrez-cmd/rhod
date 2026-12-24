@@ -13,6 +13,9 @@ export class Journal {
   #file: string;
   #fd: number;
   #trimAt = TRIM_FROM;
+  #torn = false; // the last line may be cut off
+  #lost = 0;     // requests that could not be written since that was last asked
+  #why = '';
 
   constructor(file: string, saves: Save[]) {
     fs.mkdirSync(dirname(file), { recursive: true });
@@ -23,25 +26,52 @@ export class Journal {
     if (this.last) this.write({ seq: ++this.last, sentAt: Date.now(), method: LOST, url: '', headers: {}, raw: '' });
   }
 
-  write(r: Recorded | Answered) { if (this.#fd >= 0) fs.writeSync(this.#fd, JSON.stringify(r) + '\n'); }
+  /** Never fails: a full disk must not keep a request from the app. Its number is then missing in the file, and whoever reads that sees it. */
+  write(r: Recorded | Answered) {
+    if (this.#fd < 0) return;
+    try {
+      fs.writeFileSync(this.#fd, `${this.#torn ? '\n' : ''}${JSON.stringify(r)}\n`);
+      this.#torn = false;
+    } catch (e) {
+      this.#torn = true;
+      this.#why = (e as Error).message;
+      if ('sentAt' in r) this.#lost++;
+    }
+  }
+
+  /** What could not be written since the last time, or null. */
+  trouble(): string | null {
+    const lost = this.#lost;
+    this.#lost = 0;
+    return lost ? `${lost} ${lost === 1 ? 'request' : 'requests'} passed on but not written down, so no replay can have them: ${this.#why}` : null;
+  }
 
   /** Forgets what came before the oldest save, now and then. */
   trim(saves: Save[]) {
-    if (fs.fstatSync(this.#fd).size < this.#trimAt) return;
-    fs.closeSync(this.#fd);
-    this.#fd = this.#keep(oldest(saves));
-    this.#trimAt = Math.max(TRIM_FROM, 2 * fs.fstatSync(this.#fd).size);
+    if (this.#fd < 0) return;
+    const { size } = fs.fstatSync(this.#fd);
+    if (size < this.#trimAt) return;
+    try {
+      const fd = this.#keep(oldest(saves));
+      fs.closeSync(this.#fd);
+      [this.#fd, this.#torn] = [fd, false];
+      this.#trimAt = Math.max(TRIM_FROM, 2 * fs.fstatSync(fd).size);
+    } catch { this.#trimAt = size + TRIM_FROM; } // no room for the shorter one: the old one goes on
   }
 
   /** A request that is cut off at the very end can still be reported after this. */
-  close() { fs.closeSync(this.#fd); this.#fd = -1; }
+  close() { if (this.#fd >= 0) fs.closeSync(this.#fd); this.#fd = -1; }
 
   #keep(after: number): number {
     const lines = readLines<Recorded | Answered>(this.#file).filter((r) => r.seq > after);
     // For the owner's eyes only: requests carry passwords and cookies.
-    fs.writeFileSync(this.#file + '.new', lines.map((r) => JSON.stringify(r) + '\n').join(''), { mode: 0o600 });
-    fs.renameSync(this.#file + '.new', this.#file);
-    return fs.openSync(this.#file, 'a');
+    const next = this.#file + '.new';
+    try {
+      fs.writeFileSync(next, lines.map((r) => JSON.stringify(r) + '\n').join(''), { mode: 0o600 });
+      const fd = fs.openSync(next, 'a');
+      try { fs.renameSync(next, this.#file); } catch (e) { fs.closeSync(fd); throw e; }
+      return fd;
+    } catch (e) { fs.rmSync(next, { force: true }); throw e; }
   }
 }
 

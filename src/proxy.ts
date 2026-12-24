@@ -26,7 +26,11 @@ export type Proxy = {
 export async function startProxy({ listen, host, port, journal, onAnswer }: ProxyOptions): Promise<Proxy> {
   const inHand = new Map<number, number>(); // number: since when
   let gate: Promise<void> | null = null, open = () => {};
-  const server = http.createServer(async (req, res) => {
+  const server = http.createServer((req, res) => {
+    // Whatever goes wrong with one request must not end the proxy for all the others.
+    passOn(req, res).catch((e) => { if (res.headersSent) res.destroy(); else res.writeHead(502, { 'content-type': 'text/plain' }).end(`rhod: could not pass this on: ${e.message}\n`); });
+  });
+  async function passOn(req: http.IncomingMessage, res: http.ServerResponse) {
     let left = false; // the client did not wait for the answer, which says nothing about the app
     res.on('close', () => { left = !res.writableFinished; });
     while (gate) await gate;
@@ -43,7 +47,7 @@ export async function startProxy({ listen, host, port, journal, onAnswer }: Prox
       onAnswer(request, status);
       journal.write({ seq, status });
       const { connection, 'keep-alive': _, ...rest } = answer.headers;
-      res.writeHead(status, answer.statusMessage, rest);
+      try { res.writeHead(status, answer.statusMessage, rest); } catch { up.destroy(); res.destroy(); return; }
       answer.on('error', () => res.destroy()); // cut off halfway: the client must see that too
       answer.pipe(res);
     });
@@ -57,7 +61,7 @@ export async function startProxy({ listen, host, port, journal, onAnswer }: Prox
     });
     res.on('close', () => { if (left) up.destroy(); });
     req.pipe(up);
-  });
+  }
   // Such as a WebSocket: what goes over it could not be written down.
   server.on('upgrade', (_, socket) => socket.end('HTTP/1.1 501 Not Implemented\r\nconnection: close\r\n\r\nrhod record --proxy passes on plain HTTP only\n'));
   await new Promise<void>((ok, no) => {

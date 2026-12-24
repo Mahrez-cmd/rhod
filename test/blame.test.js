@@ -39,7 +39,7 @@ beforeEach(async () => {
     res.writeHead(req.url === '/verify' && sees(bug > 0 && current.seq >= bug, copy) ? 500 : 200).end('{"total":1}');
   });
   await new Promise((ok) => app.listen(0, '127.0.0.1', ok));
-  env = { ...process.env, RHOD_VX: path.join(__dirname, 'fixtures/fake-vx'), FAKE_DIR: dir, VIRTAX_API: dir, FAKE_ADDRESS: '127.0.0.1', RHOD_TIMELINE: path.join(dir, 'timeline.json') };
+  env = { ...process.env, RHOD_VX: path.join(__dirname, 'fixtures/fake-vx'), FAKE_DIR: dir, VIRTAX_API: dir, FAKE_ADDRESS: '127.0.0.1', FAKE_IN_USE: '7e9' /* room for one copy at a time */, RHOD_TIMELINE: path.join(dir, 'timeline.json') };
   fs.writeFileSync(path.join(dir, 'points.json'), '[]');
   fs.writeFileSync(env.RHOD_TIMELINE, JSON.stringify(Array.from({ length: SAVES }, (_, i) => {
     const askedAt = T0 + i * 5000;
@@ -229,4 +229,32 @@ test('says what is not certain about a replay: requests half in the save, never 
   assert.match(text, /never answered in the recording.*: 112 \(PUT/);
   assert.match(text, /answered 1 of them with another status.*: 113\n/);
   assert.match(text, /Request 114 triggers the failure/);
+});
+
+test('tries its answer again on four copies at once when there is room, and one at a time with --ways 1', async () => {
+  const seqs = new Map(); // of every copy, by its address
+  let most = 0;
+  const server = http.createServer(async (req, res) => {
+    const open = read('machines.json').filter((m) => m.labels.rhod === 'copy'), m = open.find((x) => x.address === req.socket.localAddress);
+    if (!m) return req.socket.destroy(); // not listed yet, so rhod asks again
+    most = Math.max(most, open.length);
+    let text = '';
+    for await (const d of req) text += d;
+    if (req.url === '/transfer') seqs.set(m.id, Math.max(seqs.get(m.id) ?? 0, JSON.parse(text).seq));
+    res.writeHead(req.url === '/verify' && seqs.get(m.id) >= 14 ? 500 : 200).end('{}');
+  });
+  await new Promise((ok) => server.listen(0, '0.0.0.0', ok));
+  Object.assign(env, { FAKE_ADDRESS: 'each', FAKE_IN_USE: '1e9' });
+  try {
+    for (const [ways, wanted] of [[[], 4], [['--ways', '1'], 1]]) {
+      most = 0;
+      const p = spawn(RHOD, ['blame', '--good', '3', '--bad', '4', '--port', String(server.address().port), '--log', path.join(dir, 'requests.jsonl'), ...ways], { env });
+      let text = '';
+      for (const s of [p.stdout, p.stderr]) s.on('data', (d) => { text += d; });
+      assert.equal(await new Promise((ok) => p.on('close', ok)), 0, text);
+      assert.match(text, /Seq 14 triggers the failure[^]*Checked again on 6 new copies: broken 15 of 15 times with it, 0 of 15 without/);
+      assert.equal(most, wanted);
+      assert.deepEqual(copyNow(), undefined);
+    }
+  } finally { server.closeAllConnections(); await new Promise((ok) => server.close(ok)); }
 });

@@ -2,13 +2,15 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { hold } from './lock.ts';
 import { pointsOf, type Save } from './timeline.ts';
-import { callService, MISSING, NOT_NOW, vx, vxEnv, VxError, worker } from './vx.ts';
+import { callService, MISSING, NOT_NOW, poolRoom, vx, vxEnv, VxError, worker } from './vx.ts';
 
 const LABEL = 'rhod=copy'; // marks the machines, disks and networks made here
 const PREFIX = 'rhod-copy-';
 // The guest service in helper/, and what its operations are called. The second is its name from before Rhod was called Rhod.
 const HELPERS: Record<string, string> = { 'rhod-helper': 'rhod.Helper', 'rewind-helper': 'rewind.Helper' };
 const SPARE = 512 * 1024 ** 2; // memory to leave free on the worker
+const SPARE_STORAGE = 1024 ** 3; // to leave above virtax's reserve, for the machines that are no copies
+const STORAGE_EACH = 256 * 1024 ** 2; // for a machine of a copy: 64 MB as it starts, and then what it writes
 
 export type Copy = { id: string; ids: string[]; // ids: of every machine, in the order of the save
   name: string; address: string | null; startedInMs: number };
@@ -80,7 +82,7 @@ export async function open(save: Save, freeze: boolean, stop?: AbortSignal, disk
   const started = performance.now();
   const goOn = () => { if (stop?.aborted) throw new Error('stopped'); };
   const points = await getPoints(save);
-  await checkMemory(memoryOf(points));
+  await Promise.all([checkMemory(memoryOf(points)), checkStorage(points.length)]);
   const { name, letGo } = await nextName();
 
   const disks: string[] = [], networks = new Map<string, string>(); // networks: the original's, and the copy's in its place
@@ -251,12 +253,12 @@ async function freeMemory(): Promise<number> {
   return memoryTotal - memoryInUse;
 }
 
-/** How many copies of this save, at most `wanted`, the worker has the memory for. Never less
+/** How many copies of this save, at most `wanted`, the worker has the memory and storage for. Never less
  *  than one: opening that one explains what is wrong. */
 export async function copiesThatFit(save: Save, wanted: number): Promise<number> {
   if (wanted === 1) return 1;
-  const [points, free] = await Promise.all([getPoints(save), freeMemory()]);
-  return Math.max(1, Math.min(wanted, Math.floor((free - SPARE) / memoryOf(points))));
+  const [points, free, storage] = await Promise.all([getPoints(save), freeMemory(), poolRoom()]);
+  return Math.max(1, Math.min(wanted, Math.floor((free - SPARE) / memoryOf(points)), Math.floor((storage - SPARE_STORAGE) / STORAGE_EACH / points.length)));
 }
 
 async function checkMemory(needed: number) {
@@ -265,4 +267,18 @@ async function checkMemory(needed: number) {
     const gb = (n: number) => (n / 1024 ** 3).toFixed(1);
     throw new Error(`not enough memory: a copy can use ${gb(needed)} GB and ${gb(free)} GB is free; close another copy first`);
   }
+}
+
+/** Without storage the recorded machine stands still too, so a copy must not take the last of it. */
+async function checkStorage(machines: number) {
+  const room = await poolRoom();
+  if (room >= SPARE_STORAGE + machines * STORAGE_EACH) return;
+  throw new Error(`not enough storage: ${(Math.max(0, room) / 1024 ** 3).toFixed(1)} GB is left above what virtax keeps back, and a copy may only start with ${((SPARE_STORAGE + machines * STORAGE_EACH) / 1024 ** 3).toFixed(2)} GB, so that no other machine stands still`);
+}
+
+/** The copies that are there already: opened on purpose, by another search, or left by one that was killed. Also of a copy that only
+ *  its disks or networks are left. */
+export async function openNow(): Promise<string[]> {
+  const lists = await Promise.all([copies(), labelled('disk'), labelled('network')]);
+  return [...new Set(lists.flat().map((x) => firstOf(x.name)))].sort();
 }

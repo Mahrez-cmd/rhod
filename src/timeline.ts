@@ -50,9 +50,12 @@ export function readJson<T>(file: string): T | null {
 /** Written whole and then moved into place, so a crash never leaves half a file. */
 export function writeJson(file: string, value: unknown) {
   fs.mkdirSync(dirname(file), { recursive: true });
-  const fd = fs.openSync(file + '.tmp', 'w');
-  fs.writeSync(fd, JSON.stringify(value, null, 1) + '\n');
-  fs.fsyncSync(fd);
-  fs.closeSync(fd);
-  fs.renameSync(file + '.tmp', file);
+  try {
+    const fd = fs.openSync(file + '.tmp', 'w');
+    try {
+      fs.writeFileSync(fd, JSON.stringify(value, null, 1) + '\n'); // all of it, or an error: writeSync may stop halfway when the disk is full
+      fs.fsyncSync(fd);
+    } finally { fs.closeSync(fd); }
+    fs.renameSync(file + '.tmp', file);
+  } catch (e) { fs.rmSync(file + '.tmp', { force: true }); throw e; }
 }
