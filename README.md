@@ -11,12 +11,14 @@ Everything here was built during the Virtax hackathon (21 December 2026 to 2 Jan
 
 | It can | Measured |
 | - | - |
-| [Record](#rhod-record) a running machine, memory included | the app stands still for 0.03 s per save, median of 120 |
-| Find [when](#rhod-bisect) it broke and [which request](#rhod-blame) did it | the right request in 20 of 20 hunts, about 3 s each |
-| Do that for [a bug of Redis itself](#a-real-bug-in-redis) | the right command in 10 of 10 |
-| Record [several machines at one moment](#several-machines) | the right request in 10 of 10, for a bug that only two together show |
-| Try [your fixes](#rhod-fix-apply) on copies | told those that work from those that don't in 10 of 10 rounds |
-| Ask [what if](#rhod-whatif) a machine crashed, froze or ran full | the same answers in 5 of 5 rounds |
+| [Record](#rhod-record) a running machine, memory included | the app stands still for 0.03 s per save, median of 420 |
+| Find [when](#rhod-bisect) it broke and [which request](#rhod-blame) did it | the right request in 70 of 70 hunts, about 3.5 s each |
+| Do that for [a bug of Redis itself](#a-real-bug-in-redis) | the right command in 60 of 60 |
+| Do that for [a bug nobody had reported](#a-bug-nobody-had-reported-in-dragonfly), in Dragonfly | the right command in 50 of 50 |
+| Record [several machines at one moment](#several-machines) | the right request in 50 of 50, for a bug that only two together show |
+| Try [your fixes](#rhod-fix-apply) on copies | told those that work from those that don't in 100 of 100 rounds |
+| Suggest [a fix to try](#rhod-blame) | it held on a copy in 50 of 50 rounds |
+| Ask [what if](#rhod-whatif) a machine crashed, froze or ran full | 50 rounds, in which it found a bug in our demo that nobody had planted |
 
 ## The story
 
@@ -83,17 +85,23 @@ Rhod is a client of `vx`; it changes nothing in Virtax.
 
 ### What is new
 
-Virtax can take a point of a running machine and start another machine from it. What Rhod adds:
+Many tools save a machine and go back to a save, and `git bisect` finds the commit that broke a program. Rhod does something else: it names
+the **request that broke a machine while it was running**, afterwards, and shows on a copy what would have prevented it.
 
-- a recording: points on a timer and at the moment of an error, listed with their times, the old ones removed;
-- a search through running machines instead of through commits: `git bisect`, but for the state of a live
-  app, memory included;
-- the exact request, by replaying what was really sent from the last healthy moment on;
-- copies that are safe to poke at: cut off from the original, each other and the internet from their start,
-  with an identity of their own;
-- saves of several machines at one moment, and copies in which they find each other again;
-- fixes and ordinary faults tried on copies of the real state, before anything touches the real machine;
-- a page that shows the recording and how the search narrowed down.
+- **After the fact.** Nobody has to know that something is wrong while it happens, or to have prepared for this bug. The recording and
+  the log are enough. A crash is not needed either: every request of tinybank's bug was answered with 200.
+- **In memory.** The state that broke is often in no file. Started from its disks alone, tinybank looked healthy in 50 of 50 rounds, with the bug
+  in it.
+- **In software as it is.** Redis and Dragonfly run from their official releases, unchanged. Nothing has to be installed in the machine; the helper
+  is optional.
+- **While it runs on.** A save stops the app for 0.03 s. The search and the replay happen on copies that are cut off from the original
+  and the internet from their start.
+- **To the end.** It suggests what to try against the request it named, tries that and your own fixes on copies, and touches the real machine only
+  with `rhod apply`, once you typed its name.
+- **Across machines.** Several are saved at one moment, and the copies find each other again, so a bug that only shows between them is found
+  too.
+
+What it builds on is Virtax's: points of a running machine with its memory, and machines started from them.
 
 ## Setup
 
@@ -329,6 +337,15 @@ The two saves are those of the last `rhod bisect`, if it asked the same `--path`
 
 It takes `--path`, `--port`, `--log` and `--ways` like bisect, and `--send-to` (`/transfer`), where the requests go.
 
+At the end it suggests a fix to try:
+
+    Suggested fix, to try on a copy: keep requests like it out until the code is right. No other in the log is.
+      rhod fix --try 'block={"from":4,"amount":137}'
+
+It takes the fewest fields of the bad request that no other request in the log has together. That is a guess from the log, not an understanding of the
+code: it can block too little or too much, and `rhod fix` shows whether it holds. When other requests were just the same and did no
+harm, it says so, and that only a corrected program will do. It never tries or changes anything by itself.
+
 ### rhod fix, apply
 
     rhod fix --try restart --try 'block={"from":4,"amount":137}' --try file=server-fixed.js:/app/server.js
@@ -339,7 +356,7 @@ It takes `--path`, `--port`, `--log` and `--ways` like bisect, and `--send-to` (
     holds   (200)  block={"from":4,"amount":137}; 1 blocked
     holds   (200)  file=server-fixed.js:/app/server.js; 1 of 84 refused
 
-Tries fixes that you propose; it does not think of any. Each gets a copy of the last healthy save, which is then sent the
+Tries fixes that you propose, or the one that `rhod blame` suggested. Each gets a copy of the last healthy save, which is then sent the
 requests that led to the bug, with a check after every one. The first copy has no fix and has to break. Like blame, it uses the pair of saves of the last bisect, or `--good` and
 `--bad`, and takes the same options.
 
@@ -433,11 +450,24 @@ a Redis command, such as `{"seq":7,"command":["XADD","jobs","7-0","job","7"]}`, 
 there. `demo/redis-load.ts` sends ordinary traffic, in which the worker falls behind once. See [the results](#the-bug-in-redis).
 `scripts/redis-queue.sh remove --all` removes the machine and the two disks it was prepared on.
 
+### A bug nobody had reported, in Dragonfly
+
+    scripts/redis-queue.sh start dragonfly  # Dragonfly 2.2.1, in the same machine
+    test/live/dragonfly.sh 1                # or the whole hunt at once
+
+[Dragonfly](https://github.com/dragonflydb/dragonfly) takes the same commands as Redis. While looking for a bug to try Rhod on, we sent random commands to it, to Redis 8.12.2 and to
+Valkey 9.2.2, and compared the lag that each reports with the jobs that are there. Only Dragonfly was wrong: when old jobs are trimmed that no worker has
+read, it goes on counting them. A worker that has stopped is just when somebody looks at that number. We found no report of it,
+and filed [ours](https://github.com/dragonflydb/dragonfly/issues/9022) on 24 December 2026; [docs/dragonfly-lag.md](docs/dragonfly-lag.md) has the details.
+
+`demo/redis-load.ts --stall` sends the same ordinary traffic, in which the worker stops and the regular trim takes 5 to 7 unread jobs. See
+[the results](#the-bug-in-dragonfly).
+
 ## Tests
 
     npm test             # no cluster needed; also runs on GitHub with every push
     npm run test:helper  # the helper, needs Go 1.24; one test needs a pid namespace and is skipped where Linux forbids that
-    npm run test:live    # against the running tinybank, about 12 minutes; resets it
+    npm run test:live    # against the running tinybank, about 15 minutes; resets it
 
 ## Results
 
@@ -445,27 +475,31 @@ Measured on 24 December 2026 on one node, a laptop with an Intel Core i7-8565U (
 memory, on mains power unless it says otherwise. It runs Ubuntu 26.04 with Linux 7.0, and Virtax 0.1.19 directly on it. tinybank had
 [the helper](#the-helper).
 
-Twenty runs of `bench/times.ts`, each a hunt of its own: a new recording, with the bug at a random request.
+Every live test ran 50 times or more, in batches of 10, each batch with a new tinybank: `bench/repeat.sh TEST`. Every answer of every check is in
+[bench/results/rounds.jsonl](bench/results/rounds.jsonl), the failed ones too, and `bench/repeat.sh report` counts them. 50 of 50 means that the
+true rate is most likely above 93% (95% Wilson interval), not that it is 100%.
+
+Seventy runs of `bench/times.ts`, each a hunt of its own: a new recording, with the bug at a random request.
 Each sends 460 transfers in 23 s to a 1 GB tinybank, saves it every 5 s, opens two copies, and then runs bisect
 and blame:
 
 | 1 GB machine | Median | Worst | Measured |
 | - | - | - | - |
-| App frozen during a save | 0.03 s | 0.06 s | 120 saves |
-| Longest wait for an answer between saves | 0.02 s | 0.02 s | 100 gaps |
-| Save ready | 0.13 s | 0.27 s | 120 saves |
-| Storage counted per save | 291 MB | 291 MB | 20 runs |
-| Copy open | 0.23 s | 0.28 s | 40 copies |
-| Copy open and answering | 0.27 s | 0.33 s | 40 copies |
-| Bisect over 6 saves, 4 or 5 checks | 2.6 s | 3.3 s | 20 runs |
-| Blame, 47 to 138 requests replayed | 0.7 s | 0.9 s | 20 runs |
+| App frozen during a save | 0.03 s | 0.07 s | 420 saves |
+| Longest wait for an answer between saves | 0.02 s | 0.03 s | 350 gaps |
+| Save ready | 0.14 s | 0.28 s | 420 saves |
+| Storage counted per save | 291 MB | 291 MB | 70 runs |
+| Copy open | 0.23 s | 0.61 s | 140 copies |
+| Copy open and answering | 0.28 s | 0.65 s | 140 copies |
+| Bisect over 6 saves, 4 or 5 checks | 2.7 s | 3.7 s | 70 runs |
+| Blame, 44 to 139 requests replayed | 0.8 s | 0.9 s | 70 runs |
 
-**Bisect and blame named the right request in 20 of 20.** "Frozen" is the longest time without an answer around
+**Bisect and blame named the right request in 70 of 70.** "Frozen" is the longest time without an answer around
 a save, asking again 10 ms after each answer. The raw times are in [bench/results/times.jsonl](bench/results/times.jsonl), and
 `bench/times.ts report` prints this table.
 
 At a save every 5 s, that is 209 GB for an hour of saves of this machine if none were removed, by the pool's own
-count. `--keep 60`, the default, holds the last 5 minutes in about 17 GB, and then grows more slowly.
+count. `--keep 60`, the default, holds up to 5 minutes in about 17 GB; see [Limits](#limits) for what happens then.
 
 Other measurements on the same setup, all with the 1 GB machine:
 
@@ -489,63 +523,119 @@ to bisect. These come from one run of `npm run test:live` just before, most like
 | Blame, 5 rounds with the bug at a random seq | right 5 times of 5; 1 to 2 s to replay up to 128 requests |
 | 2 minutes of recording under load | 24 saves, 1,604 health checks, none failed, slowest 0.09 s |
 
+### Compared with a reboot
+
+What one would do without Rhod is reboot and look, and then send the whole log again from the first request on, with a check after each.
+Ten rounds of three lengths, each with a new tinybank, 100 transfers a second, a save every 2 s, and the bug in the last tenth
+(`bench/reboot.ts 10`):
+
+| Transfers in the log | Bug still there after a reboot | Reboot and replay all, median | Rhod, bisect and blame, median |
+| - | - | - | - |
+| 400 | 0 of 10 | 2.0 s | 4.0 s |
+| 1,600 | 0 of 10 | 3.2 s | 5.3 s |
+| 6,400 | 0 of 10 | 8.2 s | 6.5 s |
+
+A reboot takes the bug away, and the evidence with it. Replaying the whole log found the right request in 30 of 30, and so did Rhod.
+**For a short log the plain way is faster.** Its time grows with the log, and Rhod's mostly with the seconds between two saves and
+a little with the number of saves, so somewhere between 1,600 and 6,400 transfers Rhod overtakes it. The plain way also needs every request since the machine
+started, and an app that begins the same way each time. Rhod needs only the requests since the last healthy save. The raw times are in
+[bench/results/reboot.jsonl](bench/results/reboot.jsonl).
+
 ### The bug in Redis
 
-Ten rounds of `test/live/redis.sh 10`, each with a new machine of 512 MB and the worker falling behind at a random moment:
+Sixty rounds of `test/live/redis.sh`, each with a new machine of 512 MB and the worker falling behind at a random moment:
 
 | | |
 | - | - |
-| `rhod blame` | named the read after which the count is wrong, 10 of 10 |
-| Replay with no fix | broken at that same command, 10 of 10 |
-| `restart` | broken there too, 9 of 10; see below |
-| `file=`, the `redis-server` of 7.2.9 in place of 7.2.8 | holds, 10 of 10 |
+| `rhod blame` | named the read after which the count is wrong, 60 of 60 |
+| Replay with no fix | broken at that same command, 60 of 60 |
+| `restart` | broken there too, 54 of 60; see below |
+| `file=`, the `redis-server` of 7.2.9 in place of 7.2.8 | holds, 60 of 60 |
 
 It names the read, where the count goes wrong, and not the trim just before it, which made that possible. `rhod fix` took the new release from
 Redis's own image, so this is the upgrade, tried on a copy of the machine that needs it.
 
-In one round the restart seemed to help. Redis does not write its count of reads to disk, so a restart clears it, and the next read sets
-it again. In that round the save fell in the 0.25 s in which the worker had stopped reading, so nothing set it before the bad read. That
-hides the bug until the worker falls behind again; it does not fix it. The rounds are in [bench/results/redis.jsonl](bench/results/redis.jsonl).
+In six rounds the restart seemed to help. Redis does not write its count of reads to disk, so a restart clears it, and the next read sets
+it again. In those six, and in no other, the save fell in the 0.25 s in which the worker had stopped reading, so nothing set it before the bad read. That
+hides the bug until the worker falls behind again; it does not fix it.
+
+### The bug in Dragonfly
+
+Fifty rounds of `test/live/dragonfly.sh`, each with a new machine of 512 MB and the worker stopping at a random moment:
+**`rhod blame` named the trim after which the count is wrong in 50 of 50.** The same commands leave Redis 7.2.9 and 8.12.2 and Valkey 9.2.2 right; that was
+tried once each, outside a machine. Other trims just like it did no harm, so `rhod blame` suggests no request to keep out, only a corrected program,
+and there is none yet.
+
+In five rounds the test itself failed another check: it expected 5 or 6 jobs too many at the end, and there were 7, when a regular trim
+had taken the turn of the worker's last read. It now allows for that.
 
 ### Two machines at one moment
 
-Ten runs of the hunt on `splitbank`, each with new machines of 512 MB and the bug at a random request
-(`test/live/group.sh 10`, about 4 minutes):
+Fifty runs of the hunt on `splitbank`, each with new machines of 512 MB and the bug at a random request
+(`test/live/group.sh`):
 
 | | Median | Worst | Measured |
 | - | - | - | - |
-| From asking for the first capture until the last was made | 14 ms | 21 ms | 68 saves |
-| Machines held, from the first pause until both ran again | 0.12 s | 0.15 s | 68 saves |
-| Save ready | 0.19 s | 0.44 s | 68 saves |
+| From asking for the first capture until the last was made | 15 ms | 31 ms | 307 saves |
+| Machines held, from the first pause until both ran again | 0.11 s | 0.23 s | 307 saves |
+| Save ready | 0.19 s | 0.63 s | 307 saves |
 
-**Blame named the right request in 10 of 10**, in 4 to 7 s for bisect and 1 to 2 s for the replay. Both machines stand still
-between the captures, so the 14 ms do not make their points disagree. The raw times are in
+**Blame named the right request in 50 of 50.** Both machines stand still
+between the captures, so the 15 ms do not make their points disagree. The raw times are in
 [bench/results/group.jsonl](bench/results/group.jsonl).
+
+Do the two agree in a save that is taken while they are busy? `bench/together.ts` sends them transfers as fast as they answer, 561 to 747 a second,
+saves them in four ways in turns, opens a copy of every save, and compares the app's balances with the database's:
+
+| How both are saved | They agree in the copy |
+| - | - |
+| `rhod record`: both held until both are captured | 110 of 110 |
+| Two captures at once, nothing held | 110 of 110 |
+| One capture right after the other | 60 of 60 |
+| The second capture once the first save is ready, 0.10 to 0.32 s later | 0 of 50 |
+
+So here holding them was not what made the difference, but keeping the captures close together was. A machine stands still for about 0.03 s
+when it is captured, longer than the time between two captures that follow at once, and with one app and one database nothing slips through. Rhod holds them
+so that this does not depend on luck, with more machines or a slower cluster. We have not measured a case in which only that helps. The raw results are in
+[bench/results/together.jsonl](bench/results/together.jsonl).
 
 ### Which fix works
 
-Ten rounds of `test/live/fix.sh 10`, each a new recording of tinybank with the bug at a random request, and five copies:
+A hundred rounds of `test/live/fix.sh`, each a new recording of tinybank with the bug at a random request, and five copies:
 
 | | `/verify` after the replay |
 | - | - |
-| No fix | broken at the planted request, 10 of 10 |
-| `restart` | broken, 10 of 10 |
-| `run=rm -f /data/ledger.json`, which has nothing to do with it | broken, 10 of 10 |
-| `block={"from":4,"amount":137}` | holds, 10 of 10 |
-| `file=`, the server without the bug | holds, 10 of 10; one transfer refused in 1 of them |
+| No fix | broken at the planted request, 100 of 100 |
+| `restart` | broken, 100 of 100 |
+| `run=rm -f /data/ledger.json`, which has nothing to do with it | broken, 100 of 100 |
+| `block={"from":4,"amount":137}` | holds, 100 of 100 |
+| `file=`, the server without the bug | holds, 100 of 100; one transfer refused in 6 of them |
+| What `rhod blame` suggested, in the last 50 rounds | holds, 50 of 50 |
+
+The suggestion was `{"from":4,"amount":137}`, exactly the bug, in 26 of the 50. In 19 it was `{"amount":137}`, and in 5 `{"from":4,"to":2}`: these would
+also keep out transfers that are fine, only none such was in the log. So look at a suggestion before you use it.
 
 The new server also reads its ledger when it starts, so that the restart loses nothing. At the end of the test `rhod apply` puts it on tinybank itself:
 unconfirmed it changed nothing, and confirmed the bad transfer did no harm any more.
 
 ### What if
 
-Five rounds of `test/live/whatif.sh`, each with new recordings, gave the same answers every time:
+Fifty rounds of `test/live/whatif.sh`, each with new recordings:
 
 | | tinybank | tinybank on two machines |
 | - | - | - |
-| No fault, a freeze or no network for 3 s | healthy | healthy |
+| No fault, or a freeze for 3 s | healthy | healthy |
+| No network for 3 s | healthy | healthy, but broken in 5 of 50 rounds: see below |
 | Crash and restart | healthy, see below | broken, whichever of the two crashes |
-| Full disk | healthy, but 10 to 13 of 40 requests refused | healthy |
+| Full disk | healthy, but 27 of 40 requests refused | healthy |
+
+**The rounds found a bug that nobody had planted.** When the app loses its network just after the database has applied a transfer and before the
+answer is back, it gives that transfer up after 0.8 s of trying. The database has it, the app does not, and the two never agree again. It depends on the
+moment, so a single round hardly shows it. We caused the same in a test without machines, and left it in: it is a fair example of what `rhod whatif` is for.
+
+They also found one in Rhod. An earlier 50 rounds had 4 in which a full disk had no effect. `rhod whatif` began with the requests of the 2 seconds before the
+save, which the copy already had and ignored, and when the save was late enough these were all it sent: no fault in such a round met any work. It now
+starts with the save. Those rounds are in the raw results too.
 
 One run on the pair, nine copies one after the other, took 28 s. The pair breaks because the machine that crashed starts with new
 accounts and the other one still has the old. tinybank alone loses its accounts in the same way, but its `/verify` only adds them up, and
@@ -569,21 +659,21 @@ restarting it is not enough.
 Virtax keeps [a reserve](https://docs.virtax.dev/setup/monitoring.md) of the pool for new disks and saves: half of it for a pool of 64 GB. When no more than that
 is free, the writes of machines wait. It happened to us once, when a test made too many saves: tinybank and a copy stood
 still, and could not be stopped, not even with `--force`, since stopping waited for room as well. Since then the recorder
-counts the reserve and stops before. With 62 GiB of our 64 GiB pool free, these numbers leave room for about 130 saves
-with `--keep 60`, or 11 minutes at one every 5 s; that is worked out, not measured. `scripts/remove-app.sh`, or the
+counts the reserve and stops before.
+`scripts/remove-app.sh`, or the
 next `./demo.sh`, makes room again.
 
 The raw numbers are in [bench/results/storage.jsonl](bench/results/storage.jsonl).
 
 ### What the memory is for
 
-Ten recordings, each with the bug at a random request, searched twice: with the memory of the saves, and from
+Fifty recordings, each with the bug at a random request, searched twice: with the memory of the saves, and from
 their disks alone.
 
 | Copies started from | Newest save, after the bug | Bisect |
 | - | - | - |
-| memory and disks | broken, 10 of 10 | found the stretch with the bad request, 10 of 10 |
-| disks alone (`--disk-only`) | healthy, 10 of 10 | nothing to find, 10 of 10 |
+| memory and disks | broken, 50 of 50 | found the stretch with the bad request, 50 of 50 |
+| disks alone (`--disk-only`) | healthy, 50 of 50 | nothing to find, 50 of 50 |
 
 tinybank keeps its accounts in memory. Started from its disks it begins with new ones, so the wrong total is
 gone and so is the way to it. The disk is not without a trace: `/data/ledger.json` holds the wrong balances. But
@@ -648,7 +738,7 @@ normal network are only delayed.
 - It is not a deterministic replay. Rhod sends the same requests in the same order to the same memory, but the clock, the
   scheduling of threads and random numbers are new each time.
 - A bug that needs two requests at the same moment, or the time of day, may not show up in the replay.
-- `rhod fix` tests fixes that you bring. It does not think of any.
+- The fix that `rhod blame` suggests only keeps a request out. It cannot say what is wrong in the code.
 - `rhod blame` names the request after which the health check fails. What made that possible may have come earlier.
 - `rhod blame` needs a log like that of `demo/load.ts`: requests with a number, sent one at a time as POST
   with a JSON body. The app has to ignore a number it has already applied. `rhod record --proxy` does not write such a log.
@@ -656,6 +746,10 @@ normal network are only delayed.
 - It has only been tried with tinybank, whole and split in two, and with Redis behind a small server, on one worker, with
   machines of 256 MB to 1 GB. Another app needs such a server too, unless its requests have numbers.
 - A copy cannot reach a machine that was not recorded with it, or any service outside.
+- Virtax 0.1.19 takes [no more than 63 saves](https://github.com/boxd-sh/virtax/issues/1935) of a running machine, until all of them are gone,
+  and the 64th waits forever. So after 60 saves, 5 minutes at one every 5 s, the recorder removes them all and starts over. The
+  machine runs on, and the next save came at its usual time in our test of 122 saves. But a bug from just before that moment can no longer be found.
+  When one of the saves is of an error, the recorder stops instead and keeps them. A longer `--every` makes this rarer.
 - Storage limits how far back you can go, and how long you can record at all before the machine has to be made anew: see
   [Storage](#storage).
 
@@ -666,7 +760,7 @@ normal network are only delayed.
     bin/         the rhod command
     src/         recorder, proxy, copies, bisect, blame, timeline, page, Virtax client
     demo/        tinybank, the same on two machines, the queue in Redis, and their load generators
-    docs/        the picture above, and the issues we filed with Virtax
+    docs/        the picture above, the issues we filed with Virtax, and the bug in Dragonfly
     helper/      the program inside the machine
     scripts/     create, reset and remove the machines of the demo
     test/        unit tests; test/live needs a cluster

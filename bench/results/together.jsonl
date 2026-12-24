@@ -168,3 +168,163 @@
 {"at":"2026-12-24T08:45:03.377Z","how":"at once","agree":true,"accountsApart":0,"spreadMs":16,"sent":21656,"failed":0,"perSecond":733}
 {"at":"2026-12-24T08:45:04.069Z","how":"in turn","agree":true,"accountsApart":0,"spreadMs":22,"sent":21656,"failed":0,"perSecond":733}
 {"at":"2026-12-24T08:45:04.777Z","how":"when ready","agree":false,"accountsApart":10,"spreadMs":144,"sent":21656,"failed":0,"perSecond":733}
+{"at":"2026-12-24T08:51:22.070Z","how":"held","agree":true,"accountsApart":0,"spreadMs":12,"heldMs":166,"sent":16286,"failed":0,"perSecond":561}
+{"at":"2026-12-24T08:51:23.051Z","how":"at once","agree":true,"accountsApart":0,"spreadMs":10,"sent":16286,"failed":0,"perSecond":561}
+{"at":"2026-12-24T08:51:23.683Z","how":"in turn","agree":true,"accountsApart":0,"spreadMs":21,"sent":16286,"failed":0,"perSecond":561}
+{"at":"2026-12-24T08:51:24.328Z","how":"when ready","agree":false,"accountsApart":9,"spreadMs":107,"sent":16286,"failed":0,"perSecond":561}
+{"at":"2026-12-24T08:51:25.028Z","how":"held","agree":true,"accountsApart":0,"spreadMs":11,"heldMs":96,"sent":16286,"failed":0,"perSecond":561}
+{"at":"2026-12-24T08:51:25.696Z","how":"at once","agree":true,"accountsApart":0,"spreadMs":14,"sent":16286,"failed":0,"perSecond":561}
+{"at":"2026-12-24T08:51:26.340Z","how":"in turn","agree":true,"accountsApart":0,"spreadMs":22,"sent":16286,"failed":0,"perSecond":561}
+{"at":"2026-12-24T08:51:26.972Z","how":"when ready","agree":false,"accountsApart":9,"spreadMs":118,"sent":16286,"failed":0,"perSecond":561}
+{"at":"2026-12-24T08:51:27.680Z","how":"held","agree":true,"accountsApart":0,"spreadMs":11,"heldMs":99,"sent":16286,"failed":0,"perSecond":561}
+{"at":"2026-12-24T08:51:28.347Z","how":"at once","agree":true,"accountsApart":0,"spreadMs":16,"sent":16286,"failed":0,"perSecond":561}
+{"at":"2026-12-24T08:51:28.988Z","how":"in turn","agree":true,"accountsApart":0,"spreadMs":21,"sent":16286,"failed":0,"perSecond":561}
+{"at":"2026-12-24T08:51:29.646Z","how":"when ready","agree":false,"accountsApart":10,"spreadMs":110,"sent":16286,"failed":0,"perSecond":561}
+{"at":"2026-12-24T08:51:30.352Z","how":"held","agree":true,"accountsApart":0,"spreadMs":11,"heldMs":97,"sent":16286,"failed":0,"perSecond":561}
+{"at":"2026-12-24T08:51:31.012Z","how":"at once","agree":true,"accountsApart":0,"spreadMs":15,"sent":16286,"failed":0,"perSecond":561}
+{"at":"2026-12-24T08:51:31.645Z","how":"in turn","agree":true,"accountsApart":0,"spreadMs":25,"sent":16286,"failed":0,"perSecond":561}
+{"at":"2026-12-24T08:51:32.301Z","how":"when ready","agree":false,"accountsApart":10,"spreadMs":115,"sent":16286,"failed":0,"perSecond":561}
+{"at":"2026-12-24T08:51:33.016Z","how":"held","agree":true,"accountsApart":0,"spreadMs":12,"heldMs":93,"sent":16286,"failed":0,"perSecond":561}
+{"at":"2026-12-24T08:51:33.686Z","how":"at once","agree":true,"accountsApart":0,"spreadMs":14,"sent":16286,"failed":0,"perSecond":561}
+{"at":"2026-12-24T08:51:34.329Z","how":"in turn","agree":true,"accountsApart":0,"spreadMs":23,"sent":16286,"failed":0,"perSecond":561}
+{"at":"2026-12-24T08:51:34.971Z","how":"when ready","agree":false,"accountsApart":10,"spreadMs":103,"sent":16286,"failed":0,"perSecond":561}
+{"at":"2026-12-24T08:51:35.667Z","how":"held","agree":true,"accountsApart":0,"spreadMs":11,"heldMs":102,"sent":16286,"failed":0,"perSecond":561}
+{"at":"2026-12-24T08:51:36.331Z","how":"at once","agree":true,"accountsApart":0,"spreadMs":10,"sent":16286,"failed":0,"perSecond":561}
+{"at":"2026-12-24T08:51:36.960Z","how":"in turn","agree":true,"accountsApart":0,"spreadMs":22,"sent":16286,"failed":0,"perSecond":561}
+{"at":"2026-12-24T08:51:37.605Z","how":"when ready","agree":false,"accountsApart":9,"spreadMs":150,"sent":16286,"failed":0,"perSecond":561}
+{"at":"2026-12-24T08:51:38.375Z","how":"held","agree":true,"accountsApart":0,"spreadMs":41,"heldMs":271,"sent":16286,"failed":0,"perSecond":561}
+{"at":"2026-12-24T08:51:39.235Z","how":"at once","agree":true,"accountsApart":0,"spreadMs":20,"sent":16286,"failed":0,"perSecond":561}
+{"at":"2026-12-24T08:51:39.929Z","how":"in turn","agree":true,"accountsApart":0,"spreadMs":34,"sent":16286,"failed":0,"perSecond":561}
+{"at":"2026-12-24T08:51:40.606Z","how":"when ready","agree":false,"accountsApart":10,"spreadMs":136,"sent":16286,"failed":0,"perSecond":561}
+{"at":"2026-12-24T08:51:41.356Z","how":"held","agree":true,"accountsApart":0,"spreadMs":16,"heldMs":138,"sent":16286,"failed":0,"perSecond":561}
+{"at":"2026-12-24T08:51:42.080Z","how":"at once","agree":true,"accountsApart":0,"spreadMs":20,"sent":16286,"failed":0,"perSecond":561}
+{"at":"2026-12-24T08:51:42.757Z","how":"in turn","agree":true,"accountsApart":0,"spreadMs":30,"sent":16286,"failed":0,"perSecond":561}
+{"at":"2026-12-24T08:51:43.438Z","how":"when ready","agree":false,"accountsApart":10,"spreadMs":319,"sent":16286,"failed":0,"perSecond":561}
+{"at":"2026-12-24T08:51:44.508Z","how":"held","agree":true,"accountsApart":0,"spreadMs":38,"heldMs":260,"sent":16286,"failed":0,"perSecond":561}
+{"at":"2026-12-24T08:51:45.356Z","how":"at once","agree":true,"accountsApart":0,"spreadMs":18,"sent":16286,"failed":0,"perSecond":561}
+{"at":"2026-12-24T08:51:46.036Z","how":"in turn","agree":true,"accountsApart":0,"spreadMs":26,"sent":16286,"failed":0,"perSecond":561}
+{"at":"2026-12-24T08:51:46.703Z","how":"when ready","agree":false,"accountsApart":10,"spreadMs":131,"sent":16286,"failed":0,"perSecond":561}
+{"at":"2026-12-24T08:51:47.433Z","how":"held","agree":true,"accountsApart":0,"spreadMs":12,"heldMs":121,"sent":16286,"failed":0,"perSecond":561}
+{"at":"2026-12-24T08:51:48.107Z","how":"at once","agree":true,"accountsApart":0,"spreadMs":10,"sent":16286,"failed":0,"perSecond":561}
+{"at":"2026-12-24T08:51:48.744Z","how":"in turn","agree":true,"accountsApart":0,"spreadMs":26,"sent":16286,"failed":0,"perSecond":561}
+{"at":"2026-12-24T08:51:49.400Z","how":"when ready","agree":false,"accountsApart":9,"spreadMs":113,"sent":16286,"failed":0,"perSecond":561}
+{"at":"2026-12-24T08:53:02.229Z","how":"held","agree":true,"accountsApart":0,"spreadMs":11,"heldMs":141,"sent":20309,"failed":0,"perSecond":728}
+{"at":"2026-12-24T08:53:03.215Z","how":"at once","agree":true,"accountsApart":0,"spreadMs":14,"sent":20309,"failed":0,"perSecond":728}
+{"at":"2026-12-24T08:53:03.864Z","how":"in turn","agree":true,"accountsApart":0,"spreadMs":23,"sent":20309,"failed":0,"perSecond":728}
+{"at":"2026-12-24T08:53:04.501Z","how":"when ready","agree":false,"accountsApart":5,"spreadMs":111,"sent":20309,"failed":0,"perSecond":728}
+{"at":"2026-12-24T08:53:05.206Z","how":"held","agree":true,"accountsApart":0,"spreadMs":13,"heldMs":95,"sent":20309,"failed":0,"perSecond":728}
+{"at":"2026-12-24T08:53:05.868Z","how":"at once","agree":true,"accountsApart":0,"spreadMs":16,"sent":20309,"failed":0,"perSecond":728}
+{"at":"2026-12-24T08:53:06.507Z","how":"in turn","agree":true,"accountsApart":0,"spreadMs":22,"sent":20309,"failed":0,"perSecond":728}
+{"at":"2026-12-24T08:53:07.143Z","how":"when ready","agree":false,"accountsApart":8,"spreadMs":106,"sent":20309,"failed":0,"perSecond":728}
+{"at":"2026-12-24T08:53:07.847Z","how":"held","agree":true,"accountsApart":0,"spreadMs":11,"heldMs":94,"sent":20309,"failed":0,"perSecond":728}
+{"at":"2026-12-24T08:53:08.517Z","how":"at once","agree":true,"accountsApart":0,"spreadMs":10,"sent":20309,"failed":0,"perSecond":728}
+{"at":"2026-12-24T08:53:09.155Z","how":"in turn","agree":true,"accountsApart":0,"spreadMs":15,"sent":20309,"failed":0,"perSecond":728}
+{"at":"2026-12-24T08:53:09.794Z","how":"when ready","agree":false,"accountsApart":10,"spreadMs":100,"sent":20309,"failed":0,"perSecond":728}
+{"at":"2026-12-24T08:53:10.479Z","how":"held","agree":true,"accountsApart":0,"spreadMs":11,"heldMs":90,"sent":20309,"failed":0,"perSecond":728}
+{"at":"2026-12-24T08:53:11.136Z","how":"at once","agree":true,"accountsApart":0,"spreadMs":15,"sent":20309,"failed":0,"perSecond":728}
+{"at":"2026-12-24T08:53:11.774Z","how":"in turn","agree":true,"accountsApart":0,"spreadMs":22,"sent":20309,"failed":0,"perSecond":728}
+{"at":"2026-12-24T08:53:12.413Z","how":"when ready","agree":false,"accountsApart":9,"spreadMs":107,"sent":20309,"failed":0,"perSecond":728}
+{"at":"2026-12-24T08:53:13.107Z","how":"held","agree":true,"accountsApart":0,"spreadMs":13,"heldMs":111,"sent":20309,"failed":0,"perSecond":728}
+{"at":"2026-12-24T08:53:13.761Z","how":"at once","agree":true,"accountsApart":0,"spreadMs":15,"sent":20309,"failed":0,"perSecond":728}
+{"at":"2026-12-24T08:53:14.394Z","how":"in turn","agree":true,"accountsApart":0,"spreadMs":18,"sent":20309,"failed":0,"perSecond":728}
+{"at":"2026-12-24T08:53:15.040Z","how":"when ready","agree":false,"accountsApart":10,"spreadMs":111,"sent":20309,"failed":0,"perSecond":728}
+{"at":"2026-12-24T08:53:15.742Z","how":"held","agree":true,"accountsApart":0,"spreadMs":11,"heldMs":105,"sent":20309,"failed":0,"perSecond":728}
+{"at":"2026-12-24T08:53:16.406Z","how":"at once","agree":true,"accountsApart":0,"spreadMs":16,"sent":20309,"failed":0,"perSecond":728}
+{"at":"2026-12-24T08:53:17.046Z","how":"in turn","agree":true,"accountsApart":0,"spreadMs":24,"sent":20309,"failed":0,"perSecond":728}
+{"at":"2026-12-24T08:53:17.691Z","how":"when ready","agree":false,"accountsApart":10,"spreadMs":108,"sent":20309,"failed":0,"perSecond":728}
+{"at":"2026-12-24T08:53:18.388Z","how":"held","agree":true,"accountsApart":0,"spreadMs":12,"heldMs":121,"sent":20309,"failed":0,"perSecond":728}
+{"at":"2026-12-24T08:53:19.055Z","how":"at once","agree":true,"accountsApart":0,"spreadMs":16,"sent":20309,"failed":0,"perSecond":728}
+{"at":"2026-12-24T08:53:19.696Z","how":"in turn","agree":true,"accountsApart":0,"spreadMs":24,"sent":20309,"failed":0,"perSecond":728}
+{"at":"2026-12-24T08:53:20.345Z","how":"when ready","agree":false,"accountsApart":10,"spreadMs":114,"sent":20309,"failed":0,"perSecond":728}
+{"at":"2026-12-24T08:53:21.065Z","how":"held","agree":true,"accountsApart":0,"spreadMs":12,"heldMs":84,"sent":20309,"failed":0,"perSecond":728}
+{"at":"2026-12-24T08:53:21.744Z","how":"at once","agree":true,"accountsApart":0,"spreadMs":15,"sent":20309,"failed":0,"perSecond":728}
+{"at":"2026-12-24T08:53:22.380Z","how":"in turn","agree":true,"accountsApart":0,"spreadMs":24,"sent":20309,"failed":0,"perSecond":728}
+{"at":"2026-12-24T08:53:23.045Z","how":"when ready","agree":false,"accountsApart":9,"spreadMs":115,"sent":20309,"failed":0,"perSecond":728}
+{"at":"2026-12-24T08:53:23.751Z","how":"held","agree":true,"accountsApart":0,"spreadMs":13,"heldMs":114,"sent":20309,"failed":0,"perSecond":728}
+{"at":"2026-12-24T08:53:24.419Z","how":"at once","agree":true,"accountsApart":0,"spreadMs":15,"sent":20309,"failed":0,"perSecond":728}
+{"at":"2026-12-24T08:53:25.068Z","how":"in turn","agree":true,"accountsApart":0,"spreadMs":24,"sent":20309,"failed":0,"perSecond":728}
+{"at":"2026-12-24T08:53:25.725Z","how":"when ready","agree":false,"accountsApart":9,"spreadMs":117,"sent":20309,"failed":0,"perSecond":728}
+{"at":"2026-12-24T08:53:26.439Z","how":"held","agree":true,"accountsApart":0,"spreadMs":15,"heldMs":140,"sent":20309,"failed":0,"perSecond":728}
+{"at":"2026-12-24T08:53:27.124Z","how":"at once","agree":true,"accountsApart":0,"spreadMs":16,"sent":20309,"failed":0,"perSecond":728}
+{"at":"2026-12-24T08:53:27.773Z","how":"in turn","agree":true,"accountsApart":0,"spreadMs":24,"sent":20309,"failed":0,"perSecond":728}
+{"at":"2026-12-24T08:53:28.433Z","how":"when ready","agree":false,"accountsApart":8,"spreadMs":114,"sent":20309,"failed":0,"perSecond":728}
+{"at":"2026-12-24T08:54:43.208Z","how":"held","agree":true,"accountsApart":0,"spreadMs":10,"heldMs":151,"sent":20529,"failed":0,"perSecond":737}
+{"at":"2026-12-24T08:54:44.185Z","how":"at once","agree":true,"accountsApart":0,"spreadMs":11,"sent":20529,"failed":0,"perSecond":737}
+{"at":"2026-12-24T08:54:44.818Z","how":"in turn","agree":true,"accountsApart":0,"spreadMs":22,"sent":20529,"failed":0,"perSecond":737}
+{"at":"2026-12-24T08:54:45.461Z","how":"when ready","agree":false,"accountsApart":10,"spreadMs":106,"sent":20529,"failed":0,"perSecond":737}
+{"at":"2026-12-24T08:54:46.150Z","how":"held","agree":true,"accountsApart":0,"spreadMs":11,"heldMs":90,"sent":20529,"failed":0,"perSecond":737}
+{"at":"2026-12-24T08:54:46.811Z","how":"at once","agree":true,"accountsApart":0,"spreadMs":10,"sent":20529,"failed":0,"perSecond":737}
+{"at":"2026-12-24T08:54:47.440Z","how":"in turn","agree":true,"accountsApart":0,"spreadMs":16,"sent":20529,"failed":0,"perSecond":737}
+{"at":"2026-12-24T08:54:48.075Z","how":"when ready","agree":false,"accountsApart":9,"spreadMs":109,"sent":20529,"failed":0,"perSecond":737}
+{"at":"2026-12-24T08:54:48.772Z","how":"held","agree":true,"accountsApart":0,"spreadMs":13,"heldMs":97,"sent":20529,"failed":0,"perSecond":737}
+{"at":"2026-12-24T08:54:49.425Z","how":"at once","agree":true,"accountsApart":0,"spreadMs":17,"sent":20529,"failed":0,"perSecond":737}
+{"at":"2026-12-24T08:54:50.058Z","how":"in turn","agree":true,"accountsApart":0,"spreadMs":23,"sent":20529,"failed":0,"perSecond":737}
+{"at":"2026-12-24T08:54:50.699Z","how":"when ready","agree":false,"accountsApart":10,"spreadMs":110,"sent":20529,"failed":0,"perSecond":737}
+{"at":"2026-12-24T08:54:51.399Z","how":"held","agree":true,"accountsApart":0,"spreadMs":12,"heldMs":107,"sent":20529,"failed":0,"perSecond":737}
+{"at":"2026-12-24T08:54:52.073Z","how":"at once","agree":true,"accountsApart":0,"spreadMs":15,"sent":20529,"failed":0,"perSecond":737}
+{"at":"2026-12-24T08:54:52.698Z","how":"in turn","agree":true,"accountsApart":0,"spreadMs":22,"sent":20529,"failed":0,"perSecond":737}
+{"at":"2026-12-24T08:54:53.344Z","how":"when ready","agree":false,"accountsApart":9,"spreadMs":110,"sent":20529,"failed":0,"perSecond":737}
+{"at":"2026-12-24T08:54:54.041Z","how":"held","agree":true,"accountsApart":0,"spreadMs":11,"heldMs":102,"sent":20529,"failed":0,"perSecond":737}
+{"at":"2026-12-24T08:54:54.701Z","how":"at once","agree":true,"accountsApart":0,"spreadMs":16,"sent":20529,"failed":0,"perSecond":737}
+{"at":"2026-12-24T08:54:55.351Z","how":"in turn","agree":true,"accountsApart":0,"spreadMs":23,"sent":20529,"failed":0,"perSecond":737}
+{"at":"2026-12-24T08:54:55.990Z","how":"when ready","agree":false,"accountsApart":10,"spreadMs":109,"sent":20529,"failed":0,"perSecond":737}
+{"at":"2026-12-24T08:54:56.691Z","how":"held","agree":true,"accountsApart":0,"spreadMs":13,"heldMs":105,"sent":20529,"failed":0,"perSecond":737}
+{"at":"2026-12-24T08:54:57.347Z","how":"at once","agree":true,"accountsApart":0,"spreadMs":15,"sent":20529,"failed":0,"perSecond":737}
+{"at":"2026-12-24T08:54:57.991Z","how":"in turn","agree":true,"accountsApart":0,"spreadMs":22,"sent":20529,"failed":0,"perSecond":737}
+{"at":"2026-12-24T08:54:58.633Z","how":"when ready","agree":false,"accountsApart":10,"spreadMs":105,"sent":20529,"failed":0,"perSecond":737}
+{"at":"2026-12-24T08:54:59.327Z","how":"held","agree":true,"accountsApart":0,"spreadMs":12,"heldMs":120,"sent":20529,"failed":0,"perSecond":737}
+{"at":"2026-12-24T08:54:59.998Z","how":"at once","agree":true,"accountsApart":0,"spreadMs":15,"sent":20529,"failed":0,"perSecond":737}
+{"at":"2026-12-24T08:55:00.642Z","how":"in turn","agree":true,"accountsApart":0,"spreadMs":24,"sent":20529,"failed":0,"perSecond":737}
+{"at":"2026-12-24T08:55:01.283Z","how":"when ready","agree":false,"accountsApart":10,"spreadMs":113,"sent":20529,"failed":0,"perSecond":737}
+{"at":"2026-12-24T08:55:01.991Z","how":"held","agree":true,"accountsApart":0,"spreadMs":14,"heldMs":116,"sent":20529,"failed":0,"perSecond":737}
+{"at":"2026-12-24T08:55:02.664Z","how":"at once","agree":true,"accountsApart":0,"spreadMs":16,"sent":20529,"failed":0,"perSecond":737}
+{"at":"2026-12-24T08:55:03.307Z","how":"in turn","agree":true,"accountsApart":0,"spreadMs":24,"sent":20529,"failed":0,"perSecond":737}
+{"at":"2026-12-24T08:55:03.958Z","how":"when ready","agree":false,"accountsApart":10,"spreadMs":114,"sent":20529,"failed":0,"perSecond":737}
+{"at":"2026-12-24T08:55:04.667Z","how":"held","agree":true,"accountsApart":0,"spreadMs":12,"heldMs":116,"sent":20529,"failed":0,"perSecond":737}
+{"at":"2026-12-24T08:55:05.355Z","how":"at once","agree":true,"accountsApart":0,"spreadMs":14,"sent":20529,"failed":0,"perSecond":737}
+{"at":"2026-12-24T08:55:05.996Z","how":"in turn","agree":true,"accountsApart":0,"spreadMs":23,"sent":20529,"failed":0,"perSecond":737}
+{"at":"2026-12-24T08:55:06.648Z","how":"when ready","agree":false,"accountsApart":10,"spreadMs":107,"sent":20529,"failed":0,"perSecond":737}
+{"at":"2026-12-24T08:55:07.350Z","how":"held","agree":true,"accountsApart":0,"spreadMs":13,"heldMs":121,"sent":20529,"failed":0,"perSecond":737}
+{"at":"2026-12-24T08:55:08.034Z","how":"at once","agree":true,"accountsApart":0,"spreadMs":17,"sent":20529,"failed":0,"perSecond":737}
+{"at":"2026-12-24T08:55:08.681Z","how":"in turn","agree":true,"accountsApart":0,"spreadMs":23,"sent":20529,"failed":0,"perSecond":737}
+{"at":"2026-12-24T08:55:09.351Z","how":"when ready","agree":false,"accountsApart":10,"spreadMs":111,"sent":20529,"failed":0,"perSecond":737}
+{"at":"2026-12-24T08:56:22.717Z","how":"held","agree":true,"accountsApart":0,"spreadMs":10,"heldMs":161,"sent":20738,"failed":0,"perSecond":747}
+{"at":"2026-12-24T08:56:23.667Z","how":"at once","agree":true,"accountsApart":0,"spreadMs":10,"sent":20738,"failed":0,"perSecond":747}
+{"at":"2026-12-24T08:56:24.288Z","how":"in turn","agree":true,"accountsApart":0,"spreadMs":22,"sent":20738,"failed":0,"perSecond":747}
+{"at":"2026-12-24T08:56:24.928Z","how":"when ready","agree":false,"accountsApart":8,"spreadMs":104,"sent":20738,"failed":0,"perSecond":747}
+{"at":"2026-12-24T08:56:25.618Z","how":"held","agree":true,"accountsApart":0,"spreadMs":11,"heldMs":85,"sent":20738,"failed":0,"perSecond":747}
+{"at":"2026-12-24T08:56:26.271Z","how":"at once","agree":true,"accountsApart":0,"spreadMs":10,"sent":20738,"failed":0,"perSecond":747}
+{"at":"2026-12-24T08:56:26.902Z","how":"in turn","agree":true,"accountsApart":0,"spreadMs":17,"sent":20738,"failed":0,"perSecond":747}
+{"at":"2026-12-24T08:56:27.540Z","how":"when ready","agree":false,"accountsApart":8,"spreadMs":116,"sent":20738,"failed":0,"perSecond":747}
+{"at":"2026-12-24T08:56:28.239Z","how":"held","agree":true,"accountsApart":0,"spreadMs":11,"heldMs":93,"sent":20738,"failed":0,"perSecond":747}
+{"at":"2026-12-24T08:56:28.889Z","how":"at once","agree":true,"accountsApart":0,"spreadMs":16,"sent":20738,"failed":0,"perSecond":747}
+{"at":"2026-12-24T08:56:29.521Z","how":"in turn","agree":true,"accountsApart":0,"spreadMs":22,"sent":20738,"failed":0,"perSecond":747}
+{"at":"2026-12-24T08:56:30.164Z","how":"when ready","agree":false,"accountsApart":10,"spreadMs":106,"sent":20738,"failed":0,"perSecond":747}
+{"at":"2026-12-24T08:56:30.858Z","how":"held","agree":true,"accountsApart":0,"spreadMs":12,"heldMs":103,"sent":20738,"failed":0,"perSecond":747}
+{"at":"2026-12-24T08:56:31.513Z","how":"at once","agree":true,"accountsApart":0,"spreadMs":16,"sent":20738,"failed":0,"perSecond":747}
+{"at":"2026-12-24T08:56:32.151Z","how":"in turn","agree":true,"accountsApart":0,"spreadMs":21,"sent":20738,"failed":0,"perSecond":747}
+{"at":"2026-12-24T08:56:32.799Z","how":"when ready","agree":false,"accountsApart":10,"spreadMs":105,"sent":20738,"failed":0,"perSecond":747}
+{"at":"2026-12-24T08:56:33.488Z","how":"held","agree":true,"accountsApart":0,"spreadMs":11,"heldMs":106,"sent":20738,"failed":0,"perSecond":747}
+{"at":"2026-12-24T08:56:34.148Z","how":"at once","agree":true,"accountsApart":0,"spreadMs":12,"sent":20738,"failed":0,"perSecond":747}
+{"at":"2026-12-24T08:56:34.790Z","how":"in turn","agree":true,"accountsApart":0,"spreadMs":26,"sent":20738,"failed":0,"perSecond":747}
+{"at":"2026-12-24T08:56:35.442Z","how":"when ready","agree":false,"accountsApart":10,"spreadMs":107,"sent":20738,"failed":0,"perSecond":747}
+{"at":"2026-12-24T08:56:36.138Z","how":"held","agree":true,"accountsApart":0,"spreadMs":14,"heldMs":126,"sent":20738,"failed":0,"perSecond":747}
+{"at":"2026-12-24T08:56:36.809Z","how":"at once","agree":true,"accountsApart":0,"spreadMs":15,"sent":20738,"failed":0,"perSecond":747}
+{"at":"2026-12-24T08:56:37.454Z","how":"in turn","agree":true,"accountsApart":0,"spreadMs":22,"sent":20738,"failed":0,"perSecond":747}
+{"at":"2026-12-24T08:56:38.090Z","how":"when ready","agree":false,"accountsApart":10,"spreadMs":111,"sent":20738,"failed":0,"perSecond":747}
+{"at":"2026-12-24T08:56:38.788Z","how":"held","agree":true,"accountsApart":0,"spreadMs":13,"heldMs":111,"sent":20738,"failed":0,"perSecond":747}
+{"at":"2026-12-24T08:56:39.451Z","how":"at once","agree":true,"accountsApart":0,"spreadMs":16,"sent":20738,"failed":0,"perSecond":747}
+{"at":"2026-12-24T08:56:40.092Z","how":"in turn","agree":true,"accountsApart":0,"spreadMs":17,"sent":20738,"failed":0,"perSecond":747}
+{"at":"2026-12-24T08:56:40.730Z","how":"when ready","agree":false,"accountsApart":10,"spreadMs":126,"sent":20738,"failed":0,"perSecond":747}
+{"at":"2026-12-24T08:56:41.443Z","how":"held","agree":true,"accountsApart":0,"spreadMs":12,"heldMs":93,"sent":20738,"failed":0,"perSecond":747}
+{"at":"2026-12-24T08:56:42.108Z","how":"at once","agree":true,"accountsApart":0,"spreadMs":15,"sent":20738,"failed":0,"perSecond":747}
+{"at":"2026-12-24T08:56:42.762Z","how":"in turn","agree":true,"accountsApart":0,"spreadMs":23,"sent":20738,"failed":0,"perSecond":747}
+{"at":"2026-12-24T08:56:43.419Z","how":"when ready","agree":false,"accountsApart":9,"spreadMs":117,"sent":20738,"failed":0,"perSecond":747}
+{"at":"2026-12-24T08:56:44.126Z","how":"held","agree":true,"accountsApart":0,"spreadMs":13,"heldMs":122,"sent":20738,"failed":0,"perSecond":747}
+{"at":"2026-12-24T08:56:44.803Z","how":"at once","agree":true,"accountsApart":0,"spreadMs":16,"sent":20738,"failed":0,"perSecond":747}
+{"at":"2026-12-24T08:56:45.447Z","how":"in turn","agree":true,"accountsApart":0,"spreadMs":24,"sent":20738,"failed":0,"perSecond":747}
+{"at":"2026-12-24T08:56:46.085Z","how":"when ready","agree":false,"accountsApart":10,"spreadMs":116,"sent":20738,"failed":0,"perSecond":747}
+{"at":"2026-12-24T08:56:46.799Z","how":"held","agree":true,"accountsApart":0,"spreadMs":13,"heldMs":113,"sent":20738,"failed":0,"perSecond":747}
+{"at":"2026-12-24T08:56:47.474Z","how":"at once","agree":true,"accountsApart":0,"spreadMs":15,"sent":20738,"failed":0,"perSecond":747}
+{"at":"2026-12-24T08:56:48.116Z","how":"in turn","agree":true,"accountsApart":0,"spreadMs":25,"sent":20738,"failed":0,"perSecond":747}
+{"at":"2026-12-24T08:56:48.769Z","how":"when ready","agree":false,"accountsApart":9,"spreadMs":110,"sent":20738,"failed":0,"perSecond":747}
