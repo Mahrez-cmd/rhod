@@ -51,4 +51,4 @@ fi
 case ":$path_before:" in *":$HOME/.local/bin:"*) ;; *)
   echo "note     ~/.local/bin is not on your PATH; for the rhod command: export PATH=\"\$HOME/.local/bin:\$PATH\"" ;;
 esac
-echo "Ready. Next: ./demo.sh"
+echo "Ready. Next: ./hunt.sh or ./demo.sh"

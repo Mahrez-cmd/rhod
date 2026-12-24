@@ -42,7 +42,9 @@ plain() { # sets DISK to one with Debian, enough for Dragonfly alone: that of Re
 dragonfly() { # the official release, checked, into .cache/
   [ -x "$ROOT/.cache/dragonfly" ] && return
   local tgz="$ROOT/.cache/dragonfly.tgz"
-  curl -fsSL -m 120 -o "$tgz" https://github.com/dragonflydb/dragonfly/releases/download/v2.2.1/dragonfly-x86_64.tar.gz
+  mkdir -p "$ROOT/.cache"
+  echo "getting Dragonfly 2.2.1" >&2
+  curl -fsSL --retry 3 -m 300 -o "$tgz" https://github.com/dragonflydb/dragonfly/releases/download/v2.2.1/dragonfly-x86_64.tar.gz
   echo "1a2aa305387a8797218a8824be7d3af9f77961479f41c1453bc16fbc5aa3c88b  $tgz" | sha256sum -c --quiet
   tar -xzOf "$tgz" dragonfly-x86_64 > "$ROOT/.cache/dragonfly.new"; rm "$tgz"
   chmod +x "$ROOT/.cache/dragonfly.new"; mv "$ROOT/.cache/dragonfly.new" "$ROOT/.cache/dragonfly"

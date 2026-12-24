@@ -1806,3 +1806,263 @@
 {"at":"2026-12-24T14:25:57Z","test":"plain","what":"round 10, visits after replaying from save 3 to 9","got":"686","ok":true}
 {"at":"2026-12-24T14:25:57Z","test":"plain","what":"copies left","got":"0","ok":true}
 {"at":"2026-12-24T14:25:57Z","test":"plain","batch":5,"exit":0,"seconds":216,"mains":1,"code":"baa64d1"}
+{"at":"2026-12-24T15:17:51Z","test":"verified","what":"round 1, the trigger","got":"1424","ok":true}
+{"at":"2026-12-24T15:17:51Z","test":"verified","what":"round 1, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T15:17:51Z","test":"verified","what":"round 1, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T15:17:51Z","test":"verified","what":"round 1, how many, each needed in 3 of 3","got":"4","ok":true}
+{"at":"2026-12-24T15:18:00Z","test":"verified","what":"round 1, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T15:19:49Z","test":"verified","what":"round 2, the trigger","got":"2252","ok":true}
+{"at":"2026-12-24T15:19:49Z","test":"verified","what":"round 2, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T15:19:49Z","test":"verified","what":"round 2, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T15:19:49Z","test":"verified","what":"round 2, how many, each needed in 3 of 3","got":"11","ok":true}
+{"at":"2026-12-24T15:19:59Z","test":"verified","what":"round 2, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T15:21:53Z","test":"verified","what":"round 3, the trigger","got":"3215","ok":true}
+{"at":"2026-12-24T15:21:53Z","test":"verified","what":"round 3, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T15:21:53Z","test":"verified","what":"round 3, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T15:21:53Z","test":"verified","what":"round 3, how many, each needed in 3 of 3","got":"10","ok":true}
+{"at":"2026-12-24T15:22:06Z","test":"verified","what":"round 3, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T15:22:45Z","test":"verified","what":"round 4, the trigger","got":"4421","ok":true}
+{"at":"2026-12-24T15:22:45Z","test":"verified","what":"round 4, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T15:22:45Z","test":"verified","what":"round 4, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T15:22:45Z","test":"verified","what":"round 4, how many, each needed in 3 of 3","got":"1","ok":true}
+{"at":"2026-12-24T15:22:52Z","test":"verified","what":"round 4, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T15:23:43Z","test":"verified","what":"round 5, the trigger","got":"5255","ok":true}
+{"at":"2026-12-24T15:23:43Z","test":"verified","what":"round 5, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T15:23:43Z","test":"verified","what":"round 5, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T15:23:43Z","test":"verified","what":"round 5, how many, each needed in 3 of 3","got":"5","ok":true}
+{"at":"2026-12-24T15:23:51Z","test":"verified","what":"round 5, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T15:25:04Z","test":"verified","what":"round 6, the trigger","got":"5977","ok":true}
+{"at":"2026-12-24T15:25:04Z","test":"verified","what":"round 6, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T15:25:04Z","test":"verified","what":"round 6, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T15:25:04Z","test":"verified","what":"round 6, how many, each needed in 3 of 3","got":"10","ok":true}
+{"at":"2026-12-24T15:25:14Z","test":"verified","what":"round 6, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T15:26:57Z","test":"verified","what":"round 7, the trigger","got":"6917","ok":true}
+{"at":"2026-12-24T15:26:57Z","test":"verified","what":"round 7, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T15:26:57Z","test":"verified","what":"round 7, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T15:26:57Z","test":"verified","what":"round 7, how many, each needed in 3 of 3","got":"11","ok":true}
+{"at":"2026-12-24T15:27:08Z","test":"verified","what":"round 7, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T15:28:54Z","test":"verified","what":"round 8, the trigger","got":"7907","ok":true}
+{"at":"2026-12-24T15:28:54Z","test":"verified","what":"round 8, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T15:28:54Z","test":"verified","what":"round 8, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T15:28:54Z","test":"verified","what":"round 8, how many, each needed in 3 of 3","got":"10","ok":true}
+{"at":"2026-12-24T15:29:02Z","test":"verified","what":"round 8, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T15:30:15Z","test":"verified","what":"round 9, the trigger","got":"8771","ok":true}
+{"at":"2026-12-24T15:30:15Z","test":"verified","what":"round 9, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T15:30:15Z","test":"verified","what":"round 9, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T15:30:15Z","test":"verified","what":"round 9, how many, each needed in 3 of 3","got":"11","ok":true}
+{"at":"2026-12-24T15:30:20Z","test":"verified","what":"round 9, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T15:31:25Z","test":"verified","what":"round 10, the trigger","got":"10029","ok":true}
+{"at":"2026-12-24T15:31:25Z","test":"verified","what":"round 10, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T15:31:25Z","test":"verified","what":"round 10, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T15:31:25Z","test":"verified","what":"round 10, how many, each needed in 3 of 3","got":"10","ok":true}
+{"at":"2026-12-24T15:31:31Z","test":"verified","what":"round 10, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T15:31:31Z","test":"verified","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T15:31:31Z","test":"verified","batch":1,"exit":0,"seconds":872,"mains":1,"code":"33def4d"}
+{"at":"2026-12-24T15:31:59Z","test":"verified","what":"round 1, the trigger","got":"10716","ok":true}
+{"at":"2026-12-24T15:31:59Z","test":"verified","what":"round 1, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T15:31:59Z","test":"verified","what":"round 1, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T15:31:59Z","test":"verified","what":"round 1, how many, each needed in 3 of 3","got":"1","ok":true}
+{"at":"2026-12-24T15:32:03Z","test":"verified","what":"round 1, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T15:33:22Z","test":"verified","what":"round 2, the trigger","got":"12144","ok":true}
+{"at":"2026-12-24T15:33:22Z","test":"verified","what":"round 2, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T15:33:22Z","test":"verified","what":"round 2, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T15:33:22Z","test":"verified","what":"round 2, how many, each needed in 3 of 3","got":"11","ok":true}
+{"at":"2026-12-24T15:33:28Z","test":"verified","what":"round 2, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T15:34:39Z","test":"verified","what":"round 3, the trigger","got":"13061","ok":true}
+{"at":"2026-12-24T15:34:39Z","test":"verified","what":"round 3, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T15:34:39Z","test":"verified","what":"round 3, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T15:34:39Z","test":"verified","what":"round 3, how many, each needed in 3 of 3","got":"10","ok":true}
+{"at":"2026-12-24T15:34:45Z","test":"verified","what":"round 3, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T15:35:55Z","test":"verified","what":"round 4, the trigger","got":"14070","ok":true}
+{"at":"2026-12-24T15:35:55Z","test":"verified","what":"round 4, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T15:35:55Z","test":"verified","what":"round 4, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T15:35:55Z","test":"verified","what":"round 4, how many, each needed in 3 of 3","got":"10","ok":true}
+{"at":"2026-12-24T15:36:01Z","test":"verified","what":"round 4, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T15:37:06Z","test":"verified","what":"round 5, the trigger","got":"15101","ok":true}
+{"at":"2026-12-24T15:37:06Z","test":"verified","what":"round 5, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T15:37:06Z","test":"verified","what":"round 5, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T15:37:06Z","test":"verified","what":"round 5, how many, each needed in 3 of 3","got":"10","ok":true}
+{"at":"2026-12-24T15:37:12Z","test":"verified","what":"round 5, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T15:38:13Z","test":"verified","what":"round 6, the trigger","got":"16173","ok":true}
+{"at":"2026-12-24T15:38:13Z","test":"verified","what":"round 6, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T15:38:13Z","test":"verified","what":"round 6, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T15:38:13Z","test":"verified","what":"round 6, how many, each needed in 3 of 3","got":"10","ok":true}
+{"at":"2026-12-24T15:38:17Z","test":"verified","what":"round 6, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T15:39:29Z","test":"verified","what":"round 7, the trigger","got":"17064","ok":true}
+{"at":"2026-12-24T15:39:29Z","test":"verified","what":"round 7, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T15:39:29Z","test":"verified","what":"round 7, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T15:39:29Z","test":"verified","what":"round 7, how many, each needed in 3 of 3","got":"10","ok":true}
+{"at":"2026-12-24T15:40:07Z","test":"verified","what":"round 7, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T15:42:20Z","test":"verified","what":"round 8, the trigger","got":"17884","ok":true}
+{"at":"2026-12-24T15:42:20Z","test":"verified","what":"round 8, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T15:42:20Z","test":"verified","what":"round 8, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T15:42:20Z","test":"verified","what":"round 8, how many, each needed in 3 of 3","got":"11","ok":true}
+{"at":"2026-12-24T15:42:27Z","test":"verified","what":"round 8, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T15:43:09Z","test":"verified","what":"round 9, the trigger","got":"19005","ok":true}
+{"at":"2026-12-24T15:43:09Z","test":"verified","what":"round 9, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T15:43:09Z","test":"verified","what":"round 9, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T15:43:09Z","test":"verified","what":"round 9, how many, each needed in 3 of 3","got":"1","ok":true}
+{"at":"2026-12-24T15:43:17Z","test":"verified","what":"round 9, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T15:44:31Z","test":"verified","what":"round 10, the trigger","got":"19934","ok":true}
+{"at":"2026-12-24T15:44:31Z","test":"verified","what":"round 10, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T15:44:31Z","test":"verified","what":"round 10, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T15:44:31Z","test":"verified","what":"round 10, how many, each needed in 3 of 3","got":"10","ok":true}
+{"at":"2026-12-24T15:44:37Z","test":"verified","what":"round 10, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T15:44:37Z","test":"verified","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T15:44:37Z","test":"verified","batch":2,"exit":0,"seconds":783,"mains":1,"code":"33def4d"}
+{"at":"2026-12-24T15:45:54Z","test":"verified","what":"round 1, the trigger","got":"20776","ok":true}
+{"at":"2026-12-24T15:45:54Z","test":"verified","what":"round 1, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T15:45:54Z","test":"verified","what":"round 1, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T15:45:54Z","test":"verified","what":"round 1, how many, each needed in 3 of 3","got":"10","ok":true}
+{"at":"2026-12-24T15:46:02Z","test":"verified","what":"round 1, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T15:47:16Z","test":"verified","what":"round 2, the trigger","got":"21842","ok":true}
+{"at":"2026-12-24T15:47:16Z","test":"verified","what":"round 2, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T15:47:16Z","test":"verified","what":"round 2, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T15:47:16Z","test":"verified","what":"round 2, how many, each needed in 3 of 3","got":"10","ok":true}
+{"at":"2026-12-24T15:47:21Z","test":"verified","what":"round 2, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T15:48:40Z","test":"verified","what":"round 3, the trigger","got":"22845","ok":true}
+{"at":"2026-12-24T15:48:40Z","test":"verified","what":"round 3, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T15:48:40Z","test":"verified","what":"round 3, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T15:48:40Z","test":"verified","what":"round 3, how many, each needed in 3 of 3","got":"11","ok":true}
+{"at":"2026-12-24T15:48:45Z","test":"verified","what":"round 3, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T15:49:45Z","test":"verified","what":"round 4, the trigger","got":"23865","ok":true}
+{"at":"2026-12-24T15:49:45Z","test":"verified","what":"round 4, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T15:49:46Z","test":"verified","what":"round 4, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T15:49:46Z","test":"verified","what":"round 4, how many, each needed in 3 of 3","got":"10","ok":true}
+{"at":"2026-12-24T15:49:51Z","test":"verified","what":"round 4, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T15:51:09Z","test":"verified","what":"round 5, the trigger","got":"24736","ok":true}
+{"at":"2026-12-24T15:51:09Z","test":"verified","what":"round 5, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T15:51:09Z","test":"verified","what":"round 5, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T15:51:09Z","test":"verified","what":"round 5, how many, each needed in 3 of 3","got":"10","ok":true}
+{"at":"2026-12-24T15:51:15Z","test":"verified","what":"round 5, a check that comes and goes","got":"NOT REPRODUCED","ok":true}
+{"at":"2026-12-24T15:52:26Z","test":"verified","what":"round 6, the trigger","got":"25686","ok":true}
+{"at":"2026-12-24T15:52:26Z","test":"verified","what":"round 6, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T15:52:26Z","test":"verified","what":"round 6, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T15:52:26Z","test":"verified","what":"round 6, how many, each needed in 3 of 3","got":"10","ok":true}
+{"at":"2026-12-24T15:52:30Z","test":"verified","what":"round 6, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T15:53:49Z","test":"verified","what":"round 7, the trigger","got":"26661","ok":true}
+{"at":"2026-12-24T15:53:49Z","test":"verified","what":"round 7, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T15:53:50Z","test":"verified","what":"round 7, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T15:53:50Z","test":"verified","what":"round 7, how many, each needed in 3 of 3","got":"11","ok":true}
+{"at":"2026-12-24T15:53:57Z","test":"verified","what":"round 7, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T15:54:40Z","test":"verified","what":"round 8, the trigger","got":"27584","ok":true}
+{"at":"2026-12-24T15:54:40Z","test":"verified","what":"round 8, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T15:54:40Z","test":"verified","what":"round 8, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T15:54:40Z","test":"verified","what":"round 8, how many, each needed in 3 of 3","got":"7","ok":true}
+{"at":"2026-12-24T15:54:45Z","test":"verified","what":"round 8, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T15:55:54Z","test":"verified","what":"round 9, the trigger","got":"28636","ok":true}
+{"at":"2026-12-24T15:55:54Z","test":"verified","what":"round 9, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T15:55:54Z","test":"verified","what":"round 9, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T15:55:54Z","test":"verified","what":"round 9, how many, each needed in 3 of 3","got":"10","ok":true}
+{"at":"2026-12-24T15:56:00Z","test":"verified","what":"round 9, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T15:57:13Z","test":"verified","what":"round 10, the trigger","got":"29920","ok":true}
+{"at":"2026-12-24T15:57:13Z","test":"verified","what":"round 10, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T15:57:13Z","test":"verified","what":"round 10, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T15:57:13Z","test":"verified","what":"round 10, how many, each needed in 3 of 3","got":"10","ok":true}
+{"at":"2026-12-24T15:57:20Z","test":"verified","what":"round 10, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T15:57:20Z","test":"verified","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T15:57:21Z","test":"verified","batch":3,"exit":0,"seconds":761,"mains":1,"code":"33def4d"}
+{"at":"2026-12-24T15:58:45Z","test":"verified","what":"round 1, the trigger","got":"30699","ok":true}
+{"at":"2026-12-24T15:58:45Z","test":"verified","what":"round 1, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T15:58:45Z","test":"verified","what":"round 1, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T15:58:45Z","test":"verified","what":"round 1, how many, each needed in 3 of 3","got":"11","ok":true}
+{"at":"2026-12-24T15:58:52Z","test":"verified","what":"round 1, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T15:59:27Z","test":"verified","what":"round 2, the trigger","got":"32000","ok":true}
+{"at":"2026-12-24T15:59:27Z","test":"verified","what":"round 2, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T15:59:27Z","test":"verified","what":"round 2, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T15:59:27Z","test":"verified","what":"round 2, how many, each needed in 3 of 3","got":"3","ok":true}
+{"at":"2026-12-24T15:59:33Z","test":"verified","what":"round 2, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T16:00:47Z","test":"verified","what":"round 3, the trigger","got":"32713","ok":true}
+{"at":"2026-12-24T16:00:47Z","test":"verified","what":"round 3, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T16:00:47Z","test":"verified","what":"round 3, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T16:00:47Z","test":"verified","what":"round 3, how many, each needed in 3 of 3","got":"10","ok":true}
+{"at":"2026-12-24T16:00:54Z","test":"verified","what":"round 3, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T16:02:07Z","test":"verified","what":"round 4, the trigger","got":"33965","ok":true}
+{"at":"2026-12-24T16:02:07Z","test":"verified","what":"round 4, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T16:02:07Z","test":"verified","what":"round 4, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T16:02:07Z","test":"verified","what":"round 4, how many, each needed in 3 of 3","got":"10","ok":true}
+{"at":"2026-12-24T16:02:13Z","test":"verified","what":"round 4, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T16:03:28Z","test":"verified","what":"round 5, the trigger","got":"34949","ok":true}
+{"at":"2026-12-24T16:03:28Z","test":"verified","what":"round 5, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T16:03:28Z","test":"verified","what":"round 5, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T16:03:28Z","test":"verified","what":"round 5, how many, each needed in 3 of 3","got":"10","ok":true}
+{"at":"2026-12-24T16:03:35Z","test":"verified","what":"round 5, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T16:04:36Z","test":"verified","what":"round 6, the trigger","got":"35893","ok":true}
+{"at":"2026-12-24T16:04:36Z","test":"verified","what":"round 6, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T16:04:36Z","test":"verified","what":"round 6, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T16:04:36Z","test":"verified","what":"round 6, how many, each needed in 3 of 3","got":"10","ok":true}
+{"at":"2026-12-24T16:04:40Z","test":"verified","what":"round 6, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T16:05:21Z","test":"verified","what":"round 7, the trigger","got":"37039","ok":true}
+{"at":"2026-12-24T16:05:21Z","test":"verified","what":"round 7, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T16:05:21Z","test":"verified","what":"round 7, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T16:05:21Z","test":"verified","what":"round 7, how many, each needed in 3 of 3","got":"6","ok":true}
+{"at":"2026-12-24T16:05:28Z","test":"verified","what":"round 7, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T16:06:00Z","test":"verified","what":"round 8, the trigger","got":"37793","ok":true}
+{"at":"2026-12-24T16:06:00Z","test":"verified","what":"round 8, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T16:06:00Z","test":"verified","what":"round 8, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T16:06:00Z","test":"verified","what":"round 8, how many, each needed in 3 of 3","got":"3","ok":true}
+{"at":"2026-12-24T16:06:04Z","test":"verified","what":"round 8, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T16:07:18Z","test":"verified","what":"round 9, the trigger","got":"38857","ok":true}
+{"at":"2026-12-24T16:07:18Z","test":"verified","what":"round 9, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T16:07:18Z","test":"verified","what":"round 9, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T16:07:18Z","test":"verified","what":"round 9, how many, each needed in 3 of 3","got":"10","ok":true}
+{"at":"2026-12-24T16:07:26Z","test":"verified","what":"round 9, a check that comes and goes","got":"NOT REPRODUCED","ok":true}
+{"at":"2026-12-24T16:08:42Z","test":"verified","what":"round 10, the trigger","got":"39707","ok":true}
+{"at":"2026-12-24T16:08:42Z","test":"verified","what":"round 10, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T16:08:42Z","test":"verified","what":"round 10, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T16:08:42Z","test":"verified","what":"round 10, how many, each needed in 3 of 3","got":"10","ok":true}
+{"at":"2026-12-24T16:08:49Z","test":"verified","what":"round 10, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T16:08:49Z","test":"verified","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T16:08:49Z","test":"verified","batch":4,"exit":0,"seconds":685,"mains":1,"code":"33def4d"}
+{"at":"2026-12-24T16:10:20Z","test":"verified","what":"round 1, the trigger","got":"40869","ok":true}
+{"at":"2026-12-24T16:10:20Z","test":"verified","what":"round 1, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T16:10:20Z","test":"verified","what":"round 1, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T16:10:20Z","test":"verified","what":"round 1, how many, each needed in 3 of 3","got":"11","ok":true}
+{"at":"2026-12-24T16:10:29Z","test":"verified","what":"round 1, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T16:12:06Z","test":"verified","what":"round 2, the trigger","got":"41988","ok":true}
+{"at":"2026-12-24T16:12:06Z","test":"verified","what":"round 2, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T16:12:06Z","test":"verified","what":"round 2, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T16:12:06Z","test":"verified","what":"round 2, how many, each needed in 3 of 3","got":"11","ok":true}
+{"at":"2026-12-24T16:12:15Z","test":"verified","what":"round 2, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T16:13:53Z","test":"verified","what":"round 3, the trigger","got":"42730","ok":true}
+{"at":"2026-12-24T16:13:53Z","test":"verified","what":"round 3, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T16:13:53Z","test":"verified","what":"round 3, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T16:13:53Z","test":"verified","what":"round 3, how many, each needed in 3 of 3","got":"11","ok":true}
+{"at":"2026-12-24T16:14:01Z","test":"verified","what":"round 3, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T16:15:27Z","test":"verified","what":"round 4, the trigger","got":"43749","ok":true}
+{"at":"2026-12-24T16:15:27Z","test":"verified","what":"round 4, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T16:15:27Z","test":"verified","what":"round 4, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T16:15:27Z","test":"verified","what":"round 4, how many, each needed in 3 of 3","got":"11","ok":true}
+{"at":"2026-12-24T16:15:35Z","test":"verified","what":"round 4, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T16:17:11Z","test":"verified","what":"round 5, the trigger","got":"45102","ok":true}
+{"at":"2026-12-24T16:17:11Z","test":"verified","what":"round 5, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T16:17:12Z","test":"verified","what":"round 5, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T16:17:12Z","test":"verified","what":"round 5, how many, each needed in 3 of 3","got":"11","ok":true}
+{"at":"2026-12-24T16:17:19Z","test":"verified","what":"round 5, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T16:18:05Z","test":"verified","what":"round 6, the trigger","got":"45947","ok":true}
+{"at":"2026-12-24T16:18:05Z","test":"verified","what":"round 6, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T16:18:05Z","test":"verified","what":"round 6, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T16:18:05Z","test":"verified","what":"round 6, how many, each needed in 3 of 3","got":"6","ok":true}
+{"at":"2026-12-24T16:18:11Z","test":"verified","what":"round 6, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T16:19:34Z","test":"verified","what":"round 7, the trigger","got":"46813","ok":true}
+{"at":"2026-12-24T16:19:34Z","test":"verified","what":"round 7, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T16:19:34Z","test":"verified","what":"round 7, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T16:19:34Z","test":"verified","what":"round 7, how many, each needed in 3 of 3","got":"10","ok":true}
+{"at":"2026-12-24T16:19:39Z","test":"verified","what":"round 7, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T16:21:08Z","test":"verified","what":"round 8, the trigger","got":"47915","ok":true}
+{"at":"2026-12-24T16:21:08Z","test":"verified","what":"round 8, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T16:21:08Z","test":"verified","what":"round 8, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T16:21:08Z","test":"verified","what":"round 8, how many, each needed in 3 of 3","got":"11","ok":true}
+{"at":"2026-12-24T16:21:17Z","test":"verified","what":"round 8, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T16:22:59Z","test":"verified","what":"round 9, the trigger","got":"48808","ok":true}
+{"at":"2026-12-24T16:22:59Z","test":"verified","what":"round 9, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T16:22:59Z","test":"verified","what":"round 9, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T16:22:59Z","test":"verified","what":"round 9, how many, each needed in 3 of 3","got":"11","ok":true}
+{"at":"2026-12-24T16:23:07Z","test":"verified","what":"round 9, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T16:24:47Z","test":"verified","what":"round 10, the trigger","got":"49939","ok":true}
+{"at":"2026-12-24T16:24:47Z","test":"verified","what":"round 10, with and without it","got":"REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.","ok":true}
+{"at":"2026-12-24T16:24:47Z","test":"verified","what":"round 10, all that it also needs are new jobs","got":"0","ok":true}
+{"at":"2026-12-24T16:24:48Z","test":"verified","what":"round 10, how many, each needed in 3 of 3","got":"11","ok":true}
+{"at":"2026-12-24T16:24:56Z","test":"verified","what":"round 10, a check that comes and goes","got":"INCONCLUSIVE","ok":true}
+{"at":"2026-12-24T16:24:56Z","test":"verified","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T16:24:57Z","test":"verified","batch":5,"exit":0,"seconds":965,"mains":1,"code":"33def4d"}

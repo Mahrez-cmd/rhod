@@ -24,9 +24,16 @@ More on [Dragonfly](#a-bug-nobody-had-reported-in-dragonfly) and [Redis](#a-real
 
 ## Try it
 
-    ./setup.sh && ./demo.sh        # 3 to 5 minutes; ./demo.sh 600 is a short one
+    git clone https://github.com/Mahrez-cmd/rhod && cd rhod
+    export VIRTAX_API=192.168.1.20                    # where your Virtax cluster's API answers
+    export VIRTAX_API_KEY=$(cat /path/to/api-key)
+    ./setup.sh                                        # checks what is needed; see Setup
+    ./hunt.sh                                         # the bug in Dragonfly, from start to end, in 2 to 3 minutes
 
-It needs a Virtax cluster; see [Setup](#setup). The demo uses a small bank with a planted bug, [tinybank](#the-demo-tinybank).
+`hunt.sh` starts the official release of Dragonfly in a new machine, sends it ordinary requests from five clients, and lets Rhod find the one that makes it count wrong.
+Then it [puts that to the test](#is-it-really-that-request) on copies, and removes the machine. The first time it downloads Dragonfly and Debian as well.
+
+`./demo.sh` shows the rest, with a small bank that has a planted bug, [tinybank](#the-demo-tinybank). It takes 3 to 5 minutes; `./demo.sh 600` is a short one.
 
 ![The page of Rhod: a recording as a row of dots, and the search narrowing down to two saves](docs/timeline.png)
 
@@ -36,6 +43,7 @@ It needs a Virtax cluster; see [Setup](#setup). The demo uses a small bank with 
 | Find [when](#rhod-bisect) it broke and [which request](#rhod-blame) did it | the right request in 70 of 70 hunts, about 3.5 s each |
 | Do that for [a bug of Redis itself](#a-real-bug-in-redis) | the right command in 60 of 60 |
 | Do that for [a bug nobody had reported](#a-bug-nobody-had-reported-in-dragonfly), in Dragonfly | the right command in 50 of 50 |
+| Put its answer [to the test](#is-it-really-that-request), and find what else the failure needs | 50 of 50 reproduced, and nothing called a cause in 50 of 50 when the check itself was unreliable |
 | Record [several machines at one moment](#several-machines) | the right request in 50 of 50, for a bug that only two together show |
 | Try [your fixes](#rhod-fix-apply) on copies | told those that work from those that don't in 100 of 100 rounds |
 | Suggest [a fix to try](#rhod-blame) | it held on a copy in 50 of 50 rounds |
@@ -123,9 +131,6 @@ Tell Rhod where your cluster is, for example in `~/.bashrc`. The key is only nee
 
     export VIRTAX_API=192.168.1.20        # where your cluster's API answers
     export VIRTAX_API_KEY=$(cat /path/to/api-key)
-
-    git clone https://github.com/Mahrez-cmd/rhod && cd rhod
-    ./setup.sh
 
 To have the helper too, add it to `cluster.toml` before you install Virtax. It is optional; see
 [The helper](#the-helper).
@@ -392,6 +397,29 @@ What it can do that with, and what not:
 | HTTPS, WebSockets, the Redis protocol | not recorded |
 | What reaches the app beside the proxy, its own timers, two requests that race | not seen, and blame cannot know that |
 
+#### Is it really that request?
+
+    rhod blame --verify              # --ways 4 for four copies at once
+
+The request after which the check fails need not be all that it takes. With `--verify`, blame replays on, every time on a new copy:
+
+1. All requests since the save, five times with the named one and five times without it.
+2. The named request alone. If that is enough, it tries from up to five earlier saves, since what it needs may be in the save already.
+3. If it is not enough, ever fewer of the requests before it, until none can be left out.
+4. Then only those that are left, five times with the named one and five times without. And each of them left out in its turn, three times.
+
+It says one of these, with the counts:
+
+| | |
+| - | - |
+| `REPRODUCIBLE` | it failed every time with the request and never without, and the same holds for each request that it lists as needed |
+| `INCONCLUSIVE` | some of those counts were neither all nor none |
+| `NOT THIS REQUEST` | it fails without it just as well |
+| `NOT REPRODUCED` | it did not fail again |
+
+This is about what reproduces the failure, not about where the fault is in the code. The set that it finds is one that is enough and from which nothing can be left out. There may be others:
+in Dragonfly any eleven waiting jobs will do. After 400 copies it stops leaving things out, and says that the set may not be the smallest.
+
 #### A fix to try
 
 At the end blame suggests a fix to try:
@@ -640,6 +668,19 @@ Sixty rounds of `test/live/plain.sh`: the official release of Dragonfly 2.2.1 wi
 
 The first 30 rounds ran on battery, the others on mains power.
 
+### Blame put to the test
+
+Fifty rounds of `test/live/verified.sh`, on Dragonfly as it is, each with a new machine, `--ways 4`, on mains power:
+
+| | |
+| - | - |
+| It named the right trim, which failed 5 of 5 times with it and 0 of 5 without | 50 of 50 |
+| It found what else the failure needs, 1 to 11 earlier requests, all of them new jobs, each needed in 3 of 3 | 50 of 50 |
+| With a check that misses the failure half of the time, by chance, it called nothing reproducible | 50 of 50: 48 inconclusive, 2 not reproduced |
+| Copies started, and time, for the first two rows | median 206 and 56 s, at most 261 and 113 s |
+
+How many jobs it needs depends on how many already waited in the save: the trim leaves ten, so it takes an eleventh. Most rounds found ten or eleven.
+
 ### Two machines at one moment
 
 Fifty runs of the hunt on `splitbank`, each with new machines of 512 MB and the bug at a random request
@@ -830,7 +871,8 @@ normal network are only delayed.
   scheduling of threads and random numbers are new each time.
 - A bug that needs two requests at the same moment, or the time of day, may not show up in the replay.
 - The fix that `rhod blame` suggests only keeps a request out. It cannot say what is wrong in the code.
-- `rhod blame` names the request after which the health check fails. What made that possible may have come earlier.
+- `rhod blame` names the request after which the health check fails. What made that possible may have come earlier; `--verify` looks for it, but no further back
+  than five saves.
 - `rhod blame` needs to know what was sent: all of it over plain HTTP through `rhod record --proxy`, see [what that can do](#an-app-as-it-is).
   Without the proxy it needs a log like that of `demo/load.ts`, of requests with a number, and an app that ignores a number it has already applied.
 - The app stands still for a moment at every save; see [Results](#results). That may be too much for some.
@@ -847,9 +889,10 @@ normal network are only delayed.
 ## Layout
 
     setup.sh     checks the requirements
-    demo.sh      the whole story in one command
+    hunt.sh      the bug in Dragonfly in one command
+    demo.sh      the whole story of tinybank in one command
     bin/         the rhod command
-    src/         recorder, its proxy and its watcher, copies, bisect, blame, timeline, page, Virtax client
+    src/         recorder, its proxy and its watcher, copies, bisect, blame and its test, timeline, page, Virtax client
     demo/        tinybank, the same on two machines, the queue in Redis, and their load generators
     docs/        the picture above, the issues we filed with Virtax, and the bug in Dragonfly
     helper/      the program inside the machine
