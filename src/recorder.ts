@@ -10,6 +10,10 @@ import { findMachine, machineAddress, MISSING, NOT_NOW, poolRoom, vx, VxError } 
 
 const LABEL = 'rhod=record'; // marks the points that this recorder made
 const ERRORS_KEPT = 3; // error saves that outlive --keep, each with the save before it
+// Virtax 0.1.19 takes no more than 63 points of a running machine, until all of them are gone: each names the layers of
+// memory below it, 64 at most, and layers with a name are not merged (github.com/boxd-sh/virtax/issues/1935).
+// The last three are for saves on an error.
+const MOST_SAVES = Number(process.env.RHOD_MOST_SAVES ?? 60);
 const READY_LIMIT = Number(process.env.RHOD_READY_LIMIT_MS ?? 30_000);
 
 export type RecordOptions = { machines: string[]; // the first is the one that is asked for its health
@@ -43,6 +47,7 @@ export async function record({ machines, everyMs, keep, file, stop, proxy }: Rec
       const mine = last.then(async () => { // one at a time, so the timeline stays in order
         const save = await take(ids, prefix);
         if (error) save.error = error;
+        save.layers = 1 + layersOf(saves);
         saves.push(save);
         store(); // before any removal: the file never misses a save that exists
         if (save.status === 'ready') {
@@ -62,6 +67,15 @@ export async function record({ machines, everyMs, keep, file, stop, proxy }: Rec
 
     let next = performance.now();
     while (!stop.aborted) {
+      await last;
+      if (layersOf(saves) >= MOST_SAVES) {
+        if (saves.some((s) => s.error && s.askedAt >= began)) {
+          say('stopping: virtax takes no more saves of this machine until all are gone, and there are saves of an error among them');
+          break;
+        }
+        await (last = startOver(saves, store));
+        say(`starting over: virtax takes no more than 63 saves of a running machine, so the ${MOST_SAVES} before are gone`);
+      }
       await add();
       if (await tooFull(ids)) break;
       next += everyMs;
@@ -94,7 +108,7 @@ function saveOnError(add: (error: string) => Promise<Save>, gapMs: number, stop:
 
 /** Asks for a point of each machine. Several are all paused first, and go on only when each has its point: nothing
  *  that one sent after its own point can be in another's, so together the points are one moment. */
-async function capture(ids: string[], name: string): Promise<Pick<Save, 'point' | 'others' | 'spreadMs' | 'heldMs'>> {
+export async function capture(ids: string[], name: string): Promise<Pick<Save, 'point' | 'others' | 'spreadMs' | 'heldMs'>> {
   const point = async (id: string): Promise<string> => (await vx(['machine', 'capture', id, '--name', name, '--label', LABEL])).id;
   if (ids.length === 1) return { point: await point(ids[0]) };
   const began = performance.now();
@@ -109,7 +123,7 @@ async function capture(ids: string[], name: string): Promise<Pick<Save, 'point' 
 }
 
 /** At once, and done with every one of them before it fails. */
-async function all<T>(ids: string[], work: (id: string) => Promise<T>): Promise<T[]> {
+export async function all<T>(ids: string[], work: (id: string) => Promise<T>): Promise<T[]> {
   const done = await Promise.allSettled(ids.map(work));
   const failed = done.find((d) => d.status === 'rejected');
   if (failed) throw failed.reason;
@@ -199,6 +213,17 @@ async function prune(saves: Save[], keep: number, began: number, store: () => vo
   saves.splice(0, saves.length, ...left);
   store();
   return saves;
+}
+
+const layersOf = (saves: Save[]) => saves.at(-1)?.layers ?? saves.length;
+
+/** Removes every save. Virtax then merges the machine's memory into one layer, which took less than a second. */
+async function startOver(saves: Save[], store: () => void) {
+  for (const s of [...saves]) {
+    if (s.status === 'ready' && !await removeAll(s)) throw new Error(`could not remove ${s.name}, and virtax takes no more saves until it is gone`);
+    saves.splice(saves.indexOf(s), 1);
+    store();
+  }
 }
 
 /** Make the timeline agree with virtax after a crash: drop saves whose point is

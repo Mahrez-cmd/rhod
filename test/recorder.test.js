@@ -134,6 +134,25 @@ test('it stops by itself before the storage is full, counting what virtax keeps 
   assert.match(r.stdout, /stopping: the storage is almost full \(1\.5 GB left\).*\n.*stopped; 1 saves/);
 });
 
+test('before virtax takes no more saves it removes all and starts over, but not when one is of an error', async (t) => {
+  env.RHOD_MOST_SAVES = '4';
+  const p = start('--keep', '3');
+  await until(() => /starting over/.test(p.text) && saved(p) >= 6);
+  await ctrlC(p);
+  assert.ok(timeline().every((s) => s.layers <= 4));
+  assert.equal((p.text.split('starting over')[0].match(/ saved rhod-/g)).length, 4);
+  assert.deepEqual(points().map((x) => x.id), timeline().map((s) => s.point));
+
+  const { broken, args, get } = await appBehindProxy(t);
+  broken.add('/verify');
+  const q = start('--keep', '3', ...args);
+  await until(() => saved(q) >= 1);
+  await get('/verify');
+  await until(() => q.exitCode !== null);
+  assert.match(q.text, /stopping: virtax takes no more/);
+  assert.ok(timeline().some((s) => s.error));
+});
+
 test('several machines: all stand still while each is captured, and their points stay and go together', async () => {
   put('plan', 'ok\nok\nok\nnot-now\nok\nok'); // the second save: one machine cannot, so both are asked again
   const p = start('--machine', 'web-1', '--keep', '2');

@@ -12,6 +12,7 @@ export type Save = {
   askedAt: number;        // ms, laptop clock, just before asking for the save
   readyAt: number | null; // ms, laptop clock; null when it failed, or was ready while rhod was not running
   status: 'ready' | 'failed';
+  layers?: number;        // how many saves the machine has had since it last had none; virtax has a limit
   error?: string;         // "500 on GET /verify" or "no answer on GET /verify", when it was taken because of that
 };
 
