@@ -14,7 +14,7 @@ const put = (f, v) => fs.writeFileSync(path.join(dir, f), JSON.stringify(v));
 const read = (f) => { try { return JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch { return []; } };
 beforeEach(() => {
   dir = fs.mkdtempSync(path.join(os.tmpdir(), 'page-'));
-  env = { ...process.env, REWIND_VX: path.join(__dirname, 'fixtures/fake-vx'), FAKE_DIR: dir, REWIND_TIMELINE: path.join(dir, 'timeline.json') };
+  env = { ...process.env, REWIND_VX: path.join(__dirname, 'fixtures/fake-vx'), FAKE_DIR: dir, VIRTAX_API: dir, REWIND_TIMELINE: path.join(dir, 'timeline.json') };
   put('points.json', []);
   put('timeline.json', [1, 2, 3, 4].map((n) => ({ point: n === 3 ? null : `pnt_${n}`, name: `rw-my-bank-${T0 + n}`, machine: 'mch_1', askedAt: T0 + n, readyAt: T0, status: n === 3 ? 'failed' : 'ready', ...(n === 4 ? { error: '500 on GET /<b>' } : {}) })));
   put('bisect.json', { good: 'pnt_2', bad: 'pnt_4', checks: [{ point: 'pnt_4', healthy: false }, { point: 'pnt_1', healthy: true }, { point: 'pnt_2', healthy: true }] });

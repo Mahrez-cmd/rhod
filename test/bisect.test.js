@@ -29,7 +29,7 @@ beforeEach(async () => {
     res.writeHead(req.url === '/verify' && n < brokenFrom ? 200 : 500).end();
   });
   await new Promise((ok) => app.listen(0, '0.0.0.0', ok));
-  env = { ...process.env, REWIND_VX: path.join(__dirname, 'fixtures/fake-vx'), FAKE_DIR: dir, FAKE_ADDRESS: 'each', REWIND_TIMELINE: path.join(dir, 'timeline.json') };
+  env = { ...process.env, REWIND_VX: path.join(__dirname, 'fixtures/fake-vx'), FAKE_DIR: dir, VIRTAX_API: dir, FAKE_ADDRESS: 'each', REWIND_TIMELINE: path.join(dir, 'timeline.json') };
   fs.writeFileSync(path.join(dir, 'points.json'), '[]');
 });
 afterEach(async () => { app.closeAllConnections(); await new Promise((ok) => app.close(ok)); fs.rmSync(dir, { recursive: true }); });

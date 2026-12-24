@@ -11,7 +11,7 @@ const at = (h, m, s, ms = 0) => new Date(2026, 11, 22, h, m, s, ms).getTime();
 let dir, env;
 beforeEach(() => {
   dir = fs.mkdtempSync(path.join(os.tmpdir(), 'copies-'));
-  env = { ...process.env, REWIND_VX: path.join(__dirname, 'fixtures/fake-vx'), FAKE_DIR: dir, REWIND_TIMELINE: path.join(dir, 'timeline.json') };
+  env = { ...process.env, REWIND_VX: path.join(__dirname, 'fixtures/fake-vx'), FAKE_DIR: dir, VIRTAX_API: dir, REWIND_TIMELINE: path.join(dir, 'timeline.json') };
   fs.writeFileSync(path.join(dir, 'points.json'), '[]');
   const save = (n, askedAt, status = 'ready') => ({ point: `pnt_${n}`, name: `rw-bank-${askedAt}`, machine: 'mch_1', askedAt, readyAt: askedAt + 300, status });
   fs.writeFileSync(env.REWIND_TIMELINE, JSON.stringify([save(1, at(14, 2, 0)), save(2, at(14, 2, 5, 250)), save(3, at(14, 2, 10), 'failed'), save(4, at(14, 2, 15))]));
@@ -69,6 +69,19 @@ test('open, freeze, resume and close touch only copies', () => {
   fs.writeFileSync(path.join(dir, 'networks.json'), JSON.stringify([net('rw-copy-7', 'copy'), net('rw-copy-8', 'demo'), net('mine', 'copy')]));
   assert.equal(rewind(['close', '--all']).stdout, 'no copies are open\n'); // and removes what a crash left
   assert.deepEqual(read('networks.json').map((n) => n.name), ['rw-copy-8', 'mine']);
+});
+
+test('copies opened by several rewinds at once get names of their own', async () => {
+  const runs = Array.from({ length: 5 }, () => new Promise((ok) => {
+    const p = spawn(REWIND, ['open', '--index', '1'], { env });
+    let text = '';
+    for (const s of [p.stdout, p.stderr]) s.on('data', (d) => { text += d; });
+    p.on('close', (code) => ok({ code, text }));
+  }));
+  for (const { code, text } of await Promise.all(runs)) assert.equal(code, 0, text);
+  const opened = names().filter((n) => n.startsWith('rw-copy-'));
+  assert.equal(opened.length, 5);
+  assert.equal(new Set(opened).size, 5, opened.join(' '));
 });
 
 test('resume of a copy that runs already asks nothing of the machine', () => {

@@ -37,7 +37,7 @@ beforeEach(async () => {
     res.writeHead(req.url === '/verify' && bug && current.seq >= bug ? 500 : 200).end('{"total":1}');
   });
   await new Promise((ok) => app.listen(0, '127.0.0.1', ok));
-  env = { ...process.env, REWIND_VX: path.join(__dirname, 'fixtures/fake-vx'), FAKE_DIR: dir, FAKE_ADDRESS: '127.0.0.1', REWIND_TIMELINE: path.join(dir, 'timeline.json') };
+  env = { ...process.env, REWIND_VX: path.join(__dirname, 'fixtures/fake-vx'), FAKE_DIR: dir, VIRTAX_API: dir, FAKE_ADDRESS: '127.0.0.1', REWIND_TIMELINE: path.join(dir, 'timeline.json') };
   fs.writeFileSync(path.join(dir, 'points.json'), '[]');
   fs.writeFileSync(env.REWIND_TIMELINE, JSON.stringify(Array.from({ length: SAVES }, (_, i) => {
     const askedAt = T0 + i * 5000;
@@ -78,6 +78,17 @@ test('runs the bisect itself when there is none, or an old one', async () => {
   const { text } = await rewind('blame');
   assert.match(text, /It broke between save 3/);
   assert.match(text, /Seq 14 broke the data/);
+});
+
+test('uses the last bisect only when it asked the same health check', async () => {
+  bug = 14;
+  await rewind('bisect');
+  let { text } = await rewind('blame');
+  assert.match(text, /^Using the last bisect: it broke between save 3 and save 4/);
+  assert.match(text, /Seq 14 broke the data/);
+  ({ text } = await rewind('blame', '--path', '/state')); // which never breaks
+  assert.doesNotMatch(text, /Using the last bisect/);
+  assert.match(text, /No request broke the data: the newest save is healthy/);
 });
 
 test('a log cut off by a crash is used as far as it goes', async () => {

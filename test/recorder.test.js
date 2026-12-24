@@ -96,6 +96,23 @@ test('a pid file left by a crash does not block, even when something else of rew
   await ctrlC(p);
 });
 
+test('of several recorders started at once, one runs, also when a crash left a pid file', async (t) => {
+  fs.mkdirSync(path.join(dir, 'run'));
+  put('run/recorder.pid', '999999999');
+  const all = Array.from({ length: 6 }, () => {
+    const p = spawn(REWIND, ['record', '--machine', 'bank', '--every', '200ms', '--keep', '5'], { env });
+    p.text = '';
+    for (const s of [p.stdout, p.stderr]) s.on('data', (d) => { p.text += d; });
+    p.on('exit', () => { p.over = true; });
+    return p;
+  });
+  t.after(() => { for (const p of all) p.kill('SIGKILL'); });
+  await until(() => all.filter((p) => p.over).length === 5 && all.some((p) => !p.over && saved(p) >= 2));
+  for (const p of all.filter((x) => x.over)) assert.match(p.text, /already running/);
+  await ctrlC(all.find((p) => !p.over));
+  assert.deepEqual(fs.readdirSync(path.join(dir, 'run')), ['timeline.json']);
+});
+
 test('one recorder at a time, clear errors, and a storage warning', async () => {
   const p = start('--keep', '60');
   await until(() => saved(p) >= 1);
@@ -114,6 +131,7 @@ async function appBehindProxy(t) {
   const app = http.createServer(async (req, res) => {
     let text = '';
     for await (const d of req) text += d;
+    if (req.url === '/hang') return;
     if (req.url === '/cut') { res.writeHead(200, { 'content-length': '10' }).write('half'); return setTimeout(() => res.destroy(), 50); }
     res.writeHead(broken.has(req.url.split('?')[0]) ? 500 : 200, { 'x-app': 'yes' }).end(`${req.method} ${req.url} ${text}`);
   });
@@ -191,17 +209,22 @@ test('an error whose save fails is tried again at the next error', async (t) => 
   assert.deepEqual(errors().map((s) => s.status), ['failed', 'ready']);
 });
 
-test('--proxy: 502 when the app is gone, without a save, and clear errors for ports', async (t) => {
+test('--proxy: 502 and one save when the app is gone, none when the client leaves, and clear errors for ports', async (t) => {
   const { app, listen, args, get } = await appBehindProxy(t);
   const p = start('--every', '1m', ...args);
   await until(() => saved(p) >= 1);
+  await assert.rejects(get('/hang', { signal: AbortSignal.timeout(200) }));
+  await sleep(300);
+  assert.equal(errors().length, 0);
   app.closeAllConnections();
   await new Promise((ok) => app.close(ok));
   const r = await get('/verify');
   assert.equal(r.status, 502);
   assert.match(r.text, /no answer from the app/);
+  await until(() => saved(p) >= 2);
+  await get('/verify');
   await ctrlC(p);
-  assert.equal(timeline().length, 1);
+  assert.deepEqual(timeline().map((s) => s.error), [undefined, 'no answer on GET /verify']);
 
   const other = http.createServer().listen(listen, '127.0.0.1');
   await new Promise((ok) => other.on('listening', ok));

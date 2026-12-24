@@ -5,17 +5,19 @@ export type ProxyOptions = {
   listen: number; // port on this computer
   host: string;   // where the app is
   port: number;
-  onAnswer: (request: string, status: number) => void; // request: "GET /verify", without the query
+  onAnswer: (request: string, status: number | null) => void; // request: "GET /verify", without the query; null: no answer
 };
 
 /** Resolves to a function that stops it: no new requests, and those in hand get `graceMs` to end. */
 export async function startProxy({ listen, host, port, onAnswer }: ProxyOptions): Promise<(graceMs?: number) => Promise<void>> {
   const server = http.createServer((req, res) => {
+    const request = `${req.method} ${req.url!.split('?')[0]}`;
+    let left = false; // the client did not wait for the answer, which says nothing about the app
     // A new connection for each request: a kept one may have been dropped by the app meanwhile.
     const headers = { ...req.headers, connection: 'close' };
     const up = http.request({ host, port, method: req.method, path: req.url, headers, agent: false }, (answer) => {
       const status = answer.statusCode!;
-      onAnswer(`${req.method} ${req.url!.split('?')[0]}`, status);
+      onAnswer(request, status);
       const { connection, 'keep-alive': _, ...rest } = answer.headers;
       res.writeHead(status, answer.statusMessage, rest);
       answer.on('error', () => res.destroy()); // cut off halfway: the client must see that too
@@ -23,9 +25,11 @@ export async function startProxy({ listen, host, port, onAnswer }: ProxyOptions)
     });
     up.on('error', (e) => {
       if (res.headersSent) return res.destroy();
+      if (left) return;
+      onAnswer(request, null);
       res.writeHead(502, { 'content-type': 'text/plain' }).end(`rewind: no answer from the app: ${e.message}\n`);
     });
-    res.on('close', () => { if (!res.writableFinished) up.destroy(); });
+    res.on('close', () => { if (!res.writableFinished) { left = true; up.destroy(); } });
     req.pipe(up);
   });
   await new Promise<void>((ok, no) => {

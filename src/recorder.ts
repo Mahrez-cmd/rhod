@@ -1,8 +1,9 @@
-// The recorder: saves a machine on a timer, and when the app answers with an error, and removes
+// The recorder: saves a machine on a timer, and when the app answers with an error or not at all, and removes
 // the oldest saves.
 import * as fs from 'node:fs';
 import { dirname, join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { hold } from './lock.ts';
 import { startProxy } from './proxy.ts';
 import { readTimeline, writeTimeline, type Save } from './timeline.ts';
 import { findMachine, machineAddress, MISSING, NOT_NOW, vx, VxError, worker } from './vx.ts';
@@ -18,7 +19,7 @@ const say = (text: string) => console.log(`${new Date().toLocaleTimeString('en-G
 export async function record({ machine, everyMs, keep, file, stop, proxy }: RecordOptions) {
   const { id, phase } = await findMachine(machine);
   if (phase === 'stopped' || phase === 'hibernated') throw new Error(`${machine} is ${phase}, so there is nothing to save; start it first`);
-  const unlock = lock(join(dirname(file), 'recorder.pid'));
+  const unlock = await lock(join(dirname(file), 'recorder.pid'));
   let stopProxy: Awaited<ReturnType<typeof startProxy>> | undefined;
   try {
     const prefix = `rw-${machine}-`;
@@ -70,12 +71,12 @@ export async function record({ machine, everyMs, keep, file, stop, proxy }: Reco
 function saveOnError(add: (error: string) => Promise<Save>, gapMs: number, stop: AbortSignal) {
   const failing = new Set<string>();
   let quietUntil = 0;
-  return (request: string, status: number) => {
-    if (status < 500) { failing.delete(request); return; }
+  return (request: string, status: number | null) => {
+    if (status !== null && status < 500) { failing.delete(request); return; }
     if (failing.has(request) || performance.now() < quietUntil || stop.aborted) return;
     failing.add(request);
     quietUntil = performance.now() + gapMs;
-    const error = `${status} on ${request}`;
+    const error = `${status ?? 'no answer'} on ${request}`;
     add(error).then(
       (save) => { if (save.status === 'failed') failing.delete(request); }, // so the next error tries again
       (e) => { failing.delete(request); say(`could not save after ${error}: ${e.message}`); });
@@ -178,18 +179,15 @@ async function warnIfTooBig(id: string, keep: number, have: number) {
   } catch (e) { say(`could not check the free storage: ${(e as Error).message}`); }
 }
 
-function lock(file: string): () => void {
+/** One recorder for a timeline. The file is only for telling which process it is. */
+async function lock(file: string): Promise<() => void> {
   fs.mkdirSync(dirname(file), { recursive: true });
-  if (fs.existsSync(file)) {
-    const pid = Number(fs.readFileSync(file, 'utf8'));
-    let running = false;
-    // The name check: after a restart of the laptop, another program can have that pid, rewind page included.
-    try {
-      const words = fs.readFileSync(`/proc/${pid}/cmdline`, 'utf8').split('\0');
-      running = words.includes('record') && words.some((w) => w.includes('rewind'));
-    } catch { /* not running */ }
-    if (running) throw new Error(`a recorder is already running (process ${pid})`);
+  const letGo = await hold(join(fs.realpathSync(dirname(file)), 'recorder'));
+  if (!letGo) {
+    let pid = '';
+    try { pid = ` (process ${fs.readFileSync(file, 'utf8')})`; } catch { /* it has only just started */ }
+    throw new Error(`a recorder is already running${pid}`);
   }
   fs.writeFileSync(file, String(process.pid));
-  return () => fs.rmSync(file, { force: true });
+  return () => { fs.rmSync(file, { force: true }); letGo(); };
 }

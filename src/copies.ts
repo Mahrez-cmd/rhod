@@ -1,7 +1,8 @@
 // Copies: live machines started from a save.
 import { setTimeout as sleep } from 'node:timers/promises';
+import { hold } from './lock.ts';
 import type { Save } from './timeline.ts';
-import { callService, MISSING, NOT_NOW, vx, VxError, worker } from './vx.ts';
+import { callService, MISSING, NOT_NOW, vx, vxEnv, VxError, worker } from './vx.ts';
 
 const LABEL = 'rewind=copy'; // marks the machines, disks and networks made here
 const PREFIX = 'rw-copy-';
@@ -40,16 +41,18 @@ export function parseTime(text: string, now = Date.now()): number {
   return d.getTime();
 }
 
-const taken = new Set<number>(); // numbers given out by this process, for copies opened side by side
-
-/** The next free number. Disks and networks count too: they are there before their machine is, when
- *  another rewind is just opening a copy, and may be left of one that crashed. */
-async function nextName(): Promise<string> {
+/** The next free name, and how to let go of it. Until then no other rewind of this user takes it, from
+ *  whatever folder. Disks and networks count too: they may be left of a copy that crashed. */
+async function nextName(): Promise<{ name: string; letGo: () => void }> {
   const lists = await Promise.all([copies(), labelled('disk'), labelled('network')]);
-  let n = Math.max(0, ...lists.flat().map((x) => parseInt(x.name.slice(PREFIX.length), 10) || 0)) + 1;
-  while (taken.has(n)) n++;
-  taken.add(n);
-  return PREFIX + n;
+  for (let n = Math.max(0, ...lists.flat().map((x) => parseInt(x.name.slice(PREFIX.length), 10) || 0)) + 1; ; n++) {
+    const name = PREFIX + n;
+    const letGo = await hold(`${vxEnv().VIRTAX_API} ${name}`);
+    if (!letGo) continue;
+    // Another rewind may have opened this very copy and let go of the name since the lists were made.
+    try { if (!(await copies()).some((m) => m.name === name)) return { name, letGo }; } catch (e) { letGo(); throw e; }
+    letGo();
+  }
 }
 
 async function copies(): Promise<any[]> {
@@ -73,8 +76,9 @@ async function findCopy(nameOrId: string): Promise<any> {
 export async function open(save: Save, freeze: boolean, stop?: AbortSignal): Promise<Copy> {
   const started = performance.now();
   const goOn = () => { if (stop?.aborted) throw new Error('stopped'); };
-  const [point, name] = await Promise.all([vx(['point', 'get', save.point!]), nextName()]);
+  const point = await vx(['point', 'get', save.point!]);
   await checkMemory(point.shape.memory);
+  const { name, letGo } = await nextName();
 
   const disks: string[] = [], networks = new Map<string, string>(); // networks: the original's, and the copy's in its place
   try {
@@ -114,7 +118,7 @@ export async function open(save: Save, freeze: boolean, stop?: AbortSignal): Pro
   } catch (e) {
     await discard(name, disks, [...networks.values()]);
     throw e;
-  }
+  } finally { letGo(); }
 }
 
 const hasHelper = (of: any): boolean => (of.inside?.services ?? []).some((s: any) => s.service === HELPER);

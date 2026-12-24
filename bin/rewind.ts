@@ -13,7 +13,7 @@ const FILE = process.env.REWIND_TIMELINE ?? join(import.meta.dirname, '../run/ti
 const LOG = join(import.meta.dirname, '../run/requests.jsonl');
 const HELP = `Usage:
   rewind record --machine NAME [--every 5s] [--keep 60]   save the machine on a timer; Ctrl-C stops
-                [--proxy 8081] [--port 8080]            --proxy: also save it when the app answers 500 or above
+                [--proxy 8081] [--port 8080]            --proxy: also save it when the app answers 500 or above, or not at all
   rewind list                                             show the saves, oldest first
   rewind open --at 14:02:06 | --index N [--freeze]        start a copy from the last save at or before a time, or save N
   rewind resume COPY                                      let a frozen copy run
@@ -81,7 +81,7 @@ async function runBisect(all: Save[], from: number, to: number, { path, port, wa
   const saves = all.slice(from - 1, to).filter((s) => s.status === 'ready');
   const started = performance.now();
   const checks: NonNullable<Found['checks']> = [];
-  const store = (found: Found) => writeJson(foundFile(FILE), { ...found, checks });
+  const store = (found: Found) => writeJson(foundFile(FILE), { path, port, ...found, checks });
   store({});
   const found = await bisect({ saves, ways, path, port, stop, onRound: (round, copies) => {
     if (ways > 1) console.log(`round ${round}: ${copies} ${copies === 1 ? 'copy' : 'copies at once'}`);
@@ -107,7 +107,11 @@ async function pairForBlame(all: Save[], good: string | undefined, bad: string |
   }
   const found = readJson<Found>(foundFile(FILE));
   const [g, b] = [found?.good, found?.bad].map((p) => all.find((s) => p && s.point === p));
-  if (g && b) return { good: g, bad: b };
+  // Another health check may have broken at another moment.
+  if (g && b && found!.path === where.path && found!.port === where.port) {
+    console.log(`Using the last bisect: it broke between save ${row(all, g)} and save ${row(all, b)}.`);
+    return { good: g, bad: b };
+  }
   const pair = await runBisect(all, 1, all.length, where);
   console.log();
   return pair;

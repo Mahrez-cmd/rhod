@@ -167,7 +167,7 @@ Choose `--keep` to fit; `rewind record` warns when it may not.
     curl http://127.0.0.1:8081/verify
 
 With `--proxy`, the recorder also passes HTTP requests on to the app, and saves the machine as soon as the
-app answers one with 500 or above. The timer goes on as before. `rewind list` shows what the error was:
+app answers one with 500 or above, or does not answer at all. The timer goes on as before. `rewind list` shows what the error was:
 
       1  2026-12-23 00:32:32.567  ready
       2  2026-12-23 00:32:36.723  ready  500 on GET /verify
@@ -183,7 +183,8 @@ save on the timer.
   `/verify` that fails, so something has to ask for it.
 - The answer is not held back for the save, and a save already in progress is finished first, so a few more
   requests may get in.
-- If the app does not answer at all, the proxy returns 502 and nothing is saved.
+- When there is no answer, because the app refuses the connection or drops it, the proxy returns 502 and the save
+  is listed with `no answer on GET /verify`. A client that gives up waiting does not count.
 - It listens on 127.0.0.1 only, and does not do HTTPS or WebSockets.
 
 ### rewind open, resume, close
@@ -279,6 +280,9 @@ Opens a copy of the last healthy save, sends it the requests logged from 2 secon
 the first broken one, in order, and asks for `/verify` after each. The first request after which that is
 not 200 is the culprit. Requests the save already holds do no harm, because the app ignores a seq it has
 applied. The original machine is not touched and the copy is always removed.
+
+The two saves are those of the last `rewind bisect`, if it asked the same `--path` and `--port`. Otherwise
+`rewind blame` runs a new one first, over all saves.
 
 It takes `--path`, `--port`, `--log` and `--ways` like bisect, and `--send-to` (`/transfer`), where the requests go.
 
