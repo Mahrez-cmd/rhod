@@ -666,7 +666,7 @@ normal network are only delayed.
     bin/         the rhod command
     src/         recorder, proxy, copies, bisect, blame, timeline, page, Virtax client
     demo/        tinybank, the same on two machines, the queue in Redis, and their load generators
-    docs/        the picture above, and drafts of issues for Virtax
+    docs/        the picture above, and the issues we filed with Virtax
     helper/      the program inside the machine
     scripts/     create, reset and remove the machines of the demo
     test/        unit tests; test/live needs a cluster

@@ -1,18 +1,18 @@
-# Drafts of issues for Virtax
+# Issues filed with Virtax
 
-Three problems found while writing Rhod's helper, a guest service, on Virtax 0.1.19. **None of these is filed.**
+Three problems found while writing Rhod's helper, a guest service, on Virtax 0.1.19. All three were filed on 24 December 2026.
 Virtax takes issues and no pull requests from outside
-([CONTRIBUTING.md](https://github.com/boxd-sh/virtax/blob/v0.1.19/CONTRIBUTING.md)), so each patch is a suggestion to
-put in the issue.
+([CONTRIBUTING.md](https://github.com/boxd-sh/virtax/blob/v0.1.19/CONTRIBUTING.md)), so each patch is a suggestion
+in its issue.
 
-Both patches apply to the tag `v0.1.19` (`git apply --check`). They have not been compiled or run. A search of
-Virtax's issues on 24 December 2026 found none of the three.
+Both patches here apply to the tag `v0.1.19` (`git apply --check`); the second is filed as it fits their main branch. They have not been compiled or run. A search of
+Virtax's issues beforehand found none of the three.
 
 | | Seen on a cluster | Cause | Patch |
 | - | - | - | - |
-| 1. An answer with a Content-Length | yes | read in the source | yes |
-| 2. Empty input | yes | read in the source | yes |
-| 3. Input over 64 KiB | no | read in the source | no, it needs a decision |
+| [1. An answer with a Content-Length](https://github.com/boxd-sh/virtax/issues/1983) | yes | read in the source | yes |
+| [2. Empty input](https://github.com/boxd-sh/virtax/issues/1984) | yes | read in the source | yes |
+| [3. Input over 64 KiB](https://github.com/boxd-sh/virtax/issues/1985) | no | read in the source | no, it needs a decision |
 
 ## 1. `vx machine call` fails when the guest service's answer has a Content-Length
 
