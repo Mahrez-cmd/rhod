@@ -211,15 +211,17 @@ until the machine itself is removed, so a long recording fills the pool whatever
     rhod record --machine splitbank --machine splitbank-db
 
 saves them all at one moment. Virtax takes a point of one machine at a time, so `rhod` pauses every one of them,
-captures each, and lets them go on only when all are captured. Nothing that one of them does after its capture can
-show up in another's.
+captures each, and lets them go on only when every point is ready. Nothing that one of them does after its capture can
+show up in another's: see [Two machines at one moment](#two-machines-at-one-moment) for how that was tested. A message that was on its way
+in the network at that moment is in neither machine, as when a connection is cut.
 
 The rest works as with one machine. `open` starts a copy of all of them, `rhod-copy-1`, `rhod-copy-1-2` and so on, on one
 network cut off from everything else, and `close` and `resume` take them together. The first `--machine` is the one that is
 asked for its health and sent the requests. In a copy the machines have new addresses, so they have to find each other by name
 (`--known-as` of `vx machine create`) and connect again when a connection is lost.
 
-If `rhod record` is killed during a save, the machines can be left paused. The next `rhod record` says so, and
+A small process of its own watches over this. When `rhod record` is killed or hangs while the machines stand still, that process lets them go on.
+Only when it is killed as well, or the computer goes down, can they stay paused. The next `rhod record` then says so, and
 `vx machine resume` lets them go on.
 
 `scripts/split-bank.sh start` makes such a pair: tinybank with its accounts in a database machine, while the app keeps
@@ -232,7 +234,7 @@ machine shows it alone.
     demo/load.ts --url http://127.0.0.1:8081
     curl http://127.0.0.1:8081/verify
 
-With `--proxy`, the recorder also passes HTTP requests on to the app, and saves the machine as soon as the
+With `--proxy`, the recorder also passes HTTP requests on to the app. It writes them down for [`rhod blame`](#an-app-as-it-is), and saves the machine as soon as the
 app answers one with 500 or above, or does not answer at all. The timer goes on as before. `rhod list` shows what the error was:
 
       1  2026-12-23 00:32:32.567  ready
@@ -247,11 +249,13 @@ save on the timer.
   most one such save per `--every`.
 - Only errors that pass through the proxy count. tinybank answers the bad transfer itself with 200; it is
   `/verify` that fails, so something has to ask for it.
+- For each save the proxy keeps new requests waiting until it is ready, about 0.2 s, so that it is clear which ones the save holds.
 - The answer is not held back for the save, and a save already in progress is finished first, so a few more
   requests may get in.
 - When there is no answer, because the app refuses the connection or drops it, the proxy returns 502 and the save
   is listed with `no answer on GET /verify`. A client that gives up waiting does not count.
-- It listens on 127.0.0.1 only, and does not do HTTPS or WebSockets.
+- It listens on 127.0.0.1 only. It does not do HTTPS, and refuses WebSockets.
+- When `rhod record` ends, the proxy ends with it.
 
 ### rhod open, resume, close
 
@@ -360,7 +364,37 @@ The two saves are those of the last `rhod bisect`, if it asked the same `--path`
 
 It takes `--path`, `--port`, `--log` and `--ways` like bisect, and `--send-to` (`/transfer`), where the requests go.
 
-At the end it suggests a fix to try:
+#### An app as it is
+
+Saves made with `rhod record --proxy` need no log and no numbers in the requests:
+
+    rhod record --machine redisqueue --proxy 8083 --port 6379
+    rhod blame --port 6379 --check demo/lag-check.sh
+
+The proxy writes every request to `run/recorded.jsonl` as it came, and numbers it. Every save knows the last request that it holds. So blame sends a copy only
+those after it, each once, in the order they came, with the same method, path, headers and body. The file can hold passwords and
+cookies, so only you can read it.
+
+`--check COMMAND`, also for bisect, fix and whatif, asks the copy with a command on this computer in place of a path of the app. The copy is at `$RHOD_URL`. Exit code 0
+means healthy and 1 broken; at any other it is asked again.
+
+What it can do that with, and what not:
+
+| | |
+| - | - |
+| Plain HTTP, all of it through the proxy, also from several clients at once | recorded, and replayed one at a time in the order it came |
+| Requests that must not be done twice, such as `INCR` | sent once, or not at all when the save has them |
+| A request that takes over a second while a save is made | the save does not wait for it; blame says that the save may hold only part of it |
+| A request that was never answered | sent all the same; blame says that nobody knows whether the app had done it |
+| A body over 10 MB | passed on but not kept; a replay stops there and says so |
+| The recorder was not running for a while | blame says that requests may be missing |
+| The copy answers with another status than the original did | blame says which |
+| HTTPS, WebSockets, the Redis protocol | not recorded |
+| What reaches the app beside the proxy, its own timers, two requests that race | not seen, and blame cannot know that |
+
+#### A fix to try
+
+At the end blame suggests a fix to try:
 
     Suggested fix, to try on a copy: keep requests like it out until the code is right. No other in the log is.
       rhod fix --try 'block={"from":4,"amount":137}'
@@ -468,7 +502,7 @@ tinybank's bug is planted. This one is not: [redis/redis#13957](https://github.c
 how many jobs the workers still have to read. When jobs are trimmed before the workers got to them, the next read leaves that number
 wrong, and it stays wrong. No job is lost; it is the count that lies, to whatever watches it.
 
-Redis runs from its official image, unchanged. `demo/redis-queue.js` stands in front of it, because Rhod needs requests with a number: each one is
+Redis runs from its official image, unchanged. It does not speak HTTP, so `demo/redis-queue.js` stands in front of it: each request is
 a Redis command, such as `{"seq":7,"command":["XADD","jobs","7-0","job","7"]}`, and `/verify` compares the lag with the jobs that are
 there. `demo/redis-load.ts` sends ordinary traffic, in which the worker falls behind once. See [the results](#the-bug-in-redis).
 `scripts/redis-queue.sh remove --all` removes the machine and the two disks it was prepared on.
@@ -592,6 +626,20 @@ and there is none yet.
 In five rounds the test itself failed another check: it expected 5 or 6 jobs too many at the end, and there were 7, when a regular trim
 had taken the turn of the worker's last read. It now allows for that.
 
+### An unchanged app
+
+Sixty rounds of `test/live/plain.sh`: the official release of Dragonfly 2.2.1 with nothing in front of it, asked over its own HTTP interface through
+`rhod record --proxy`. Five clients send requests at the same time, about 70 a second, without a number in them, and one of them causes
+[its bug](#a-bug-nobody-had-reported-in-dragonfly) at a random moment:
+
+| | |
+| - | - |
+| `rhod blame` named the trim after which the count is wrong | 60 of 60 |
+| A save has exactly the visits recorded up to it, counted with `INCR` | 180 of 180 saves |
+| Replaying what lies between two saves leads to exactly the visits of the later one | 50 of 50; the first ten rounds did not test this |
+
+The first 30 rounds ran on battery, the others on mains power.
+
 ### Two machines at one moment
 
 Fifty runs of the hunt on `splitbank`, each with new machines of 512 MB and the bug at a random request
@@ -600,7 +648,7 @@ Fifty runs of the hunt on `splitbank`, each with new machines of 512 MB and the 
 | | Median | Worst | Measured |
 | - | - | - | - |
 | From asking for the first capture until the last was made | 15 ms | 31 ms | 307 saves |
-| Machines held, from the first pause until both ran again | 0.11 s | 0.23 s | 307 saves |
+| Machines held, before they waited for the points to be ready; see below | 0.11 s | 0.23 s | 307 saves |
 | Save ready | 0.19 s | 0.63 s | 307 saves |
 
 **Blame named the right request in 50 of 50.** Both machines stand still
@@ -612,15 +660,35 @@ saves them in four ways in turns, opens a copy of every save, and compares the a
 
 | How both are saved | They agree in the copy |
 | - | - |
-| `rhod record`: both held until both are captured | 110 of 110 |
+| Both held until both are captured | 110 of 110 |
 | Two captures at once, nothing held | 110 of 110 |
 | One capture right after the other | 60 of 60 |
 | The second capture once the first save is ready, 0.10 to 0.32 s later | 0 of 50 |
 
-So here holding them was not what made the difference, but keeping the captures close together was. A machine stands still for about 0.03 s
-when it is captured, longer than the time between two captures that follow at once, and with one app and one database nothing slips through. Rhod holds them
-so that this does not depend on luck, with more machines or a slower cluster. We have not measured a case in which only that helps. The raw results are in
-[bench/results/together.jsonl](bench/results/together.jsonl).
+That test could not tell a right way from a wrong one: two captures that follow at once agree without any hold. `bench/cut.ts` can. One machine
+sends the other numbers, each as soon as the one before is answered, about 3,000 a second. In a copy of the save the receiver must have no number that the
+sender has not sent, and the sender no answer to one that the receiver has not got. One of the four ways is wrong on purpose, to show that the test notices:
+
+| Both saved | Worker | One moment | Farthest apart | Held, median |
+| - | - | - | - | - |
+| held until both saves are ready (`rhod record`) | quiet | 50 of 50 | 1 | 242 ms |
+| held until both saves are ready (`rhod record`) | busy | 50 of 50 | 1 | 1003 ms |
+| held until both captures are answered (before) | quiet | 50 of 50 | 1 | 148 ms |
+| held until both captures are answered (before) | busy | 50 of 50 | 1 | 398 ms |
+| first one resumed before the second is captured (wrong on purpose) | quiet | 0 of 50 | 142 | 210 ms |
+| first one resumed before the second is captured (wrong on purpose) | busy | 0 of 50 | 101 | 572 ms |
+| nothing held, one after the other | quiet | 0 of 50 | 391 | - |
+| nothing held, one after the other | busy | 0 of 50 | 288 | - |
+
+"Busy" is with every processor thread of the laptop at work. This is what is tested: two machines, one connection, on one worker.
+
+Until 24 December Rhod let the machines go on as soon as Virtax had answered both captures. That held up here too, but it was wrong. An answered capture is
+only asked for, and Virtax lets a machine run before it takes a capture that is still waiting, if it finds both at once. With another capture of the same machine just
+before, 10 of 15 saves had something in them from after the hold, and none of 15 when Rhod waits until the points are ready, as it does now. That costs about 0.1 s more
+standing still. The raw results are in [cut.jsonl](bench/results/cut.jsonl), [together.jsonl](bench/results/together.jsonl) and
+[feasibility](bench/results/feasibility).
+
+`test/live/kill.sh` kills the recorder with SIGKILL while both machines are paused. Both ran again within 6 s in 10 of 10.
 
 ### Which fix works
 
@@ -763,11 +831,11 @@ normal network are only delayed.
 - A bug that needs two requests at the same moment, or the time of day, may not show up in the replay.
 - The fix that `rhod blame` suggests only keeps a request out. It cannot say what is wrong in the code.
 - `rhod blame` names the request after which the health check fails. What made that possible may have come earlier.
-- `rhod blame` needs a log like that of `demo/load.ts`: requests with a number, sent one at a time as POST
-  with a JSON body. The app has to ignore a number it has already applied. `rhod record --proxy` does not write such a log.
+- `rhod blame` needs to know what was sent: all of it over plain HTTP through `rhod record --proxy`, see [what that can do](#an-app-as-it-is).
+  Without the proxy it needs a log like that of `demo/load.ts`, of requests with a number, and an app that ignores a number it has already applied.
 - The app stands still for a moment at every save; see [Results](#results). That may be too much for some.
-- It has only been tried with tinybank, whole and split in two, and with Redis behind a small server, on one worker, with
-  machines of 256 MB to 1 GB. Another app needs such a server too, unless its requests have numbers.
+- It has only been tried with tinybank, whole and split in two, with Redis and Dragonfly behind a small server, and with Dragonfly as it is, on one
+  worker, with machines of 256 MB to 1 GB.
 - A copy cannot reach a machine that was not recorded with it, or any service outside.
 - Virtax 0.1.19 takes [no more than 63 saves](https://github.com/boxd-sh/virtax/issues/1935) of a running machine, until all of them are gone,
   and the 64th waits forever. So after 60 saves, 5 minutes at one every 5 s, the recorder removes them all and starts over. The
@@ -781,7 +849,7 @@ normal network are only delayed.
     setup.sh     checks the requirements
     demo.sh      the whole story in one command
     bin/         the rhod command
-    src/         recorder, proxy, copies, bisect, blame, timeline, page, Virtax client
+    src/         recorder, its proxy and its watcher, copies, bisect, blame, timeline, page, Virtax client
     demo/        tinybank, the same on two machines, the queue in Redis, and their load generators
     docs/        the picture above, the issues we filed with Virtax, and the bug in Dragonfly
     helper/      the program inside the machine
