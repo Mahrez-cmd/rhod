@@ -74,7 +74,7 @@ function draw() {
     if (data.matched) under.append(el('p', '', `${data.matched.same} of ${data.matched.of} replays ended in just what save ${data.bad} of the real machine holds.`));
     const v = blame.verified, say = (c) => `${c.failed} of ${c.of}`;
     if (v) under.append(el('p', '', `Tested on copies, ${v.verdict}: fails ${say(v.with)} with it, ${say(v.without)} without.${v.needs.length ? ` It also needs ${v.needs.length} earlier requests: ${v.needs.map((n) => n.seq).join(', ')}.` : ''}`));
-  } else if (steps.length) under.textContent = `${steps.length} of ${n} saves checked.${all && data.matched && data.matched.same < data.matched.of ? ` Not proven: ${data.matched.of - data.matched.same} of ${data.matched.of} replays did not end in what save ${data.bad} holds, so no request is named.` : ''}`;
+  } else if (steps.length) under.textContent = `${steps.length} of ${n} saves checked.${all && data.matched && data.matched.same < data.matched.of ? ` Not proven: ${data.matched.of - data.matched.same} of ${data.matched.of} replays did not end in what save ${data.bad} holds, so no request is named.` : ''}${all && data.unsure ? ` ${data.unsure}` : ''}`;
   else if (n) under.textContent = `From ${time(saves[0].at)} to ${time(saves[n - 1].at)}.`;
 
   const chart = $('chart'), focus = document.activeElement?.dataset?.n;
@@ -92,14 +92,14 @@ function draw() {
     if (focus === String(s.n)) b.focus();
   }
   if (n) { const ends = el('div', 'ends'); ends.append(el('span', '', time(saves[0].at)), el('span', '', time(saves[n - 1].at))); chart.append(el('div'), ends); }
-  // One line for each check: where the moment can still be after it.
+  // One line for each check: where the moment can still be after it. When every save is checked, nothing is ruled out on the way.
   let low = 1, high = n;
   steps.forEach((s, i) => {
     if (s.healthy) low = Math.max(low, s.save); else high = Math.min(high, s.save);
     const r = line(`Check ${i + 1}: save ${s.save} ${word(s.healthy)}`);
     const range = el('i', 'range'); range.style.gridColumn = `${low} / ${high + 1}`;
     const mark = el('i', 'mark ' + word(s.healthy)); mark.style.gridColumn = s.save;
-    r.append(range, mark);
+    r.append(...(data.every ? [] : [range]), mark);
   });
 
   $('play').hidden = !data.good; $('play').disabled = timer !== null;

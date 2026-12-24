@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { bisect, NothingBroken } from '../src/bisect.ts';
-import { blame, replayFails } from '../src/blame.ts';
+import { blame, recheck, replayFails } from '../src/blame.ts';
 import { close, copiesThatFit, open, parseTime, resume, saveAt, saveByIndex } from '../src/copies.ts';
 import { journalFile } from '../src/journal.ts';
 import { record } from '../src/recorder.ts';
@@ -30,6 +30,7 @@ const HELP = `Usage:
   rhod close COPY | --all                               stop and remove a copy, or every copy
   rhod bisect [--from N] [--to N] [--path /verify]      find the two saves between which the machine broke
                 [--ways 4] [--port 8080] [--log FILE]           --ways: how many copies to check at once
+                [--all]                                         check every save, and list every break: also one that went away
                 [--check COMMAND]                               instead of --path: 0 is healthy, 1 broken; the copy is at $RHOD_URL
   rhod blame [--good N --bad N] [--send-to /transfer]   name the request that broke it, by replaying the log on a copy
                 [--state COMMAND | /PATH]                       only if replays end in what the broken save holds: what this prints
@@ -97,29 +98,33 @@ const logFor = (where: { log?: string }, good: Save) => where.log ?? (good.holds
 const row = (all: Save[], s: Save) => all.indexOf(s) + 1;
 const secondsSince = (start: number) => `${((performance.now() - start) / 1000).toFixed(0)} s`;
 
-async function runBisect(all: Save[], from: number, to: number, { path, port, ways, diskOnly, stop }: Where) {
+async function runBisect(all: Save[], from: number, to: number, { path, port, ways, diskOnly, stop }: Where, every = false) {
   if (!Number.isInteger(ways) || ways < 1 || ways > 16) throw new Error('--ways must be from 1 to 16');
   if (!all.length) throw new Error('there are no saves yet; make some with rhod record');
   if (![from, to].every(Number.isInteger) || from < 1 || to > all.length || from > to) throw new Error('--from and --to must be rows of rhod list');
   const saves = all.slice(from - 1, to).filter((s) => s.status === 'ready');
   const started = performance.now();
   const checks: NonNullable<Found['checks']> = [];
-  const store = (found: Found) => writeJson(foundFile(FILE), { path, port, diskOnly, ...found, checks });
+  const store = (found: Found) => writeJson(foundFile(FILE), { path, port, diskOnly, all: every, ...found, checks });
   store({});
-  const found = await bisect({ saves, ways, path, port, stop, diskOnly, onRound: (round, copies) => {
+  const found = await bisect({ saves, ways, path, port, stop, diskOnly, all: every, onRound: (round, copies) => {
     if (ways > 1) console.log(`round ${round}: ${copies} ${copies === 1 ? 'copy' : 'copies at once'}`);
   }, onCheck: ({ save, healthy, status }) => {
     checks.push({ point: save.point!, healthy });
     store({}); // the page shows the search as it goes
     console.log(`save ${String(row(all, save)).padStart(3)}  ${time(save.askedAt)}  ${healthy ? 'healthy' : 'broken '}  (${status})`);
   } });
-  const { good, bad } = found;
+  const { good, bad, breaks } = found;
   // Once more, each on a new copy: a check that comes and goes would lead the search astray.
   const again = await Promise.all((ways > 1 ? [good, bad] : [good]).map((s) => askAgain(s)));
   if (again.length === 1) again.push(await askAgain(bad));
   store({ good: good.point!, bad: bad.point! });
   console.log(`\nIt broke between save ${row(all, good)} (${time(good.askedAt)}) and save ${row(all, bad)} (${time(bad.askedAt)}).`);
   console.log(`Checked ${checks.length} of ${saves.length} saves in ${ways > 1 ? `${found.rounds} rounds, ` : ''}${secondsSince(started)}.`);
+  if (breaks.length > 1 || breaks[0].healed) {
+    console.log(`It was ${breaks.length === 1 ? 'broken only for a while' : `broken ${breaks.length} times`}${every ? '' : ', as far as these saves show; --all checks every one'}:`);
+    for (const b of breaks) console.log(`  ${b.good ? `healthy at save ${row(all, b.good)}, ` : ''}broken at save ${row(all, b.bad)}, ${b.healed ? `healthy again at save ${row(all, b.healed)}` : 'and from then on'}${every && b.good && b.bad !== bad ? `: rhod blame --good ${row(all, b.good)} --bad ${row(all, b.bad)}` : ''}`);
+  }
   if (again[0] !== 200 || again[1] === 200) console.log(`warning: asked again, save ${again[0] !== 200 ? `${row(all, good)} is broken` : `${row(all, bad)} is healthy`}. So this failure comes and goes, and it may have begun somewhere else.`);
   return found;
 
@@ -151,7 +156,7 @@ async function runBlame(good: string | undefined, bad: string | undefined, sendT
   let pair;
   try { pair = await pairForBlame(all, good, bad, where); } catch (e) {
     if (!(e instanceof NothingBroken)) throw e;
-    return console.log('Nothing to look for: the newest save is healthy.');
+    return console.log(`Nothing to look for: ${e.message}`);
   }
   // 2 s earlier than the save, for requests that were on their way when it was taken.
   const log = logFor(where, pair.good), requests = requestsBetween(log, pair.good, pair.bad, 2000);
@@ -177,12 +182,26 @@ async function runBlame(good: string | undefined, bad: string | undefined, sendT
   // The save after them is broken, so when a replay is not, that is worth another look.
   while (!result.culprit && tries < REPLAYS) { result = await blame({ good: pair.good, requests, sendTo, ...where }); tries++; }
   const { culprit, answer, replayed, differed } = result;
+  const summary = `Replayed ${replayed} of ${requests.length} requests in ${secondsSince(started)}.`;
+  // Named only when it holds on new copies too.
+  const again = culprit && await recheck(requests.slice(0, replayed), { good: pair.good, sendTo, ...where }, () => copiesThatFit(pair.good, where.ways));
+  if (again && again.verdict !== 'confirmed') {
+    const counts = `on ${again.copies} new copies the check said broken ${say(again.with)} times with it and ${say(again.without)} without`;
+    const unsure = `${again.verdict}: it failed after ${word.toLowerCase()} ${culprit.seq}, but ${counts}. So no request is named.`;
+    writeJson(blameFile(FILE), { good: pair.good.point, bad: pair.bad.point, request: null, matched, unsure } as Blamed);
+    return console.log(`\n${unsure}\n${{
+      'NOT REPRODUCED': 'It failed once and not again.',
+      'NOT THIS REQUEST': 'It fails without that request too, so something else leads to it, such as time that passes.',
+      INCONCLUSIVE: 'The check or the failure comes and goes. A check that sees the failure every time would help.',
+    }[again.verdict]}\n${summary}`);
+  }
   const blamed = { good: pair.good.point, bad: pair.bad.point, matched, request: culprit && { seq: culprit.seq, sentAt: culprit.sentAt, body: culprit.body } } as Blamed;
   writeJson(blameFile(FILE), blamed);
   if (culprit) {
     console.log(`\n${word} ${culprit.seq} triggers the failure, sent at ${time(culprit.sentAt)}:`);
     console.log(`  ${JSON.stringify(culprit.body)}`);
     console.log(where.path.startsWith('$ ') ? `After it, the check said: ${answer.text}` : `After it, ${where.path} answered ${answer.status} ${answer.text}`);
+    console.log(`Checked again on ${again!.copies} new copies: broken ${say(again!.with)} times with it, ${say(again!.without)} without.`);
     after = suggestion(culprit, log, [
       ...(good !== undefined ? ['--good', good, '--bad', bad!] : []), ...(sendTo !== '/transfer' ? ['--send-to', sendTo] : []),
       ...(where.path.startsWith('$ ') ? ['--check', where.path.slice(2)] : where.path !== SEARCH.path.default ? ['--path', where.path] : []), ...(String(where.port) !== SEARCH.port.default ? ['--port', String(where.port)] : []),
@@ -190,7 +209,7 @@ async function runBlame(good: string | undefined, bad: string | undefined, sendT
     if (tries > 1) console.log(`Only the ${tries === 2 ? 'second' : 'third'} replay failed, so it does not always.`);
   } else console.log(`\nNot reproduced: the copy was healthy after every request, in ${tries} of ${tries} replays. Timing, chance or something that is not in the log may play a part.`);
   if (differed.length) console.log(`The copy answered ${differed.length} of them with another status than the original did, so the replay went another way: ${differed.slice(0, 5).map((r) => r.seq).join(', ')}${differed.length > 5 ? '...' : ''}`);
-  console.log(`Replayed ${replayed} of ${requests.length} requests in ${secondsSince(started)}.${after}`);
+  console.log(`${summary}${after}`);
   if (!culprit || !test) return;
   const saves = all.filter((s) => s.status === 'ready' && s.askedAt <= pair.good.askedAt), from = performance.now();
   console.log(`\nTesting ${word.toLowerCase()} ${culprit.seq}, every replay on a copy of its own:`);
@@ -298,9 +317,9 @@ async function main() {
     return console.log(names.length ? `closed ${names.join(', ')}` : 'no copies are open');
   }
   if (command === 'bisect') {
-    const { values: v } = parseArgs({ args, options: { from: { type: 'string', default: '1' }, to: { type: 'string' }, ...SEARCH } });
+    const { values: v } = parseArgs({ args, options: { from: { type: 'string', default: '1' }, to: { type: 'string' }, all: { type: 'boolean', default: false }, ...SEARCH } });
     const all = readTimeline(FILE);
-    const { good, bad } = await runBisect(all, Number(v.from), v.to === undefined ? all.length : Number(v.to), where(v));
+    const { good, bad } = await runBisect(all, Number(v.from), v.to === undefined ? all.length : Number(v.to), where(v), v.all);
     const log = logFor(v, good), sent = requestsBetween(log, good, bad);
     console.log(sent.length
       ? `Requests sent in between: ${sent[0].sent ? 'number' : 'seq'} ${sent[0].seq} to ${sent.at(-1)!.seq} (${sent.length} of them). To find the one: rhod blame`

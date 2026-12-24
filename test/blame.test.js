@@ -10,7 +10,7 @@ const path = require('node:path');
 const RHOD = path.join(__dirname, '../bin/rhod.ts');
 const T0 = new Date(2026, 11, 22, 14, 0, 0).getTime();
 const SAVES = 6; // one every 5 s; one request a second, seq 1 at the first save
-let dir, env, app, bug, current, received, silentAt;
+let dir, env, app, bug, current, received, silentAt, sees;
 
 const read = (f) => { try { return JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch { return []; } };
 const copyNow = () => read('machines.json').find((m) => m.labels.rhod === 'copy');
@@ -19,12 +19,14 @@ const copyNow = () => read('machines.json').find((m) => m.labels.rhod === 'copy'
 // and the bank is broken once seq `bug` has been applied.
 beforeEach(async () => {
   dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blame-'));
-  [current, received, silentAt] = [null, [], null];
+  [current, received, silentAt, sees] = [null, [], null, (broken) => broken];
+  let copy = 0;
   app = http.createServer(async (req, res) => {
     const m = copyNow();
     if (current?.id !== m.id) {
       const n = Number(m.args[m.args.indexOf('--point') + 1].slice(4));
       current = { id: m.id, seq: 5 * n - 4 };
+      copy++;
     }
     let text = '';
     for await (const d of req) text += d;
@@ -34,7 +36,7 @@ beforeEach(async () => {
       received.push(seq);
       current.seq = Math.max(current.seq, seq);
     }
-    res.writeHead(req.url === '/verify' && bug && current.seq >= bug ? 500 : 200).end('{"total":1}');
+    res.writeHead(req.url === '/verify' && sees(bug > 0 && current.seq >= bug, copy) ? 500 : 200).end('{"total":1}');
   });
   await new Promise((ok) => app.listen(0, '127.0.0.1', ok));
   env = { ...process.env, RHOD_VX: path.join(__dirname, 'fixtures/fake-vx'), FAKE_DIR: dir, VIRTAX_API: dir, FAKE_ADDRESS: '127.0.0.1', RHOD_TIMELINE: path.join(dir, 'timeline.json') };
@@ -69,7 +71,10 @@ test('names the request after a bisect, wherever it is between two saves', async
     assert.match(text, new RegExp(`"seq":${bug},"from":4,"to":2,"amount":${99 + bug}}`));
     assert.match(text, new RegExp(`Suggested fix, .*\\n  rhod fix --try 'block={"amount":${99 + bug}}' --port \\d+ --log \\S+requests\\.jsonl\\n$`));
     // starts 2 s before the save (seq 9), and one more; in order; stops at the culprit
-    assert.deepEqual(received, Array.from({ length: bug - 7 }, (_, i) => i + 8));
+    const once = Array.from({ length: bug - 7 }, (_, i) => i + 8);
+    // and then the same on six new copies, every other time without the culprit
+    assert.deepEqual(received, [once, ...Array(3).fill([once, once.slice(0, -1)]).flat()].flat());
+    assert.match(text, /Checked again on 6 new copies: broken 15 of 15 times with it, 0 of 15 without\./);
   }
 });
 
@@ -110,6 +115,28 @@ test('reports that no request triggers the failure', async () => {
   assert.equal(r.code, 0);
   assert.match(r.text, /Not reproduced: the copy was healthy after every request, in 3 of 3 replays/);
   assert.match(r.text, /Replayed 26 of 26/);
+});
+
+test('names no request when new copies do not agree', async () => {
+  bug = 13;
+  let missed = 0;
+  for (const [how, verdict, counts, ...more] of [
+    [(broken) => broken && ++missed % 2 === 0, 'INCONCLUSIVE', /after seq 14, .*broken [6-9] of 15 times with it and [6-9] of 15 without/, '--verify'], // the check misses it every other time, so blame stops one too late
+    [(broken, copy) => broken && copy === 1, 'NOT REPRODUCED', /broken 0 of 15 times with it and 0 of 15 without/],
+    [(broken, copy) => broken || copy > 1, 'NOT THIS REQUEST', /broken 15 of 15 times with it and 15 of 15 without/],
+    [(broken, copy) => broken && copy !== 4, 'INCONCLUSIVE', /broken 10 of 15 times with it and 0 of 15 without/], // the same in one copy, not in all
+  ]) {
+    let first = 0;
+    sees = (broken, copy) => how(broken, copy - (first ||= copy) + 1);
+    const { code, text } = await rhod('blame', '--good', '3', '--bad', '4', ...more);
+    assert.equal(code, 0, text);
+    assert.match(text, new RegExp(`^${verdict}: it failed after seq \\d+, but on 6 new copies`, 'm'));
+    assert.match(text, counts);
+    assert.doesNotMatch(text, /triggers the failure|^REPRODUCIBLE|rhod fix/m);
+    const kept = read('blame.json');
+    assert.equal(kept.request, null);
+    assert.ok(text.includes(kept.unsure));
+  }
 });
 
 test('errors are not mistaken for a culprit, and still close the copy', async () => {
@@ -161,7 +188,8 @@ test('replays recorded requests as they were, each once, and only those that the
   assert.equal(code, 0, text);
   assert.match(text, /Replaying request 112 to 116 on a copy of save 3/);
   assert.match(text, /Request 114 triggers the failure, .*\n  \{"request":"PUT \/plain\?n=13","body":"pay 13"\}/);
-  assert.deepEqual(got, [11, 12, 13].map((i) => ['PUT', `/plain?n=${i}`, 'me', `pay ${i}`]));
+  assert.deepEqual(got.slice(0, 3), [11, 12, 13].map((i) => ['PUT', `/plain?n=${i}`, 'me', `pay ${i}`]));
+  assert.equal(got.length, 3 + 3 * (3 + 2));
 });
 
 test('--check: a command judges the copies, and one that cannot tell is no verdict', async () => {

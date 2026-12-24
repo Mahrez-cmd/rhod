@@ -340,10 +340,20 @@ answer is broken; no answer within a minute ends the search, since it says nothi
 | - | - | - |
 | `--from`, `--to` | all | rows of `rhod list` to search |
 | `--ways` | `1` | how many copies to check at once, up to 16 |
+| `--all` | no | check every save |
 | `--path`, `--port` | `/verify`, `8080` | what to ask |
 | `--log` | `run/requests.jsonl` | the request log |
 
-The first save has to be healthy and the last one broken, and a machine that broke has to stay broken.
+The first save has to be healthy and the last one broken, and the search takes it that a machine that broke stays broken. For a failure that came and went,
+`rhod bisect --all` checks every save and lists each time it broke:
+
+    It was broken 2 times:
+      healthy at save 1, broken at save 2, healthy again at save 4: rhod blame --good 1 --bad 2
+      healthy at save 6, broken at save 7, and from then on
+
+`rhod blame` then looks at the last of them, unless it is told otherwise. What broke and recovered between two saves shows in neither. For a path of the
+app only the status counts: one that says `"ok": false` with a 200 is healthy to Rhod, and needs [`--check`](#an-app-as-it-is).
+
 If the app was reset during the recording, use `--from` and `--to`. Stop `rhod record` first, or it may
 remove a save that is still to be checked.
 
@@ -362,8 +372,16 @@ the worker has room for.
 
 Opens a copy of the last healthy save, sends it the requests logged from 2 seconds before that save until
 the first broken one, in order, and asks for `/verify` after each. The first request after which that is
-not 200 is the culprit. Requests the save already holds do no harm, because the app ignores a seq it has
+not 200 is the suspect. Requests the save already holds do no harm, because the app ignores a seq it has
 applied. The original machine is not touched and the copy is always removed.
+
+A check that misses the failure now and then would make that a later request than the right one. So blame replays the same on six new copies, three with the
+suspect and three without it, and checks each five times. Only when it is broken every time with the request and never without does blame name it. Otherwise it
+gives the counts and names none:
+
+    INCONCLUSIVE: it failed after request 220344, but on 6 new copies the check said broken 8 of 15 times with it and 3 of 15 without. So no request is named.
+
+The right one was request 220341 there.
 
 The two saves are those of the last `rhod bisect`, if it asked the same `--path` and `--port`. Otherwise
 `rhod blame` runs a new one first, over all saves.

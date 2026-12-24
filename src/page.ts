@@ -17,9 +17,9 @@ export function pageData(timeline: string) {
   const good = row(found?.good), bad = row(found?.bad);
   const blamed = readJson<Blamed>(blameFile(timeline));
   const same = blamed && good && blamed.good === found!.good && blamed.bad === found!.bad;
-  const blame = same ? blamed.request && { ...blamed.request, verified: blamed.verified } : null, matched = same ? blamed.matched : undefined;
+  const blame = same ? blamed.request && { ...blamed.request, verified: blamed.verified } : null, matched = same ? blamed.matched : undefined, unsure = same ? blamed.unsure : undefined;
   const machine = /^rhod-(.+)-\d+$/.exec(all[0]?.name ?? '')?.[1] ?? 'the machine';
-  return { machine, saves, steps, good, bad, blame, matched };
+  return { machine, saves, steps, every: found?.all ?? false, good, bad, blame, matched, unsure };
 }
 
 function html(timeline: string, live: boolean): string {

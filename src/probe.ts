@@ -38,6 +38,16 @@ export async function withCopy<T>(save: Save, port: number, stop: AbortSignal, d
   }
 }
 
+/** Does the work for every item, `room` at a time. All that were begun have ended before a failure is passed on, so that no copy is left. */
+export async function inTurns<T, R>(items: T[], room: () => Promise<number>, work: (item: T) => Promise<R>): Promise<R[]> {
+  const results: R[] = [];
+  while (results.length < items.length) {
+    const some = items.slice(results.length, results.length + await room());
+    for (const d of await Promise.allSettled(some.map(work))) { if (d.status === 'rejected') throw d.reason; results.push(d.value); }
+  }
+  return results;
+}
+
 /** Repeats until there is an answer, whatever its status. No answer at all is an error
  *  and never counts as a bad answer. */
 async function ask(url: string, init: RequestInit | undefined, stop: AbortSignal, tryMs = ANSWER_LIMIT): Promise<Answer> {

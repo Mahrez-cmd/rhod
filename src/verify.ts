@@ -1,6 +1,7 @@
 // Puts the answer of blame to the test: replays with and without the request it named, each on a copy of its own, and then leaves out
 // what came before it, to find the few requests that it needs. Everything it says is a count of copies. That shows what reproduces the
 // failure; it does not show where in the code the fault is.
+import { inTurns } from './probe.ts';
 import type { LoggedRequest } from './requests.ts';
 import type { Save } from './timeline.ts';
 
@@ -37,17 +38,8 @@ export const say = (c: Count) => `${c.failed} of ${c.of}`;
 export async function verify({ saves, trigger, requestsFrom, fails, room, onStep }: VerifyOptions): Promise<Verified> {
   let copies = 0;
   /** Every set on a copy of its own, some at once. */
-  const each = async (from: Save, sets: LoggedRequest[][]): Promise<boolean[]> => {
-    const answers: boolean[] = [];
-    while (answers.length < sets.length) {
-      const some = sets.slice(answers.length, answers.length + await room(from));
-      copies += some.length;
-      // All of them end before a failure is passed on, so that no copy is left.
-      const done = await Promise.allSettled(some.map((s) => fails(from, s)));
-      for (const d of done) { if (d.status === 'rejected') throw d.reason; answers.push(d.value); }
-    }
-    return answers;
-  };
+  const each = (from: Save, sets: LoggedRequest[][]): Promise<boolean[]> =>
+    inTurns(sets, () => room(from), (s) => { copies++; return fails(from, s); });
   const count = async (from: Save, requests: LoggedRequest[], of = RUNS): Promise<Count> =>
     ({ failed: (await each(from, Array(of).fill(requests))).filter(Boolean).length, of });
   const since = (save: Save) => { const r = requestsFrom(save); return r.slice(0, r.findIndex((x) => x.seq === trigger.seq)); };
