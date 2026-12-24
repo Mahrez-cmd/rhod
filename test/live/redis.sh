@@ -18,7 +18,7 @@ for ((i = 1; i <= ${1:-2}; i++)); do
   sleep 2; kill -INT $REC; wait $REC; REC=
   check "round $i, Redis at the end" '{"ok":false,*' "$(curl -s -m 10 "$URL/verify")"
   "$RHOD" blame --send-to /do > "$OUT/blame-$i.txt" 2>&1 || true
-  check "round $i, bug at $bug" "$bug" "$(sed -n 's/^Seq \([0-9]*\) broke the data.*/\1/p' "$OUT/blame-$i.txt")"
+  check "round $i, bug at $bug" "$bug" "$(sed -n 's/^Seq \([0-9]*\) triggers the failure.*/\1/p' "$OUT/blame-$i.txt")"
   check "round $i, no request to keep out" 1 "$(grep -c 'Suggested instead, on a copy: a corrected program' "$OUT/blame-$i.txt")"
   "$RHOD" fix --send-to /do --try restart --try "file=$NEW:/usr/local/bin/redis-server" > "$OUT/fix-$i.txt" 2>&1 || true
   # Redis does not write its count of reads to disk. A restart clears it, and the next read sets it again. So a restart

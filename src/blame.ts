@@ -34,3 +34,11 @@ export function blame({ good, requests, path, sendTo, port, stop, diskOnly = fal
     return { culprit: null, answer, replayed, differed };
   });
 }
+
+/** Whether the check fails after these requests, on a copy of `save`. */
+export function replayFails(save: Save, requests: LoggedRequest[], { path, sendTo, port, stop }: Pick<BlameOptions, 'path' | 'sendTo' | 'port' | 'stop'>): Promise<boolean> {
+  return withCopy(save, port, stop, false, async (ask, _, send) => {
+    for (const r of requests) await send(r, sendTo);
+    return (await ask(path)).status !== 200;
+  });
+}

@@ -19,7 +19,7 @@ for ((i = 1; i <= ${1:-2}; i++)); do
   # The trim that the load says did it, as the recorder numbered it.
   bug=$(jq -r --argjson t "$sent" 'select(.sentAt >= $t and .raw != null and (.raw | @base64d | startswith("[\"XTRIM\""))) | .seq' "$LOG" | head -1)
   "$RHOD" blame --port 6379 --check "$ROOT/demo/lag-check.sh" > "$OUT/blame-$i.txt" 2>&1 || true
-  check "round $i, the request" "$bug" "$(sed -n 's/^Request \([0-9]*\) broke the data.*/\1/p' "$OUT/blame-$i.txt")"
+  check "round $i, the request" "$bug" "$(sed -n 's/^Request \([0-9]*\) triggers the failure.*/\1/p' "$OUT/blame-$i.txt")"
   for row in 3 6 9; do
     holds=$(jq --argjson r $row '.[$r - 1].holds' "$T")
     at=$("$RHOD" open --index $row | sed -n 's/^rhod-copy-1  \([0-9.]*\) .*/\1/p')

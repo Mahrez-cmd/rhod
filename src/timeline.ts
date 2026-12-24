@@ -22,7 +22,8 @@ export type Save = {
  *  and bad are missing until it is done. `path` and `port`: the health check that was asked. */
 export type Found = { path?: string; port?: number; diskOnly?: boolean; good?: string; bad?: string; checks?: { point: string; healthy: boolean }[] };
 /** What the last blame named, and the two saves it looked between. */
-export type Blamed = { good: string; bad: string; request: { seq: number; sentAt: number; body: unknown } | null };
+export type Blamed = { good: string; bad: string; request: { seq: number; sentAt: number; body: unknown } | null;
+  verified?: { verdict: string; with: { failed: number; of: number }; without: { failed: number; of: number }; smallest?: boolean; needs: { seq: number; body: unknown }[] } };
 
 /** Every point of a save. */
 export const pointsOf = (s: Save): string[] => [s.point!, ...(s.others ?? []).map((o) => o.point)];

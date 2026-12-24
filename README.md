@@ -9,7 +9,7 @@ together. When something turns out to be wrong, it finds the moment it broke and
 as waiting after they were trimmed. We found it with random commands while looking for a bug to try Rhod on. Then Rhod recorded the unchanged release through it,
 and named the command after which the count is wrong in 50 of 50 rounds:
 
-    Seq 109 broke the data, sent at 2026-12-24 09:49:27.467:
+    Seq 109 triggers the failure, sent at 2026-12-24 09:49:27.467:
       {"seq":109,"command":["XTRIM","jobs","MAXLEN","10"]}
     After it, /verify answered 500 {"ok":false,"lag":16,"left":10}
 
@@ -62,7 +62,7 @@ Everything here was built during the Virtax hackathon (21 December 2026 to 2 Jan
                                        |
                                        v
                           a copy of save 4, cut off from
-                          everything: replay one at a time   -->  "Seq 277 broke the data"
+                          everything: replay one at a time   -->  "Seq 277 triggers the failure"
 
 1. `rhod record` captures a Virtax point (a snapshot with memory) on a timer and removes the oldest
    ones. The app stands still for about 0.03 seconds per save on plain Linux, and about 0.6 in
@@ -151,7 +151,7 @@ Rhod was recording. It opens copies of the bank from its saves, asks each whethe
 after a handful of them knows the two saves between which it went wrong. Then it replays the requests of
 those few seconds on a copy, one at a time, and names the one:
 
-    Seq 277 broke the data, sent at 2026-12-23 00:49:33.076:
+    Seq 277 triggers the failure, sent at 2026-12-23 00:49:33.076:
       {"seq":277,"from":4,"to":2,"amount":137}
     After it, /verify answered 500 {"ok":false,"total":10137,"expected":10000}
 

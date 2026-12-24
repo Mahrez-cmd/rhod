@@ -2,14 +2,16 @@
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { bisect, NothingBroken } from '../src/bisect.ts';
-import { blame } from '../src/blame.ts';
-import { close, open, parseTime, resume, saveAt, saveByIndex } from '../src/copies.ts';
+import { blame, replayFails } from '../src/blame.ts';
+import { close, copiesThatFit, open, parseTime, resume, saveAt, saveByIndex } from '../src/copies.ts';
 import { journalFile } from '../src/journal.ts';
 import { record } from '../src/recorder.ts';
 import { savePage, servePage } from '../src/page.ts';
+import { withCopy } from '../src/probe.ts';
 import { readRequests, requestsBetween, type LoggedRequest } from '../src/requests.ts';
 import { vx } from '../src/vx.ts';
 import { apply, parseFix, suggest, tryFixes, type Fix } from '../src/fix.ts';
+import { say, verify, type Verified } from '../src/verify.ts';
 import { whatIf } from '../src/whatif.ts';
 import { blameFile, foundFile, readJson, readTimeline, writeJson, type Blamed, type Found, type Save } from '../src/timeline.ts';
 
@@ -28,6 +30,7 @@ const HELP = `Usage:
                 [--ways 4] [--port 8080] [--log FILE]           --ways: how many copies to check at once
                 [--check COMMAND]                               instead of --path: 0 is healthy, 1 broken; the copy is at $RHOD_URL
   rhod blame [--good N --bad N] [--send-to /transfer]   name the request that broke it, by replaying the log on a copy
+                [--verify] [--ways 4]                           then test that: with and without it, and what it needs before it
   rhod whatif --index N [--count 40]                    cause ordinary faults in copies of save N, and see which break it
   rhod fix --try FIX [--try FIX ...] [--good N --bad N] try fixes of yours on copies, with the requests that broke it
                 block='{"from":4}' | file=HERE:/THERE | run=COMMAND | restart
@@ -76,6 +79,7 @@ function onStop(message: string): AbortSignal {
   return stop.signal;
 }
 
+const REPLAYS = 3; // before blame gives up on a failure that does not come back
 const SEARCH = {
   path: { type: 'string', default: '/verify' }, port: { type: 'string', default: '8080' }, log: { type: 'string' }, check: { type: 'string' },
   ways: { type: 'string', default: '1' }, 'disk-only': { type: 'boolean', default: false },
@@ -106,10 +110,16 @@ async function runBisect(all: Save[], from: number, to: number, { path, port, wa
     console.log(`save ${String(row(all, save)).padStart(3)}  ${time(save.askedAt)}  ${healthy ? 'healthy' : 'broken '}  (${status})`);
   } });
   const { good, bad } = found;
+  // Once more, each on a new copy: a check that comes and goes would lead the search astray.
+  const again = await Promise.all((ways > 1 ? [good, bad] : [good]).map((s) => askAgain(s)));
+  if (again.length === 1) again.push(await askAgain(bad));
   store({ good: good.point!, bad: bad.point! });
   console.log(`\nIt broke between save ${row(all, good)} (${time(good.askedAt)}) and save ${row(all, bad)} (${time(bad.askedAt)}).`);
   console.log(`Checked ${checks.length} of ${saves.length} saves in ${ways > 1 ? `${found.rounds} rounds, ` : ''}${secondsSince(started)}.`);
+  if (again[0] !== 200 || again[1] === 200) console.log(`warning: asked again, save ${again[0] !== 200 ? `${row(all, good)} is broken` : `${row(all, bad)} is healthy`}. So this failure comes and goes, and it may have begun somewhere else.`);
   return found;
+
+  async function askAgain(save: Save) { return (await withCopy(save, port, stop, diskOnly, (ask) => ask(path))).status; }
 }
 
 /** The pair of saves to look between: the ones given, what the last bisect found, or a new bisect. */
@@ -132,12 +142,12 @@ async function pairForBlame(all: Save[], good: string | undefined, bad: string |
   return pair;
 }
 
-async function runBlame(good: string | undefined, bad: string | undefined, sendTo: string, where: Where) {
+async function runBlame(good: string | undefined, bad: string | undefined, sendTo: string, where: Where, test = false) {
   const all = readTimeline(FILE);
   let pair;
   try { pair = await pairForBlame(all, good, bad, where); } catch (e) {
     if (!(e instanceof NothingBroken)) throw e;
-    return console.log('No request broke the data: the newest save is healthy.');
+    return console.log('Nothing to look for: the newest save is healthy.');
   }
   // 2 s earlier than the save, for requests that were on their way when it was taken.
   const log = logFor(where, pair.good), requests = requestsBetween(log, pair.good, pair.bad, 2000);
@@ -146,21 +156,43 @@ async function runBlame(good: string | undefined, bad: string | undefined, sendT
   console.log(`Replaying ${word.toLowerCase()} ${requests[0].seq} to ${requests.at(-1)!.seq} on a copy of save ${row(all, pair.good)} (${time(pair.good.askedAt)}).`);
   const started = performance.now();
   let after = '';
-  const { culprit, answer, replayed, differed } = await blame({ good: pair.good, requests, sendTo, ...where });
-  writeJson(blameFile(FILE), { good: pair.good.point, bad: pair.bad.point,
-    request: culprit && { seq: culprit.seq, sentAt: culprit.sentAt, body: culprit.body } } as Blamed);
+  let result = await blame({ good: pair.good, requests, sendTo, ...where }), tries = 1;
+  // The save after them is broken, so when a replay is not, that is worth another look.
+  while (!result.culprit && tries < REPLAYS) { result = await blame({ good: pair.good, requests, sendTo, ...where }); tries++; }
+  const { culprit, answer, replayed, differed } = result;
+  const blamed = { good: pair.good.point, bad: pair.bad.point, request: culprit && { seq: culprit.seq, sentAt: culprit.sentAt, body: culprit.body } } as Blamed;
+  writeJson(blameFile(FILE), blamed);
   if (culprit) {
-    console.log(`\n${word} ${culprit.seq} broke the data, sent at ${time(culprit.sentAt)}:`);
+    console.log(`\n${word} ${culprit.seq} triggers the failure, sent at ${time(culprit.sentAt)}:`);
     console.log(`  ${JSON.stringify(culprit.body)}`);
     console.log(where.path.startsWith('$ ') ? `After it, the check said: ${answer.text}` : `After it, ${where.path} answered ${answer.status} ${answer.text}`);
     after = suggestion(culprit, log, [
       ...(good !== undefined ? ['--good', good, '--bad', bad!] : []), ...(sendTo !== '/transfer' ? ['--send-to', sendTo] : []),
       ...(where.path.startsWith('$ ') ? ['--check', where.path.slice(2)] : where.path !== SEARCH.path.default ? ['--path', where.path] : []), ...(String(where.port) !== SEARCH.port.default ? ['--port', String(where.port)] : []),
       ...(where.log ? ['--log', where.log] : [])]);
-  } else console.log('\nNo request broke the data: the copy was healthy after every one.');
+    if (tries > 1) console.log(`Only the ${tries === 2 ? 'second' : 'third'} replay failed, so it does not always.`);
+  } else console.log(`\nNot reproduced: the copy was healthy after every request, in ${tries} of ${tries} replays. Timing, chance or something that is not in the log may play a part.`);
   if (differed.length) console.log(`The copy answered ${differed.length} of them with another status than the original did, so the replay went another way: ${differed.slice(0, 5).map((r) => r.seq).join(', ')}${differed.length > 5 ? '...' : ''}`);
   console.log(`Replayed ${replayed} of ${requests.length} requests in ${secondsSince(started)}.${after}`);
+  if (!culprit || !test) return;
+  const saves = all.filter((s) => s.status === 'ready' && s.askedAt <= pair.good.askedAt), from = performance.now();
+  console.log(`\nTesting ${word.toLowerCase()} ${culprit.seq}, every replay on a copy of its own:`);
+  const v = await verify({ saves, trigger: culprit, room: (save) => copiesThatFit(save, where.ways), fails: (save, requests) => replayFails(save, requests, { ...where, sendTo }), requestsFrom: (save) => requestsBetween(log, save, pair.bad, 2000), onStep: (text) => console.log(`  ${text}`) });
+  writeJson(blameFile(FILE), { ...blamed, verified: { verdict: v.verdict, with: v.with, without: v.without, smallest: v.smallest, needs: v.needs.map(({ request: r }) => ({ seq: r.seq, body: r.body })) } } as Blamed);
+  console.log(`\n${verdict(v, all, `${word} ${culprit.seq}`)}\n${v.copies} copies in ${secondsSince(from)}.`);
 }
+
+/** What the replays show, and no more than that. */
+function verdict(v: Verified, all: Save[], name: string): string {
+  const counts = `fails ${say(v.with)} with it, ${say(v.without)} without`;
+  if (v.verdict === 'not reproduced') return `NOT REPRODUCED: ${counts}. It failed once and not again, so nothing is shown about ${name.toLowerCase()}.`;
+  if (v.verdict === 'fails without it') return `NOT THIS REQUEST: ${counts}. Something else since save ${row(all, v.from)} leads to it, such as time that passes.`;
+  if (v.verdict === 'inconclusive') return `INCONCLUSIVE: ${counts}${v.alone ? `, ${say(v.alone)} alone` : ''}${v.these ? `, ${say(v.these)} with only the ${v.needs.length} below` : ''}; ${v.why}.${needs(v)}`;
+  const first = `REPRODUCIBLE: ${counts}.`, last = '\nThis is what reproduces the failure on copies. Where the fault is in the code, it does not show.';
+  if (!v.needs.length) return `${first}\nIt needs no request before it that we know of: alone it fails ${say(v.alone!)}, on copies of save ${row(all, v.from)} and later ones.${last}`;
+  return `${first}\nAlone it fails ${say(v.alone!)}, from save ${row(all, v.from)}. It also needs ${v.smallest ? '' : 'some of '}these ${v.needs.length} of the ${v.before} requests before it: with only them it fails ${say(v.these!)}, and ${say(v.theseWithout!)} without ${name.toLowerCase()}. Others in their place may do as well.${needs(v)}${last}`;
+}
+const needs = (v: Verified) => v.needs.map(({ request: r, without }) => `\n  ${r.seq} ${JSON.stringify(r.body)}${without.of ? `   without it: ${say(without)}` : ''}`).join('');
 
 /** A fix to try next. Nothing is tried or changed here. */
 function suggestion(culprit: LoggedRequest, log: string, options: string[]): string {
@@ -261,9 +293,10 @@ async function main() {
   }
   if (command === 'blame') {
     const { values: v } = parseArgs({ args, options: {
-      good: { type: 'string' }, bad: { type: 'string' }, 'send-to': { type: 'string', default: '/transfer' }, ...SEARCH,
+      good: { type: 'string' }, bad: { type: 'string' }, 'send-to': { type: 'string', default: '/transfer' }, verify: { type: 'boolean', default: false }, ...SEARCH,
     } });
-    return runBlame(v.good, v.bad, urlPath('send-to', v['send-to']!), where(v));
+    if (v.verify && v['disk-only']) throw new Error('--verify needs the memory of the saves');
+    return runBlame(v.good, v.bad, urlPath('send-to', v['send-to']!), where(v), v.verify);
   }
   if (command === 'fix') {
     const { values: v } = parseArgs({ args, options: {

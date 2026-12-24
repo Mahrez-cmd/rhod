@@ -18,7 +18,7 @@ for ((i = 1; i <= ${1:-2}; i++)); do
   end=$(curl -s -m 10 "$URL/verify")
   check "round $i, 5 to 7 jobs too many at the end" "[567]" "$(jq '.lag - .left' <<<"$end")"
   "$RHOD" blame --send-to /do > "$OUT/blame-$i.txt" 2>&1 || true
-  check "round $i, bug at $bug" "$bug" "$(sed -n 's/^Seq \([0-9]*\) broke the data.*/\1/p' "$OUT/blame-$i.txt")"
+  check "round $i, bug at $bug" "$bug" "$(sed -n 's/^Seq \([0-9]*\) triggers the failure.*/\1/p' "$OUT/blame-$i.txt")"
 done
 check "copies left" 0 "$(vx --json machine list | jq '[.machines[] | select(.name | startswith("rhod-copy-"))] | length')"
 exit $fails

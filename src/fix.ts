@@ -49,7 +49,7 @@ async function put(fix: Fix, id: string) {
   if (fix.kind === 'file' || fix.kind === 'restart') await restart(id);
 }
 
-/** What sets the request that broke the data apart from every other one in the log: the fewest of its fields that no other
+/** What sets the request that triggers the failure apart from every other one in the log: the fewest of its fields that no other
  *  request has with the same values. Null when others were just like it. A guess from the log, for a person to try. */
 export function suggest(culprit: LoggedRequest, all: LoggedRequest[]): Record<string, unknown> | null {
   const { body } = culprit;

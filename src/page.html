@@ -65,12 +65,14 @@ function draw() {
   const { saves, blame } = data, n = saves.length;
   const steps = data.steps.slice(0, shown), all = shown >= data.steps.length;
   $('title').textContent = !n ? 'No saves yet'
-    : all && blame && data.good ? `Request ${blame.seq} broke ${data.machine}`
+    : all && blame && data.good ? `Request ${blame.seq} triggers the failure`
     : all && data.good ? `${data.machine} broke between save ${data.good} and save ${data.bad}`
     : data.steps.length ? `Looking for the moment ${data.machine} broke` : `${n} saves of ${data.machine}`;
   const under = $('under'); under.textContent = '';
   if (all && blame && data.good) {
     under.append(`Sent at ${time(blame.sentAt, true)}, between save ${data.good} and save ${data.bad}: `, el('code', '', JSON.stringify(blame.body)));
+    const v = blame.verified, say = (c) => `${c.failed} of ${c.of}`;
+    if (v) under.append(el('p', '', `Tested on copies, ${v.verdict}: fails ${say(v.with)} with it, ${say(v.without)} without.${v.needs.length ? ` It also needs ${v.needs.length} earlier requests: ${v.needs.map((n) => n.seq).join(', ')}.` : ''}`));
   } else if (steps.length) under.textContent = `${steps.length} of ${n} saves checked.`;
   else if (n) under.textContent = `From ${time(saves[0].at)} to ${time(saves[n - 1].at)}.`;
 

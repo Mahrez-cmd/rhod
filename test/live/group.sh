@@ -18,7 +18,7 @@ for ((i = 1; i <= ${1:-2}; i++)); do
   wait $LOAD || { cat "$OUT/load.txt"; exit 1; }; LOAD=
   sleep 2; kill -INT $REC; wait $REC; REC=
   "$RHOD" blame > "$OUT/blame-$i.txt" 2>&1 || true
-  check "round $i, bug at $bug" "$bug" "$(sed -n 's/^Seq \([0-9]*\) broke the data.*/\1/p' "$OUT/blame-$i.txt")"
+  check "round $i, bug at $bug" "$bug" "$(sed -n 's/^Seq \([0-9]*\) triggers the failure.*/\1/p' "$OUT/blame-$i.txt")"
   check "round $i, saves that failed" 0 "$(jq '[.[] | select(.status != "ready")] | length' "$ROOT/run/timeline.json")"
   jq -c '.[] | {spreadMs, heldMs, readyMs: (.readyAt - .askedAt)}' "$ROOT/run/timeline.json" >> "$OUT/times.jsonl"
 done

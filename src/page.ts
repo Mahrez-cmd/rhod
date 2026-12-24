@@ -16,7 +16,7 @@ export function pageData(timeline: string) {
   const steps = (found?.checks ?? []).map((c) => ({ save: row(c.point), healthy: c.healthy }));
   const good = row(found?.good), bad = row(found?.bad);
   const blamed = readJson<Blamed>(blameFile(timeline));
-  const blame = blamed && good && blamed.good === found!.good && blamed.bad === found!.bad ? blamed.request : null;
+  const blame = blamed && good && blamed.good === found!.good && blamed.bad === found!.bad ? blamed.request && { ...blamed.request, verified: blamed.verified } : null;
   const machine = /^rhod-(.+)-\d+$/.exec(all[0]?.name ?? '')?.[1] ?? 'the machine';
   return { machine, saves, steps, good, bad, blame };
 }

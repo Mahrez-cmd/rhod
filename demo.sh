@@ -73,7 +73,7 @@ echo "The original: $(curl -s -m 20 "$BANK/verify")"
 step_end
 
 planted=$(sed -n 's/.*bug at seq \([0-9]*\)$/\1/p' "$OUT/load.txt")
-found=$(sed -n 's/^Seq \([0-9]*\) broke the data.*/\1/p' "$OUT/blame.txt")
+found=$(sed -n 's/^Seq \([0-9]*\) triggers the failure.*/\1/p' "$OUT/blame.txt")
 printf '\n== Done in %s s\n' $((SECONDS - began))
 for i in "${!names[@]}"; do printf '%5s s  %s\n' "${times[$i]}" "${names[$i]}"; done
 printf '\nThe bug was planted at seq %s. rhod found seq %s.\n' "$planted" "${found:-none}"

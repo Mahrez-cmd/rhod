@@ -65,7 +65,7 @@ test('names the request after a bisect, wherever it is between two saves', async
     received = [];
     const { code, text } = await rhod('blame');
     assert.equal(code, 0, text);
-    assert.match(text, new RegExp(`Seq ${bug} broke the data, sent at 2026-12-22 14:00:${bug - 1}.000`));
+    assert.match(text, new RegExp(`Seq ${bug} triggers the failure, sent at 2026-12-22 14:00:${bug - 1}.000`));
     assert.match(text, new RegExp(`"seq":${bug},"from":4,"to":2,"amount":${99 + bug}}`));
     assert.match(text, new RegExp(`Suggested fix, .*\\n  rhod fix --try 'block={"amount":${99 + bug}}' --port \\d+ --log \\S+requests\\.jsonl\\n$`));
     // starts 2 s before the save (seq 9), and one more; in order; stops at the culprit
@@ -78,7 +78,7 @@ test('runs the bisect itself when there is none, or an old one', async () => {
   fs.writeFileSync(path.join(dir, 'bisect.json'), JSON.stringify({ good: 'pnt_old', bad: 'pnt_older' }));
   const { text } = await rhod('blame');
   assert.match(text, /It broke between save 3/);
-  assert.match(text, /Seq 14 broke the data/);
+  assert.match(text, /Seq 14 triggers the failure/);
 });
 
 test('uses the last bisect only when it asked the same health check', async () => {
@@ -86,10 +86,10 @@ test('uses the last bisect only when it asked the same health check', async () =
   await rhod('bisect');
   let { text } = await rhod('blame');
   assert.match(text, /^Using the last bisect: it broke between save 3 and save 4/);
-  assert.match(text, /Seq 14 broke the data/);
+  assert.match(text, /Seq 14 triggers the failure/);
   ({ text } = await rhod('blame', '--path', '/state')); // which never breaks
   assert.doesNotMatch(text, /Using the last bisect/);
-  assert.match(text, /No request broke the data: the newest save is healthy/);
+  assert.match(text, /Nothing to look for: the newest save is healthy/);
 });
 
 test('a log cut off by a crash is used as far as it goes', async () => {
@@ -98,17 +98,17 @@ test('a log cut off by a crash is used as far as it goes', async () => {
   fs.writeFileSync(path.join(dir, 'bisect.json'), '');
   const { text } = await rhod('blame');
   assert.match(text, /skipped 1 damaged line of/);
-  assert.match(text, /Seq 14 broke the data/);
+  assert.match(text, /Seq 14 triggers the failure/);
 });
 
-test('reports that no request broke the data', async () => {
+test('reports that no request triggers the failure', async () => {
   bug = 0;
   let r = await rhod('blame');
   assert.equal(r.code, 0);
-  assert.match(r.text, /No request broke the data: the newest save is healthy/);
+  assert.match(r.text, /Nothing to look for: the newest save is healthy/);
   r = await rhod('blame', '--good', '1', '--bad', '6');
   assert.equal(r.code, 0);
-  assert.match(r.text, /No request broke the data: the copy was healthy after every one/);
+  assert.match(r.text, /Not reproduced: the copy was healthy after every request, in 3 of 3 replays/);
   assert.match(r.text, /Replayed 26 of 26/);
 });
 
@@ -160,7 +160,7 @@ test('replays recorded requests as they were, each once, and only those that the
   const { code, text } = await plain('blame');
   assert.equal(code, 0, text);
   assert.match(text, /Replaying request 112 to 116 on a copy of save 3/);
-  assert.match(text, /Request 114 broke the data, .*\n  \{"request":"PUT \/plain\?n=13","body":"pay 13"\}/);
+  assert.match(text, /Request 114 triggers the failure, .*\n  \{"request":"PUT \/plain\?n=13","body":"pay 13"\}/);
   assert.deepEqual(got, [11, 12, 13].map((i) => ['PUT', `/plain?n=${i}`, 'me', `pay ${i}`]));
 });
 
@@ -168,7 +168,7 @@ test('--check: a command judges the copies, and one that cannot tell is no verdi
   recorded();
   const { code, text } = await plain('blame', '--check', 'c=$(curl -s $RHOD_URL/count); echo "count $c"; [ $c -lt 14 ]');
   assert.equal(code, 0, text);
-  assert.match(text, /Request 114 broke the data/);
+  assert.match(text, /Request 114 triggers the failure/);
   assert.match(text, /After it, the check said: count 14/);
   env.RHOD_ANSWER_LIMIT_MS = '600';
   const unsure = await plain('blame', '--good', '1', '--bad', '2', '--check', 'echo no idea; exit 7');
@@ -200,5 +200,5 @@ test('says what is not certain about a replay: requests half in the save, never 
   assert.match(text, /still being answered when this save was made.*: 103 \(PUT \/plain\?n=2\)/);
   assert.match(text, /never answered in the recording.*: 112 \(PUT/);
   assert.match(text, /answered 1 of them with another status.*: 113\n/);
-  assert.match(text, /Request 114 broke the data/);
+  assert.match(text, /Request 114 triggers the failure/);
 });

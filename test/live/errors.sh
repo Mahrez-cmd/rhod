@@ -34,6 +34,6 @@ echo "      the save was asked for $(jq --argjson t "$sent" '[.[] | select(.erro
 "$RHOD" bisect | tee "$OUT/bisect.txt"
 check "it broke between saves 1 and 2" 1 "$(grep -cE '^It broke between save 1 .* and save 2 ' "$OUT/bisect.txt" || true)"
 "$RHOD" blame | tee "$OUT/blame.txt"
-check "the request, of those that the proxy wrote down" "$BUG" "$(grep -A1 '^Request [0-9]* broke the data' "$OUT/blame.txt" | sed -n 's/.*"POST \/transfer","seq":\([0-9]*\),.*/\1/p')"
+check "the request, of those that the proxy wrote down" "$BUG" "$(grep -A1 '^Request [0-9]* triggers the failure' "$OUT/blame.txt" | sed -n 's/.*"POST \/transfer","seq":\([0-9]*\),.*/\1/p')"
 check "copies left" 0 "$(vx --json machine list | jq '[.machines[] | select(.name | startswith("rhod-copy-"))] | length')"
 exit $fails
