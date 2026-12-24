@@ -25,8 +25,8 @@ for ((i = 1; i <= ${1:-5}; i++)); do
   check "round $i, bug at $bug" "$bug" "$(sed -n 's/^Seq \([0-9]*\) triggers the failure.*/\1/p' "$OUT/blame-$i.txt")"
 done
 run 0
-check "no bug" 'No request triggers the failure: the newest save is healthy.' "$("$RHOD" blame | tail -1)"
-check "no bug, replaying everything" 'No request triggers the failure: the copy was healthy after every one.' \
-  "$("$RHOD" blame --good 1 --bad 5 | grep '^No request')"
+check "no bug" 'Nothing to look for: the newest save is healthy.' "$("$RHOD" blame | tail -1)"
+check "no bug, replaying everything" 'Not reproduced: the copy was healthy after every request, in 3 of 3 replays.*' \
+  "$("$RHOD" blame --good 1 --bad 5 | grep '^Not reproduced')"
 check "copies left" 0 "$(vx --json machine list | jq '[.machines[] | select(.name | startswith("rhod-copy-"))] | length')"
 exit $fails
