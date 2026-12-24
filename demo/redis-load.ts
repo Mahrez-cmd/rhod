@@ -2,19 +2,21 @@
 // Sends jobs to the Redis queue of demo/redis-queue.js, as Redis commands with a seq, and logs them like demo/load.ts.
 // A worker reads the jobs as they come, and old ones are trimmed. Once the worker falls behind: four jobs come in, all but
 // the newest are trimmed, and it reads that one, at seq --bug-at. Redis 7.2.8 counts wrong from then on.
+// With --stall the worker stops instead: 15 jobs come in, and the usual trim at --bug-at takes 5 or 6 that nobody has read.
+// Dragonfly 2.2.1 counts wrong from then on.
 import * as fs from 'node:fs';
 import { dirname, join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
 
 const { values: v } = parseArgs({ options: {
-  url: { type: 'string' }, rate: { type: 'string', default: '20' }, count: { type: 'string', default: '200' }, 'bug-at': { type: 'string' },
+  url: { type: 'string' }, rate: { type: 'string', default: '20' }, count: { type: 'string', default: '200' }, 'bug-at': { type: 'string' }, stall: { type: 'boolean' },
   log: { type: 'string', default: join(import.meta.dirname, '../run/requests.jsonl') },
 } });
 const rate = Number(v.rate), count = Number(v.count);
 const bugAt = Number(v['bug-at'] ?? Math.floor(count / 3) + 1 + Math.floor(Math.random() * count / 3));
-if (!v.url || !(rate > 0) || !Number.isInteger(count) || !(bugAt === 0 || (bugAt >= 6 && bugAt <= count))) {
-  console.error('usage: demo/redis-load.ts --url URL [--rate 20] [--count 200] [--bug-at SEQ, from 6; 0 for never] [--log FILE]'); process.exit(2);
+if (!v.url || !(rate > 0) || !Number.isInteger(count) || !(bugAt === 0 || (bugAt >= (v.stall ? 16 : 6) && bugAt <= count))) {
+  console.error('usage: demo/redis-load.ts --url URL [--rate 20] [--count 200] [--stall] [--bug-at SEQ, from 6, or 16 with --stall; 0 for never] [--log FILE]'); process.exit(2);
 }
 
 const add = (seq: number) => ['XADD', 'jobs', `${seq}-0`, 'job', `${seq}`];
@@ -22,6 +24,7 @@ const read = ['XREADGROUP', 'GROUP', 'workers', 'worker-1', 'COUNT', '10', 'STRE
 const trim = (keep: number) => ['XTRIM', 'jobs', 'MAXLEN', `${keep}`];
 function command(seq: number): string[] {
   const before = bugAt - seq;
+  if (bugAt && v.stall && before <= 15) return before === 0 ? trim(10) : add(seq);
   if (before === 0) return read;
   if (before === 1) return trim(1);
   if (before > 1 && before <= 5) return add(seq);

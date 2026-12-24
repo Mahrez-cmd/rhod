@@ -1,6 +1,6 @@
 'use strict';
 // A queue of jobs in a real Redis, unchanged, with a small HTTP server in front of it, so that rhod can send it
-// numbered requests. A request is a Redis command: {"seq":7,"command":["XADD","jobs","7-0","job","7"]}.
+// numbered requests. Or in Dragonfly, which takes the same commands: redis-queue.js dragonfly. A request is a Redis command: {"seq":7,"command":["XADD","jobs","7-0","job","7"]}.
 // /verify compares the lag that Redis reports, how many jobs the workers still have to read, with the jobs there are.
 const http = require('node:http');
 const net = require('node:net');
@@ -98,7 +98,10 @@ module.exports = { createQueue, parse };
 
 if (require.main === module) {
   // Everything is written to disk as well, so a restart goes on with the same jobs.
-  const server = spawn('redis-server', ['--bind', '127.0.0.1', '--dir', '/data', '--save', '', '--appendonly', 'yes'], { stdio: 'inherit' });
+  const [program, ...options] = process.argv[2] === 'dragonfly'
+    ? ['dragonfly', '--bind=127.0.0.1', '--port=6379', '--dir=/data', '--proactor_threads=1', '--maxmemory=256mb', '--version_check=false', '--logtostderr']
+    : ['redis-server', '--bind', '127.0.0.1', '--dir', '/data', '--save', '', '--appendonly', 'yes'];
+  const server = spawn(program, options, { stdio: 'inherit' });
   server.on('exit', (code) => process.exit(code ?? 1));
   for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => server.kill('SIGTERM'));
   (async () => {

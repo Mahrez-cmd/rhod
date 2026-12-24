@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Repeats live tests, to put numbers on how often Rhod is right.
-# Usage: bench/repeat.sh TEST [BATCHES]   5 batches of 10 rounds of test/live/TEST.sh: disk, group, whatif, fix or redis;
+# Usage: bench/repeat.sh TEST [BATCHES]   5 batches of 10 rounds of test/live/TEST.sh: disk, group, whatif, fix, redis or dragonfly;
 #                                         or of bench/times.ts: times
 #        bench/repeat.sh report           how often each check held, with a 95% confidence interval
 # Every check of every round is added to bench/results/rounds.jsonl, and so is how each batch ended, whether good or bad.
@@ -35,6 +35,6 @@ run() { # TEST BATCHES
 }
 case "${1:-}" in
   report) report ;;
-  disk | group | whatif | fix | redis | times) run "$1" "${2:-5}" ;;
+  disk | group | whatif | fix | redis | dragonfly | times) run "$1" "${2:-5}" ;;
   *) sed -n '3,6s/^# //p' "$0" >&2; exit 2 ;;
 esac
