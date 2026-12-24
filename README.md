@@ -423,15 +423,18 @@ What it can do that with, and what not:
 
 #### Did the copies answer as the real app did?
 
-    Compared with the recording, on 6 copies: 82 of 82 requests got the answer that the real app gave, 28 of them but for ids and times.
+    Compared with the recording, on 6 copies: 113 of 113 requests got the answer that the real app gave, 37 of them but for ids and times.
 
 The proxy keeps the app's answers too, and blame compares them with those of its copies, without being asked. When a request is missing in the recording, a counter
 in some later answer is one behind, and blame shows the first such answers:
 
-    warning: so this replay is not quite what happened. 2 got another answer than in the recording, on every copy. Something is missing in it, or two requests raced. The first:
-      request 12 {"request":"POST /add/12"}
-        real: 200 {"count":13}
-        copy: 200 {"count":12}
+    Compared with the recording, on 6 copies: 60 of 112 requests got the answer that the real app gave, 37 of them but for ids and times.
+    warning: so this replay is not quite what happened. 52 got another answer than in the recording, on every copy. Something is missing in it, or two requests raced. The first:
+      request 347890 {"request":"POST /api","body":["INCR","visits"]}
+        real: 200 {"result":268}
+        copy: 200 {"result":267}
+
+That is the same recording twice, the second time with one request, 347887, taken out of the file.
 
 - An id or a time is new in every replay, so it may differ, if it looks like one: a time of about then, a UUID, the id of a stream entry, or 16 letters and digits or more. An id
   has to stand for the same one from then on. Everything else has to be the same.
@@ -749,6 +752,19 @@ A hundred rounds of `test/live/verified.sh`, on Dragonfly as it is, each with a 
 | Copies started, and time, for the first two rows, in the last 50 rounds | median 189 and 54 s, at most 267 and 73 s |
 
 How many jobs it needs depends on how many already waited in the save: the trim leaves ten, so it takes an eleventh. Most rounds found ten or eleven.
+
+### Answers against the real app
+
+Fifty rounds of `test/live/answers.sh`, on Dragonfly as it is, with five ordinary clients at once, on mains power:
+
+| | |
+| - | - |
+| Answers of three copies between every two saves, the same as the real ones, but for ids | 47,212 of 47,212 |
+| With one counting request left out by chance, though never the last one, some answer was another | 450 of 450 |
+| `rhod blame` named the right request, with no wrong warning | 50 of 50 |
+
+Clients that sent as fast as they could, about 2,000 requests a second, gave no wrong warning either: one recording with eight of them adding to one counter, and one with five
+that each add their letter to one text, 21,464 requests together. These two are not in the raw results.
 
 ### Replays against the real machine
 

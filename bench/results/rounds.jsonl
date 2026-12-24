@@ -2695,3 +2695,213 @@
 {"at":"2026-12-24T21:40:42Z","test":"times","batch":5,"exit":0,"seconds":439,"mains":1,"code":"751c932"}
 {"at":"2026-12-24T22:19:19Z","test":"times","batch":1,"exit":0,"seconds":391,"mains":1,"code":"4cbbcd6"}
 {"at":"2026-12-24T22:25:52Z","test":"times","batch":2,"exit":0,"seconds":390,"mains":1,"code":"4cbbcd6"}
+{"at":"2026-12-24T22:40:37Z","test":"answers","what":"round 1, answers of true replays that were as recorded","got":"945 of 945","ok":true}
+{"at":"2026-12-24T22:40:37Z","test":"answers","what":"round 1, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T22:40:45Z","test":"answers","what":"round 1, the request","got":"297495","ok":true}
+{"at":"2026-12-24T22:40:45Z","test":"answers","what":"round 1, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T22:41:10Z","test":"answers","what":"round 2, answers of true replays that were as recorded","got":"986 of 986","ok":true}
+{"at":"2026-12-24T22:41:10Z","test":"answers","what":"round 2, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T22:41:20Z","test":"answers","what":"round 2, the request","got":"298311","ok":true}
+{"at":"2026-12-24T22:41:20Z","test":"answers","what":"round 2, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T22:41:45Z","test":"answers","what":"round 3, answers of true replays that were as recorded","got":"925 of 925","ok":true}
+{"at":"2026-12-24T22:41:45Z","test":"answers","what":"round 3, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T22:41:54Z","test":"answers","what":"round 3, the request","got":"299099","ok":true}
+{"at":"2026-12-24T22:41:54Z","test":"answers","what":"round 3, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T22:42:18Z","test":"answers","what":"round 4, answers of true replays that were as recorded","got":"922 of 922","ok":true}
+{"at":"2026-12-24T22:42:18Z","test":"answers","what":"round 4, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T22:42:25Z","test":"answers","what":"round 4, the request","got":"300292","ok":true}
+{"at":"2026-12-24T22:42:25Z","test":"answers","what":"round 4, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T22:42:50Z","test":"answers","what":"round 5, answers of true replays that were as recorded","got":"939 of 939","ok":true}
+{"at":"2026-12-24T22:42:50Z","test":"answers","what":"round 5, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T22:42:58Z","test":"answers","what":"round 5, the request","got":"301173","ok":true}
+{"at":"2026-12-24T22:42:58Z","test":"answers","what":"round 5, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T22:43:22Z","test":"answers","what":"round 6, answers of true replays that were as recorded","got":"1000 of 1000","ok":true}
+{"at":"2026-12-24T22:43:22Z","test":"answers","what":"round 6, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T22:43:31Z","test":"answers","what":"round 6, the request","got":"302178","ok":true}
+{"at":"2026-12-24T22:43:31Z","test":"answers","what":"round 6, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T22:43:56Z","test":"answers","what":"round 7, answers of true replays that were as recorded","got":"953 of 953","ok":true}
+{"at":"2026-12-24T22:43:56Z","test":"answers","what":"round 7, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T22:44:03Z","test":"answers","what":"round 7, the request","got":"303092","ok":true}
+{"at":"2026-12-24T22:44:03Z","test":"answers","what":"round 7, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T22:44:28Z","test":"answers","what":"round 8, answers of true replays that were as recorded","got":"927 of 927","ok":true}
+{"at":"2026-12-24T22:44:28Z","test":"answers","what":"round 8, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T22:44:35Z","test":"answers","what":"round 8, the request","got":"304113","ok":true}
+{"at":"2026-12-24T22:44:35Z","test":"answers","what":"round 8, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T22:45:00Z","test":"answers","what":"round 9, answers of true replays that were as recorded","got":"935 of 935","ok":true}
+{"at":"2026-12-24T22:45:00Z","test":"answers","what":"round 9, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T22:45:08Z","test":"answers","what":"round 9, the request","got":"305100","ok":true}
+{"at":"2026-12-24T22:45:08Z","test":"answers","what":"round 9, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T22:45:32Z","test":"answers","what":"round 10, answers of true replays that were as recorded","got":"948 of 948","ok":true}
+{"at":"2026-12-24T22:45:32Z","test":"answers","what":"round 10, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T22:45:40Z","test":"answers","what":"round 10, the request","got":"305739","ok":true}
+{"at":"2026-12-24T22:45:40Z","test":"answers","what":"round 10, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T22:45:40Z","test":"answers","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T22:45:41Z","test":"answers","batch":1,"exit":0,"seconds":328,"mains":1,"code":"ed75ffb"}
+{"at":"2026-12-24T22:46:08Z","test":"answers","what":"round 1, answers of true replays that were as recorded","got":"955 of 955","ok":true}
+{"at":"2026-12-24T22:46:09Z","test":"answers","what":"round 1, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T22:46:15Z","test":"answers","what":"round 1, the request","got":"306856","ok":true}
+{"at":"2026-12-24T22:46:15Z","test":"answers","what":"round 1, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T22:46:40Z","test":"answers","what":"round 2, answers of true replays that were as recorded","got":"929 of 929","ok":true}
+{"at":"2026-12-24T22:46:40Z","test":"answers","what":"round 2, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T22:46:47Z","test":"answers","what":"round 2, the request","got":"307772","ok":true}
+{"at":"2026-12-24T22:46:47Z","test":"answers","what":"round 2, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T22:47:12Z","test":"answers","what":"round 3, answers of true replays that were as recorded","got":"954 of 954","ok":true}
+{"at":"2026-12-24T22:47:12Z","test":"answers","what":"round 3, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T22:47:18Z","test":"answers","what":"round 3, the request","got":"308721","ok":true}
+{"at":"2026-12-24T22:47:18Z","test":"answers","what":"round 3, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T22:47:43Z","test":"answers","what":"round 4, answers of true replays that were as recorded","got":"929 of 929","ok":true}
+{"at":"2026-12-24T22:47:43Z","test":"answers","what":"round 4, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T22:47:53Z","test":"answers","what":"round 4, the request","got":"309534","ok":true}
+{"at":"2026-12-24T22:47:53Z","test":"answers","what":"round 4, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T22:48:17Z","test":"answers","what":"round 5, answers of true replays that were as recorded","got":"939 of 939","ok":true}
+{"at":"2026-12-24T22:48:17Z","test":"answers","what":"round 5, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T22:48:25Z","test":"answers","what":"round 5, the request","got":"310749","ok":true}
+{"at":"2026-12-24T22:48:26Z","test":"answers","what":"round 5, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T22:48:50Z","test":"answers","what":"round 6, answers of true replays that were as recorded","got":"952 of 952","ok":true}
+{"at":"2026-12-24T22:48:50Z","test":"answers","what":"round 6, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T22:48:59Z","test":"answers","what":"round 6, the request","got":"311611","ok":true}
+{"at":"2026-12-24T22:48:59Z","test":"answers","what":"round 6, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T22:49:22Z","test":"answers","what":"round 7, answers of true replays that were as recorded","got":"1012 of 1012","ok":true}
+{"at":"2026-12-24T22:49:22Z","test":"answers","what":"round 7, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T22:49:31Z","test":"answers","what":"round 7, the request","got":"312611","ok":true}
+{"at":"2026-12-24T22:49:31Z","test":"answers","what":"round 7, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T22:49:55Z","test":"answers","what":"round 8, answers of true replays that were as recorded","got":"934 of 934","ok":true}
+{"at":"2026-12-24T22:49:55Z","test":"answers","what":"round 8, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T22:50:03Z","test":"answers","what":"round 8, the request","got":"313588","ok":true}
+{"at":"2026-12-24T22:50:03Z","test":"answers","what":"round 8, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T22:50:28Z","test":"answers","what":"round 9, answers of true replays that were as recorded","got":"961 of 961","ok":true}
+{"at":"2026-12-24T22:50:28Z","test":"answers","what":"round 9, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T22:50:37Z","test":"answers","what":"round 9, the request","got":"314438","ok":true}
+{"at":"2026-12-24T22:50:37Z","test":"answers","what":"round 9, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T22:51:02Z","test":"answers","what":"round 10, answers of true replays that were as recorded","got":"943 of 943","ok":true}
+{"at":"2026-12-24T22:51:02Z","test":"answers","what":"round 10, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T22:51:11Z","test":"answers","what":"round 10, the request","got":"315220","ok":true}
+{"at":"2026-12-24T22:51:11Z","test":"answers","what":"round 10, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T22:51:11Z","test":"answers","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T22:51:12Z","test":"answers","batch":2,"exit":0,"seconds":328,"mains":1,"code":"ed75ffb"}
+{"at":"2026-12-24T22:51:39Z","test":"answers","what":"round 1, answers of true replays that were as recorded","got":"944 of 944","ok":true}
+{"at":"2026-12-24T22:51:39Z","test":"answers","what":"round 1, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T22:51:45Z","test":"answers","what":"round 1, the request","got":"316363","ok":true}
+{"at":"2026-12-24T22:51:45Z","test":"answers","what":"round 1, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T22:52:09Z","test":"answers","what":"round 2, answers of true replays that were as recorded","got":"917 of 917","ok":true}
+{"at":"2026-12-24T22:52:09Z","test":"answers","what":"round 2, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T22:52:16Z","test":"answers","what":"round 2, the request","got":"317289","ok":true}
+{"at":"2026-12-24T22:52:16Z","test":"answers","what":"round 2, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T22:52:40Z","test":"answers","what":"round 3, answers of true replays that were as recorded","got":"940 of 940","ok":true}
+{"at":"2026-12-24T22:52:40Z","test":"answers","what":"round 3, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T22:52:48Z","test":"answers","what":"round 3, the request","got":"318123","ok":true}
+{"at":"2026-12-24T22:52:48Z","test":"answers","what":"round 3, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T22:53:13Z","test":"answers","what":"round 4, answers of true replays that were as recorded","got":"898 of 898","ok":true}
+{"at":"2026-12-24T22:53:13Z","test":"answers","what":"round 4, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T22:53:23Z","test":"answers","what":"round 4, the request","got":"319000","ok":true}
+{"at":"2026-12-24T22:53:23Z","test":"answers","what":"round 4, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T22:53:48Z","test":"answers","what":"round 5, answers of true replays that were as recorded","got":"942 of 942","ok":true}
+{"at":"2026-12-24T22:53:48Z","test":"answers","what":"round 5, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T22:53:57Z","test":"answers","what":"round 5, the request","got":"320269","ok":true}
+{"at":"2026-12-24T22:53:57Z","test":"answers","what":"round 5, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T22:54:22Z","test":"answers","what":"round 6, answers of true replays that were as recorded","got":"1003 of 1003","ok":true}
+{"at":"2026-12-24T22:54:22Z","test":"answers","what":"round 6, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T22:54:32Z","test":"answers","what":"round 6, the request","got":"321275","ok":true}
+{"at":"2026-12-24T22:54:32Z","test":"answers","what":"round 6, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T22:54:57Z","test":"answers","what":"round 7, answers of true replays that were as recorded","got":"941 of 941","ok":true}
+{"at":"2026-12-24T22:54:57Z","test":"answers","what":"round 7, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T22:55:07Z","test":"answers","what":"round 7, the request","got":"322160","ok":true}
+{"at":"2026-12-24T22:55:07Z","test":"answers","what":"round 7, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T22:55:31Z","test":"answers","what":"round 8, answers of true replays that were as recorded","got":"915 of 915","ok":true}
+{"at":"2026-12-24T22:55:31Z","test":"answers","what":"round 8, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T22:55:39Z","test":"answers","what":"round 8, the request","got":"323041","ok":true}
+{"at":"2026-12-24T22:55:39Z","test":"answers","what":"round 8, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T22:56:04Z","test":"answers","what":"round 9, answers of true replays that were as recorded","got":"949 of 949","ok":true}
+{"at":"2026-12-24T22:56:04Z","test":"answers","what":"round 9, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T22:56:12Z","test":"answers","what":"round 9, the request","got":"323666","ok":true}
+{"at":"2026-12-24T22:56:12Z","test":"answers","what":"round 9, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T22:56:36Z","test":"answers","what":"round 10, answers of true replays that were as recorded","got":"915 of 915","ok":true}
+{"at":"2026-12-24T22:56:36Z","test":"answers","what":"round 10, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T22:56:44Z","test":"answers","what":"round 10, the request","got":"324737","ok":true}
+{"at":"2026-12-24T22:56:44Z","test":"answers","what":"round 10, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T22:56:44Z","test":"answers","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T22:56:45Z","test":"answers","batch":3,"exit":0,"seconds":330,"mains":1,"code":"ed75ffb"}
+{"at":"2026-12-24T22:57:13Z","test":"answers","what":"round 1, answers of true replays that were as recorded","got":"943 of 943","ok":true}
+{"at":"2026-12-24T22:57:13Z","test":"answers","what":"round 1, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T22:57:22Z","test":"answers","what":"round 1, the request","got":"325692","ok":true}
+{"at":"2026-12-24T22:57:22Z","test":"answers","what":"round 1, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T22:57:47Z","test":"answers","what":"round 2, answers of true replays that were as recorded","got":"930 of 930","ok":true}
+{"at":"2026-12-24T22:57:47Z","test":"answers","what":"round 2, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T22:57:54Z","test":"answers","what":"round 2, the request","got":"326795","ok":true}
+{"at":"2026-12-24T22:57:54Z","test":"answers","what":"round 2, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T22:58:18Z","test":"answers","what":"round 3, answers of true replays that were as recorded","got":"943 of 943","ok":true}
+{"at":"2026-12-24T22:58:18Z","test":"answers","what":"round 3, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T22:58:28Z","test":"answers","what":"round 3, the request","got":"327693","ok":true}
+{"at":"2026-12-24T22:58:28Z","test":"answers","what":"round 3, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T22:58:53Z","test":"answers","what":"round 4, answers of true replays that were as recorded","got":"955 of 955","ok":true}
+{"at":"2026-12-24T22:58:53Z","test":"answers","what":"round 4, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T22:59:00Z","test":"answers","what":"round 4, the request","got":"328681","ok":true}
+{"at":"2026-12-24T22:59:00Z","test":"answers","what":"round 4, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T22:59:25Z","test":"answers","what":"round 5, answers of true replays that were as recorded","got":"937 of 937","ok":true}
+{"at":"2026-12-24T22:59:25Z","test":"answers","what":"round 5, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T22:59:33Z","test":"answers","what":"round 5, the request","got":"329637","ok":true}
+{"at":"2026-12-24T22:59:33Z","test":"answers","what":"round 5, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T22:59:58Z","test":"answers","what":"round 6, answers of true replays that were as recorded","got":"957 of 957","ok":true}
+{"at":"2026-12-24T22:59:58Z","test":"answers","what":"round 6, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T23:00:09Z","test":"answers","what":"round 6, the request","got":"330318","ok":true}
+{"at":"2026-12-24T23:00:09Z","test":"answers","what":"round 6, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T23:00:34Z","test":"answers","what":"round 7, answers of true replays that were as recorded","got":"948 of 948","ok":true}
+{"at":"2026-12-24T23:00:34Z","test":"answers","what":"round 7, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T23:00:42Z","test":"answers","what":"round 7, the request","got":"331549","ok":true}
+{"at":"2026-12-24T23:00:42Z","test":"answers","what":"round 7, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T23:01:06Z","test":"answers","what":"round 8, answers of true replays that were as recorded","got":"948 of 948","ok":true}
+{"at":"2026-12-24T23:01:06Z","test":"answers","what":"round 8, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T23:01:14Z","test":"answers","what":"round 8, the request","got":"332292","ok":true}
+{"at":"2026-12-24T23:01:14Z","test":"answers","what":"round 8, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T23:01:39Z","test":"answers","what":"round 9, answers of true replays that were as recorded","got":"930 of 930","ok":true}
+{"at":"2026-12-24T23:01:39Z","test":"answers","what":"round 9, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T23:01:47Z","test":"answers","what":"round 9, the request","got":"333448","ok":true}
+{"at":"2026-12-24T23:01:47Z","test":"answers","what":"round 9, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T23:02:13Z","test":"answers","what":"round 10, answers of true replays that were as recorded","got":"951 of 951","ok":true}
+{"at":"2026-12-24T23:02:13Z","test":"answers","what":"round 10, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T23:02:22Z","test":"answers","what":"round 10, the request","got":"334430","ok":true}
+{"at":"2026-12-24T23:02:22Z","test":"answers","what":"round 10, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T23:02:22Z","test":"answers","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T23:02:23Z","test":"answers","batch":4,"exit":0,"seconds":336,"mains":1,"code":"ed75ffb"}
+{"at":"2026-12-24T23:02:49Z","test":"answers","what":"round 1, answers of true replays that were as recorded","got":"951 of 951","ok":true}
+{"at":"2026-12-24T23:02:49Z","test":"answers","what":"round 1, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T23:02:56Z","test":"answers","what":"round 1, the request","got":"335192","ok":true}
+{"at":"2026-12-24T23:02:56Z","test":"answers","what":"round 1, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T23:03:20Z","test":"answers","what":"round 2, answers of true replays that were as recorded","got":"971 of 971","ok":true}
+{"at":"2026-12-24T23:03:20Z","test":"answers","what":"round 2, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T23:03:29Z","test":"answers","what":"round 2, the request","got":"336211","ok":true}
+{"at":"2026-12-24T23:03:29Z","test":"answers","what":"round 2, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T23:03:53Z","test":"answers","what":"round 3, answers of true replays that were as recorded","got":"948 of 948","ok":true}
+{"at":"2026-12-24T23:03:53Z","test":"answers","what":"round 3, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T23:04:02Z","test":"answers","what":"round 3, the request","got":"336942","ok":true}
+{"at":"2026-12-24T23:04:02Z","test":"answers","what":"round 3, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T23:04:27Z","test":"answers","what":"round 4, answers of true replays that were as recorded","got":"939 of 939","ok":true}
+{"at":"2026-12-24T23:04:27Z","test":"answers","what":"round 4, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T23:04:35Z","test":"answers","what":"round 4, the request","got":"338213","ok":true}
+{"at":"2026-12-24T23:04:35Z","test":"answers","what":"round 4, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T23:05:00Z","test":"answers","what":"round 5, answers of true replays that were as recorded","got":"926 of 926","ok":true}
+{"at":"2026-12-24T23:05:00Z","test":"answers","what":"round 5, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T23:05:07Z","test":"answers","what":"round 5, the request","got":"339102","ok":true}
+{"at":"2026-12-24T23:05:07Z","test":"answers","what":"round 5, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T23:05:31Z","test":"answers","what":"round 6, answers of true replays that were as recorded","got":"943 of 943","ok":true}
+{"at":"2026-12-24T23:05:31Z","test":"answers","what":"round 6, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T23:05:40Z","test":"answers","what":"round 6, the request","got":"340077","ok":true}
+{"at":"2026-12-24T23:05:40Z","test":"answers","what":"round 6, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T23:06:05Z","test":"answers","what":"round 7, answers of true replays that were as recorded","got":"943 of 943","ok":true}
+{"at":"2026-12-24T23:06:05Z","test":"answers","what":"round 7, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T23:06:12Z","test":"answers","what":"round 7, the request","got":"340763","ok":true}
+{"at":"2026-12-24T23:06:12Z","test":"answers","what":"round 7, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T23:06:36Z","test":"answers","what":"round 8, answers of true replays that were as recorded","got":"923 of 923","ok":true}
+{"at":"2026-12-24T23:06:36Z","test":"answers","what":"round 8, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T23:06:43Z","test":"answers","what":"round 8, the request","got":"341916","ok":true}
+{"at":"2026-12-24T23:06:43Z","test":"answers","what":"round 8, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T23:07:08Z","test":"answers","what":"round 9, answers of true replays that were as recorded","got":"937 of 937","ok":true}
+{"at":"2026-12-24T23:07:08Z","test":"answers","what":"round 9, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T23:07:18Z","test":"answers","what":"round 9, the request","got":"342564","ok":true}
+{"at":"2026-12-24T23:07:18Z","test":"answers","what":"round 9, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T23:07:42Z","test":"answers","what":"round 10, answers of true replays that were as recorded","got":"937 of 937","ok":true}
+{"at":"2026-12-24T23:07:42Z","test":"answers","what":"round 10, noticed that a counting request was left out","got":"9 of 9","ok":true}
+{"at":"2026-12-24T23:07:52Z","test":"answers","what":"round 10, the request","got":"343863","ok":true}
+{"at":"2026-12-24T23:07:52Z","test":"answers","what":"round 10, blame about the answers","got":"all, no warning","ok":true}
+{"at":"2026-12-24T23:07:52Z","test":"answers","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T23:07:53Z","test":"answers","batch":5,"exit":0,"seconds":328,"mains":1,"code":"ed75ffb"}

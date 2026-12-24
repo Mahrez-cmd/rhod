@@ -111,7 +111,7 @@ export function compare(requests: LoggedRequest[], replays: Said[][]): Compared 
     // Where copies do not agree with each other, the app says something new each time, such as how long it took.
     const steady = others.length === each.length && each.every((e) => like(each[0].said, e.said, new Names()) !== 'other');
     if (!steady) { result.unsteady++; return; }
-    const text = (s: NonNullable<Said>) => `${s.status} ${'text' in s.kept ? s.kept.text : ''}`;
+    const text = (s: NonNullable<Said>) => `${s.status} ${'text' in s.kept ? s.kept.text.trim() : ''}`;
     result.other.push({ request: r, ...around(text(mine), text(others[0].said)) });
   });
   return result;
