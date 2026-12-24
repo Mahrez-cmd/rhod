@@ -1,0 +1,10 @@
+{"round":1,"bug":91,"blamed":91,"noFix":"broken","restart":"broken","redis-server 7.2.9":"holds"}
+{"round":2,"bug":138,"blamed":138,"noFix":"broken","restart":"broken","redis-server 7.2.9":"holds"}
+{"round":3,"bug":128,"blamed":128,"noFix":"broken","restart":"holds","redis-server 7.2.9":"holds"}
+{"round":4,"bug":140,"blamed":140,"noFix":"broken","restart":"broken","redis-server 7.2.9":"holds"}
+{"round":5,"bug":159,"blamed":159,"noFix":"broken","restart":"broken","redis-server 7.2.9":"holds"}
+{"round":6,"bug":152,"blamed":152,"noFix":"broken","restart":"broken","redis-server 7.2.9":"holds"}
+{"round":7,"bug":123,"blamed":123,"noFix":"broken","restart":"broken","redis-server 7.2.9":"holds"}
+{"round":8,"bug":107,"blamed":107,"noFix":"broken","restart":"broken","redis-server 7.2.9":"holds"}
+{"round":9,"bug":122,"blamed":122,"noFix":"broken","restart":"broken","redis-server 7.2.9":"holds"}
+{"round":10,"bug":154,"blamed":154,"noFix":"broken","restart":"broken","redis-server 7.2.9":"holds"}

@@ -5,7 +5,18 @@ few seconds, memory and disk together, so that you can go back to the moment bef
 
     ./setup.sh && ./demo.sh        # 3 to 5 minutes; ./demo.sh 600 is a short one
 
-Built from 21 to 23 December 2026, during the Virtax hackathon, by [Mahrez](#team).
+Everything here was built during the Virtax hackathon (21 December 2026 to 2 January 2027), by [Mahrez](#team).
+
+![The page of rewind: a recording as a row of dots, and the search narrowing down to two saves](docs/timeline.png)
+
+| It can | Measured |
+| - | - |
+| [Record](#rewind-record) a running machine, memory included | the app stands still for 0.03 s per save, median of 120 |
+| Find [when](#rewind-bisect) it broke and [which request](#rewind-blame) did it | the right request in 20 of 20 hunts, about 3 s each |
+| Do that for [a bug of Redis itself](#a-real-bug-in-redis) | the right command in 10 of 10 |
+| Record [several machines at one moment](#several-machines) | the right request in 10 of 10, for a bug that only two together show |
+| Try [your fixes](#rewind-fix-apply) on copies | told those that work from those that don't in 10 of 10 rounds |
+| Ask [what if](#rewind-whatif) a machine crashed, froze or ran full | the same answers in 5 of 5 rounds |
 
 ## The story
 
@@ -80,6 +91,8 @@ Virtax can take a point of a running machine and start another machine from it. 
 - the exact request, by replaying what was really sent from the last healthy moment on;
 - copies that are safe to poke at: cut off from the original, each other and the internet from their start,
   with an identity of their own;
+- saves of several machines at one moment, and copies in which they find each other again;
+- fixes and ordinary faults tried on copies of the real state, before anything touches the real machine;
 - a page that shows the recording and how the search narrowed down.
 
 ## Setup
@@ -87,7 +100,7 @@ Virtax can take a point of a running machine and start another machine from it. 
 You need:
 
 - Linux on x86-64, with `curl`, `jq`, `tar` and `xz`
-- a Virtax 0.1.18 cluster, with `vx` in `~/.local/bin` or on the `PATH`
+- a Virtax 0.1.19 cluster, with `vx` in `~/.local/bin` or on the `PATH`
 - 2.5 GB of memory free on the worker, for tinybank, a copy of it and 0.5 GB to spare, and up to 45 GB of its
   pool for the full demo
 - Node 22.18 or later; `setup.sh` gets it if it is missing
@@ -404,6 +417,21 @@ tinybank has to be fresh, because numbering starts at 1. Run `npm run app:reset`
 
 Balances are written to `/data/ledger.json` after every change. A restart begins with new accounts.
 
+### A real bug, in Redis
+
+    scripts/redis-queue.sh start            # Redis 7.2.8 in a machine of its own, without internet
+    test/live/redis.sh 1                    # or the whole hunt at once, with a new machine; about 25 s
+
+tinybank's bug is planted. This one is not: [redis/redis#13957](https://github.com/redis/redis/issues/13957), in Redis 7.2.8 and
+[fixed](https://github.com/redis/redis/pull/13958) in 7.2.9. A Redis stream can serve as a queue of jobs, and Redis reports its lag:
+how many jobs the workers still have to read. When jobs are trimmed before the workers got to them, the next read leaves that number
+wrong, and it stays wrong. No job is lost; it is the count that lies, to whatever watches it.
+
+Redis runs from its official image, unchanged. `demo/redis-queue.js` stands in front of it, because rewind needs requests with a number: each one is
+a Redis command, such as `{"seq":7,"command":["XADD","jobs","7-0","job","7"]}`, and `/verify` compares the lag with the jobs that are
+there. `demo/redis-load.ts` sends ordinary traffic, in which the worker falls behind once. See [the results](#the-bug-in-redis).
+`scripts/redis-queue.sh remove --all` removes the machine and the two disks it was prepared on.
+
 ## Tests
 
     npm test             # no cluster needed; also runs on GitHub with every push
@@ -459,6 +487,24 @@ to bisect. These come from one run of `npm run test:live` just before, most like
 | Save on an error | asked for 0.2 s after the bad transfer was sent, with `/verify` asked 5 times a second |
 | Blame, 5 rounds with the bug at a random seq | right 5 times of 5; 1 to 2 s to replay up to 128 requests |
 | 2 minutes of recording under load | 24 saves, 1,604 health checks, none failed, slowest 0.09 s |
+
+### The bug in Redis
+
+Ten rounds of `test/live/redis.sh 10`, each with a new machine of 512 MB and the worker falling behind at a random moment:
+
+| | |
+| - | - |
+| `rewind blame` | named the read after which the count is wrong, 10 of 10 |
+| Replay with no fix | broken at that same command, 10 of 10 |
+| `restart` | broken there too, 9 of 10; see below |
+| `file=`, the `redis-server` of 7.2.9 in place of 7.2.8 | holds, 10 of 10 |
+
+It names the read, where the count goes wrong, and not the trim just before it, which made that possible. `rewind fix` took the new release from
+Redis's own image, so this is the upgrade, tried on a copy of the machine that needs it.
+
+In one round the restart seemed to help. Redis does not write its count of reads to disk, so a restart clears it, and the next read sets
+it again. In that round the save fell in the 0.25 s in which the worker had stopped reading, so nothing set it before the bad read. That
+hides the bug until the worker falls behind again; it does not fix it. The rounds are in [bench/results/redis.jsonl](bench/results/redis.jsonl).
 
 ### Two machines at one moment
 
@@ -598,11 +644,16 @@ normal network are only delayed.
 
 - It needs a health check that tells right from wrong, and a machine that stays broken once it broke. A bug
   that comes and goes, or that `/verify` does not see, is not found.
+- It is not a deterministic replay. rewind sends the same requests in the same order to the same memory, but the clock, the
+  scheduling of threads and random numbers are new each time.
+- A bug that needs two requests at the same moment, or the time of day, may not show up in the replay.
+- `rewind fix` tests fixes that you bring. It does not think of any.
+- `rewind blame` names the request after which the health check fails. What made that possible may have come earlier.
 - `rewind blame` needs a log like that of `demo/load.ts`: requests with a number, sent one at a time as POST
   with a JSON body. The app has to ignore a number it has already applied. `rewind record --proxy` does not write such a log.
-- A bug that needs two requests at the same moment, or the time of day, may not show up in the replay.
 - The app stands still for a moment at every save; see [Results](#results). That may be too much for some.
-- It has only been tried with tinybank, whole and split in two, on one worker, with machines of 256 MB to 1 GB.
+- It has only been tried with tinybank, whole and split in two, and with Redis behind a small server, on one worker, with
+  machines of 256 MB to 1 GB. Another app needs such a server too, unless its requests have numbers.
 - A copy cannot reach a machine that was not recorded with it, or any service outside.
 - Storage limits how far back you can go, and how long you can record at all before the machine has to be made anew: see
   [Storage](#storage).
@@ -613,7 +664,8 @@ normal network are only delayed.
     demo.sh      the whole story in one command
     bin/         the rewind command
     src/         recorder, proxy, copies, bisect, blame, timeline, page, Virtax client
-    demo/        tinybank, the same on two machines, and the load generator
+    demo/        tinybank, the same on two machines, the queue in Redis, and their load generators
+    docs/        the picture above, and drafts of issues for Virtax
     helper/      the program inside the machine
     scripts/     create, reset and remove the machines of the demo
     test/        unit tests; test/live needs a cluster
