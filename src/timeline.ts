@@ -6,6 +6,9 @@ export type Save = {
   point: string | null;   // virtax's id; null when the save was refused and no point exists
   name: string;           // rw-<machine>-<askedAt>
   machine: string;        // id of the machine it was taken of
+  others?: { machine: string; point: string }[]; // the machines saved at the same moment, when it records several
+  spreadMs?: number;      // and then: from asking for the first capture until the last was made
+  heldMs?: number;        // and from asking for the first pause until the last ran again
   askedAt: number;        // ms, laptop clock, just before asking for the save
   readyAt: number | null; // ms, laptop clock; null when it failed, or was ready while rewind was not running
   status: 'ready' | 'failed';
@@ -17,6 +20,9 @@ export type Save = {
 export type Found = { path?: string; port?: number; diskOnly?: boolean; good?: string; bad?: string; checks?: { point: string; healthy: boolean }[] };
 /** What the last blame named, and the two saves it looked between. */
 export type Blamed = { good: string; bad: string; request: { seq: number; sentAt: number; body: unknown } | null };
+
+/** Every point of a save. */
+export const pointsOf = (s: Save): string[] => [s.point!, ...(s.others ?? []).map((o) => o.point)];
 
 export const foundFile = (timeline: string) => join(dirname(timeline), 'bisect.json');
 export const blameFile = (timeline: string) => join(dirname(timeline), 'blame.json');

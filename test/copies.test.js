@@ -122,6 +122,27 @@ test('--disk-only boots a machine like the original, without the memory of the s
   assert.deepEqual(read('disks.json').length, 1); // only that of the first copy
 });
 
+test('a save of several machines opens and closes as one copy, on one network', () => {
+  const saves = read('timeline.json');
+  saves[0].others = [{ machine: 'mch_2', point: 'pnt_1b' }];
+  fs.writeFileSync(env.REWIND_TIMELINE, JSON.stringify(saves));
+  let r = rewind(['open', '--index', '1', '--freeze']);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /^rw-copy-1  /);
+  const opened = read('machines.json').slice(2), after = (m, o) => m.args[m.args.indexOf(o) + 1];
+  assert.deepEqual(opened.map((m) => [m.name, after(m, '--point'), m.phase]), [['rw-copy-1-2', 'pnt_1b', 'paused'], ['rw-copy-1', 'pnt_1', 'paused']]);
+  assert.equal(after(opened[0], '--net'), after(opened[1], '--net'));
+  assert.equal(read('networks.json').length, 1);
+  assert.equal(rewind(['resume', 'rw-copy-1']).status, 0);
+  assert.deepEqual(read('machines.json').slice(2).map((m) => m.phase), ['running', 'running']);
+  assert.match(rewind(['open', '--index', '2']).stdout, /^rw-copy-2  /);
+  assert.equal(rewind(['close', 'rw-copy-1']).stdout, 'closed rw-copy-1\n');
+  assert.deepEqual(names(), ['bank', 'web-1', 'rw-copy-2']);
+  assert.equal(rewind(['open', '--index', '1'], { FAKE_IN_USE: '7e9' }).status, 1); // room for one of the two only
+  assert.equal(rewind(['close', '--all']).stdout, 'closed rw-copy-2\n');
+  assert.deepEqual([read('networks.json'), read('disks.json')], [[], []]);
+});
+
 test('what the helper could not do is done from outside', () => {
   const calls = () => { const f = path.join(dir, 'calls'), text = fs.readFileSync(f, 'utf8'); fs.rmSync(f); return text; };
   let r = rewind(['open', '--index', '1', '--freeze'], { FAKE_HELPER: '{"frozen":false,"problem":"no app"}' });

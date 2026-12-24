@@ -15,7 +15,7 @@
   "scripts": {
     "test": "node --test",
     "test:helper": "cd helper && go vet . && go test .",
-    "test:live": "test/live/app.sh && test/live/load.sh && test/live/record.sh && test/live/errors.sh && test/live/open.sh && test/live/disk.sh && test/live/bisect.sh && test/live/blame.sh",
+    "test:live": "test/live/app.sh && test/live/load.sh && test/live/record.sh && test/live/errors.sh && test/live/open.sh && test/live/disk.sh && test/live/bisect.sh && test/live/blame.sh && test/live/group.sh",
     "demo": "./demo.sh",
     "app:start": "scripts/start-app.sh",
     "app:reset": "scripts/reset-app.sh",

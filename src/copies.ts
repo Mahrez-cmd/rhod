@@ -1,7 +1,7 @@
 // Copies: live machines started from a save.
 import { setTimeout as sleep } from 'node:timers/promises';
 import { hold } from './lock.ts';
-import type { Save } from './timeline.ts';
+import { pointsOf, type Save } from './timeline.ts';
 import { callService, MISSING, NOT_NOW, vx, vxEnv, VxError, worker } from './vx.ts';
 
 const LABEL = 'rewind=copy'; // marks the machines, disks and networks made here
@@ -72,18 +72,18 @@ async function findCopy(nameOrId: string): Promise<any> {
   return found;
 }
 
-/** Starts a copy. When it fails, or `stop` aborts before it is ready, nothing of it is left.
+/** Starts a copy: of every machine of the save, on networks of their own. When it fails, or `stop` aborts before it is ready, nothing of it is left.
  *  `diskOnly`: boots a new machine from the save's disks and leaves its memory out, to compare. */
 export async function open(save: Save, freeze: boolean, stop?: AbortSignal, diskOnly = false): Promise<Copy> {
   const started = performance.now();
   const goOn = () => { if (stop?.aborted) throw new Error('stopped'); };
-  const point = await vx(['point', 'get', save.point!]);
-  await checkMemory(point.shape.memory);
+  const points = await getPoints(save);
+  await checkMemory(memoryOf(points));
   const { name, letGo } = await nextName();
 
   const disks: string[] = [], networks = new Map<string, string>(); // networks: the original's, and the copy's in its place
-  try {
-    const args = [...(diskOnly ? sizeOf(point) : ['--point', save.point!]), '--name', name, '--label', LABEL];
+  const start = async (point: any, name: string): Promise<string> => {
+    const args = [...(diskOnly ? sizeOf(point) : ['--point', point.id]), '--name', name, '--label', LABEL];
     let boot = '';
     for (const { name: device, disk } of point.disks) {
       goOn();
@@ -97,8 +97,9 @@ export async function open(save: Save, freeze: boolean, stop?: AbortSignal, disk
     // A copy must not reach anything real: it gets networks of its own, with nothing let out.
     for (const d of point.shape.devices) {
       if (d.kind !== 'net') continue;
-      if (!networks.has(d.network)) networks.set(d.network, (await vx(['network', 'create', '--name', name, '--label', LABEL])).id);
+      if (!networks.has(d.network)) networks.set(d.network, (await vx(['network', 'create', '--name', firstOf(name), '--label', LABEL])).id);
       args.push('--net', `${d.name}=${networks.get(d.network)}`, '--egress', `${d.name}=none`);
+      for (const known of d.names ?? []) args.push('--known-as', `${d.name}=${known}`);
     }
     goOn();
     const { id } = await vx(['machine', 'create', boot, ...args, '--wait', ...(diskOnly ? ['--', ...point.inside.args] : [])], 60_000);
@@ -111,6 +112,12 @@ export async function open(save: Save, freeze: boolean, stop?: AbortSignal, disk
     // Pauses the whole machine. SIGSTOP over exec would not do: Linux ignores it for
     // process 1, which is what the app is, when it comes from beside it.
     if (freeze && !done.frozen) await vx(['machine', 'pause', id, '--wait']);
+    return id;
+  };
+  try {
+    // The one that is asked comes last: what it needs is there by then.
+    for (let i = points.length - 1; i > 0; i--) await start(points[i], `${name}-${i + 1}`);
+    const id = await start(points[0], name);
     const startedInMs = Math.round(performance.now() - started);
 
     const { shape } = await vx(['machine', 'get', id]);
@@ -152,28 +159,33 @@ async function claim(id: string, freeze: boolean): Promise<{ renamed: boolean; f
 }
 
 export async function resume(nameOrId: string): Promise<string> {
-  const { id, name } = await findCopy(nameOrId);
+  const { name } = await findCopy(nameOrId);
+  for (const m of (await copies()).filter((m) => partOf(m.name, firstOf(name)))) await resumeOne(m.id);
+  return firstOf(name);
+}
+
+async function resumeOne(id: string) {
   const machine = await vx(['machine', 'get', id]);
   // Resuming a machine that runs already is refused; a copy without --freeze runs from the start.
   if (machine.phase === 'paused') await vx(['machine', 'resume', id, '--wait']);
   if (hasHelper(machine)) await callService(id, HELPER, '/rewind.Helper/Resume');
-  return name;
 }
 
 /** Stops and removes one copy, or all of them, with their disks and networks. Returns the names. */
 export async function close(nameOrId: string | null): Promise<string[]> {
   if (nameOrId !== null) {
-    const { id, name } = await findCopy(nameOrId);
-    await remove(id, name);
+    const name = firstOf((await findCopy(nameOrId)).name);
+    await removeCopy(name);
     return [name];
   }
   const found = await copies();
   // One that cannot be removed must not keep the others.
-  await each(found, (m) => remove(m.id, m.name));
+  const names = [...new Set(found.map((m) => firstOf(m.name)))];
+  await each(names, removeCopy);
   // And what a crash left behind.
   await each(await labelled('disk'), (d) => removeDisk(d.id));
   await each(await labelled('network'), (n) => removeNetwork(n.id));
-  return found.map((m) => m.name);
+  return names;
 }
 
 /** Does all of them, and only then fails if one did. */
@@ -185,12 +197,20 @@ async function each<T>(items: T[], work: (item: T) => Promise<unknown>) {
 
 const unlessMissing = (e: unknown) => { if (!(e instanceof VxError && e.code === MISSING)) throw e; };
 
-async function remove(id: string, name: string) {
+// A copy of several machines is rw-copy-1, rw-copy-1-2 and so on.
+const firstOf = (name: string) => name.split('-').slice(0, 3).join('-');
+const partOf = (name: string, first: string) => name === first || name.startsWith(`${first}-`);
+
+async function removeCopy(name: string) {
+  await each((await copies()).filter((m) => partOf(m.name, name)), (m) => remove(m.id));
+  await each((await labelled('network')).filter((n) => n.name === name), (n) => removeNetwork(n.id));
+}
+
+async function remove(id: string) {
   // --force: a paused machine cannot shut down by itself, and nothing in a copy is kept.
   // It may be gone already, when the page or another rewind closed it.
   await vx(['machine', 'stop', id, '--force', '--wait'], 60_000).catch(unlessMissing);
   await vx(['machine', 'remove', id, '--disks', 'all']).catch(unlessMissing);
-  await each((await labelled('network')).filter((n) => n.name === name), (n) => removeNetwork(n.id));
 }
 
 const removeDisk = (id: string) => vx(['disk', 'remove', id]).catch(unlessMissing);
@@ -209,14 +229,16 @@ async function removeNetwork(id: string) {
 /** Clean up after a failed open. */
 async function discard(name: string, disks: string[], networks: string[]) {
   try {
-    const half = (await copies()).find((m) => m.name === name);
     await each([
-      ...(half ? [() => remove(half.id, name)] : []),
+      () => removeCopy(name),
       ...disks.map((d) => () => removeDisk(d)),
       ...networks.map((n) => () => removeNetwork(n)),
     ], (step) => step());
   } catch (e) { console.error(`could not clean up ${name}, try rewind close --all: ${(e as Error).message}`); }
 }
+
+const getPoints = (save: Save): Promise<any[]> => Promise.all(pointsOf(save).map((p) => vx(['point', 'get', p])));
+const memoryOf = (points: any[]): number => points.reduce((sum, p) => sum + p.shape.memory, 0);
 
 async function freeMemory(): Promise<number> {
   const { memoryTotal, memoryInUse } = await worker();
@@ -227,8 +249,8 @@ async function freeMemory(): Promise<number> {
  *  than one: opening that one explains what is wrong. */
 export async function copiesThatFit(save: Save, wanted: number): Promise<number> {
   if (wanted === 1) return 1;
-  const [{ shape }, free] = await Promise.all([vx(['point', 'get', save.point!]), freeMemory()]);
-  return Math.max(1, Math.min(wanted, Math.floor((free - SPARE) / shape.memory)));
+  const [points, free] = await Promise.all([getPoints(save), freeMemory()]);
+  return Math.max(1, Math.min(wanted, Math.floor((free - SPARE) / memoryOf(points))));
 }
 
 async function checkMemory(needed: number) {

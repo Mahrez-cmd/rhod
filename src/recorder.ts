@@ -5,41 +5,49 @@ import { dirname, join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { hold } from './lock.ts';
 import { startProxy } from './proxy.ts';
-import { readTimeline, writeTimeline, type Save } from './timeline.ts';
+import { pointsOf, readTimeline, writeTimeline, type Save } from './timeline.ts';
 import { findMachine, machineAddress, MISSING, NOT_NOW, poolRoom, vx, VxError } from './vx.ts';
 
 const LABEL = 'rewind=record'; // marks the points that this recorder made
 const ERRORS_KEPT = 3; // error saves that outlive --keep, each with the save before it
 const READY_LIMIT = Number(process.env.REWIND_READY_LIMIT_MS ?? 30_000);
 
-export type RecordOptions = { machine: string; everyMs: number; keep: number; file: string; stop: AbortSignal; proxy?: { listen: number; port: number } };
+export type RecordOptions = { machines: string[]; // the first is the one that is asked for its health
+  everyMs: number; keep: number; file: string; stop: AbortSignal; proxy?: { listen: number; port: number } };
 
 const say = (text: string) => console.log(`${new Date().toLocaleTimeString('en-GB')}  ${text}`);
 
-export async function record({ machine, everyMs, keep, file, stop, proxy }: RecordOptions) {
-  const { id, phase } = await findMachine(machine);
-  if (phase === 'stopped' || phase === 'hibernated') throw new Error(`${machine} is ${phase}, so there is nothing to save; start it first`);
+export async function record({ machines, everyMs, keep, file, stop, proxy }: RecordOptions) {
+  const machine = machines[0], ids: string[] = [];
+  for (const name of machines) {
+    const { id, phase } = await findMachine(name);
+    if (phase === 'stopped' || phase === 'hibernated') throw new Error(`${name} is ${phase}, so there is nothing to save; start it first`);
+    // Each save of several ends with resuming them. A recorder that was killed may have left one like this.
+    if (phase === 'paused' && machines.length > 1) throw new Error(`${name} is paused; let it run first: vx machine resume ${id}`);
+    if (ids.includes(id)) throw new Error(`${name} is given twice`);
+    ids.push(id);
+  }
   const unlock = await lock(join(dirname(file), 'recorder.pid'));
   let stopProxy: Awaited<ReturnType<typeof startProxy>> | undefined;
   try {
     const prefix = `rw-${machine}-`;
-    let saves = await reconcile(readTimeline(file), id);
+    let saves = await reconcile(readTimeline(file), ids);
     const store = () => writeTimeline(file, saves);
     store();
-    await warnIfTooBig(id, keep + (proxy ? 2 * ERRORS_KEPT : 0), saves.length);
-    say(`saving ${machine} every ${everyMs / 1000} s, keeping ${keep}; Ctrl-C to stop`);
+    await warnIfTooBig(ids, keep + (proxy ? 2 * ERRORS_KEPT : 0), saves.length);
+    say(`saving ${machines.join(' and ')} every ${everyMs / 1000} s, keeping ${keep}; Ctrl-C to stop`);
 
     const began = Date.now();
     let last: Promise<unknown> = Promise.resolve();
     const add = (error?: string): Promise<Save> => {
       const mine = last.then(async () => { // one at a time, so the timeline stays in order
-        const save = await take(id, prefix);
+        const save = await take(ids, prefix);
         if (error) save.error = error;
         saves.push(save);
         store(); // before any removal: the file never misses a save that exists
         if (save.status === 'ready') {
           saves = await prune(saves, keep, began, store);
-          say(`saved ${save.name}, ready in ${save.readyAt! - save.askedAt} ms; ${saves.filter((s) => s.status === 'ready').length} kept${error ? `; because of ${error}` : ''}`);
+          say(`saved ${save.name}, ready in ${save.readyAt! - save.askedAt} ms; ${saves.filter((s) => s.status === 'ready').length} kept${save.others ? `; ${ids.length} machines captured within ${save.spreadMs} ms, held for ${save.heldMs} ms` : ''}${error ? `; because of ${error}` : ''}`);
         }
         return save;
       });
@@ -48,14 +56,14 @@ export async function record({ machine, everyMs, keep, file, stop, proxy }: Reco
     };
     if (proxy) {
       const onAnswer = saveOnError(add, everyMs, stop);
-      stopProxy = await startProxy({ listen: proxy.listen, host: await machineAddress(id), port: proxy.port, onAnswer });
+      stopProxy = await startProxy({ listen: proxy.listen, host: await machineAddress(ids[0]), port: proxy.port, onAnswer });
       say(`send requests to http://127.0.0.1:${proxy.listen} to have errors saved too`);
     }
 
     let next = performance.now();
     while (!stop.aborted) {
       await add();
-      if (await tooFull(id)) break;
+      if (await tooFull(ids)) break;
       next += everyMs;
       // After a slow save, wait for the next regular moment; no burst to catch up.
       while (next < performance.now()) next += everyMs;
@@ -84,28 +92,67 @@ function saveOnError(add: (error: string) => Promise<Save>, gapMs: number, stop:
   };
 }
 
-async function take(id: string, prefix: string): Promise<Save> {
+/** Asks for a point of each machine. Several are all paused first, and go on only when each has its point: nothing
+ *  that one sent after its own point can be in another's, so together the points are one moment. */
+async function capture(ids: string[], name: string): Promise<Pick<Save, 'point' | 'others' | 'spreadMs' | 'heldMs'>> {
+  const point = async (id: string): Promise<string> => (await vx(['machine', 'capture', id, '--name', name, '--label', LABEL])).id;
+  if (ids.length === 1) return { point: await point(ids[0]) };
+  const began = performance.now();
+  let points: string[], spreadMs: number;
+  try {
+    await all(ids, (id) => vx(['machine', 'pause', id, '--wait']));
+    const asked = performance.now();
+    points = await all(ids, point);
+    spreadMs = Math.round(performance.now() - asked);
+  } finally { await all(ids, goOn); }
+  return { point: points[0], others: ids.slice(1).map((machine, i) => ({ machine, point: points[i + 1] })), spreadMs, heldMs: Math.round(performance.now() - began) };
+}
+
+/** At once, and done with every one of them before it fails. */
+async function all<T>(ids: string[], work: (id: string) => Promise<T>): Promise<T[]> {
+  const done = await Promise.allSettled(ids.map(work));
+  const failed = done.find((d) => d.status === 'rejected');
+  if (failed) throw failed.reason;
+  return done.map((d) => (d as PromiseFulfilledResult<T>).value);
+}
+
+/** Resumes a machine that this recorder paused, or may have. */
+async function goOn(id: string) {
+  for (let tries = 1; ; tries++) {
+    try { return await vx(['machine', 'resume', id, '--wait']); } catch (e) {
+      const phase = await vx(['machine', 'get', id]).then((m) => m.phase, () => 'paused');
+      if (phase !== 'paused') return;
+      if (tries === 5) { say(`could not resume ${id}, so it stands still; try: vx machine resume ${id}`); throw e; }
+    }
+    await sleep(200);
+  }
+}
+
+async function take(ids: string[], prefix: string): Promise<Save> {
+  const id = ids[0];
   const ask = async (): Promise<Save> => {
     const askedAt = Date.now();
     const save: Save = { point: null, name: prefix + askedAt, machine: id, askedAt, readyAt: null, status: 'failed' };
     try {
-      save.point = (await vx(['machine', 'capture', id, '--name', save.name, '--label', LABEL])).id;
+      Object.assign(save, await capture(ids, save.name));
     } catch (e) {
-      if (e instanceof VxError && e.code === NOT_NOW) throw e;
-      say(`save failed: ${(e as Error).message}`);
-      // No clear answer: the point may exist all the same.
+      const notNow = e instanceof VxError && e.code === NOT_NOW;
+      if (notNow && ids.length === 1) throw e;
+      if (!notNow) say(`save failed: ${(e as Error).message}`);
+      // No clear answer, or not from all of them: a point may exist all the same.
       const made = await vx(['point', 'list', '--name', save.name, '--label', LABEL]).catch(() => null);
       save.point = made?.points[0]?.id ?? null;
-      if (save.point) await removePoint(save.point);
+      for (const p of made?.points ?? []) await removePoint(p.id);
+      if (notNow) throw e;
       return save;
     }
     try {
-      await vx(['point', 'wait', save.point!], READY_LIMIT);
+      await Promise.all(pointsOf(save).map((p) => vx(['point', 'wait', p], READY_LIMIT)));
       save.readyAt = Date.now();
       save.status = 'ready';
     } catch (e) {
       say(`save never became ready, removing it: ${(e as Error).message}`);
-      await removePoint(save.point!);
+      await removeAll(save);
     }
     return save;
   };
@@ -128,6 +175,12 @@ async function removePoint(point: string): Promise<boolean> {
   }
 }
 
+async function removeAll(save: Save): Promise<boolean> {
+  let gone = true;
+  for (const p of pointsOf(save)) gone = await removePoint(p) && gone;
+  return gone;
+}
+
 /** Remove the oldest ready saves beyond `keep`, except the last few error saves since `began` and
  *  the save before each. Older error saves are of another recording, and would confuse a search.
  *  Also forget failed saves from before the `keep` newest. */
@@ -136,7 +189,7 @@ async function prune(saves: Save[], keep: number, began: number, store: () => vo
   const spared = new Set(ready.filter((s) => s.error && s.askedAt >= began).slice(-ERRORS_KEPT).flatMap((s) => [s, ready[ready.indexOf(s) - 1]]));
   const extra = ready.slice(0, -keep).filter((s) => !spared.has(s));
   for (const s of extra) {
-    if (!await removePoint(s.point!)) continue; // stays listed, so the next round tries again
+    if (!await removeAll(s)) continue; // stays listed, so the next round tries again
     saves.splice(saves.indexOf(s), 1);
     store();
   }
@@ -150,28 +203,38 @@ async function prune(saves: Save[], keep: number, began: number, store: () => vo
 
 /** Make the timeline agree with virtax after a crash: drop saves whose point is
  *  gone, and take in points this recorder made but did not get to write down. The timeline
- *  is of one machine: saves of another are left out, and come back when that one is recorded. */
-async function reconcile(saves: Save[], id: string): Promise<Save[]> {
+ *  is of one machine, or of the same few: saves of others are left out, and come back when those are recorded. */
+async function reconcile(saves: Save[], [id, ...others]: string[]): Promise<Save[]> {
   const askedAt = (p: any) => Number(/^rw-.+-(\d+)$/.exec(p.name)?.[1]);
   const all = (await vx(['point', 'list', '--label', LABEL])).points.filter(askedAt);
-  const ours = all.filter((p: any) => p.of === id);
-  if (all.length > ours.length) say(`saves of other machines left alone: ${all.length - ours.length}; to see them: vx point list --label ${LABEL}`);
-  const alive = new Set(ours.map((p: any) => p.id));
-  const kept = saves.filter((s) => s.machine === id && (s.status === 'failed' || alive.has(s.point)));
+  const together = (p: any) => all.filter((q: any) => q.name === p.name && q.of !== id);
+  const same = (machines: string[]) => machines.length === others.length && others.every((o) => machines.includes(o));
+  const ours = all.filter((p: any) => p.of === id && same(together(p).map((q: any) => q.of)));
+  const alone = all.length - ours.length * (1 + others.length);
+  if (alone) say(`saves of other machines left alone: ${alone}; to see them: vx point list --label ${LABEL}`);
+  const alive = new Set(all.map((p: any) => p.id));
+  const kept = saves.filter((s) => s.machine === id && (s.status === 'failed' || (same((s.others ?? []).map((o) => o.machine)) && pointsOf(s).every((p) => alive.has(p)))));
   for (const p of ours) {
     if (kept.some((s) => s.point === p.id)) continue;
-    const ready = p.ready || await vx(['point', 'wait', p.id], READY_LIMIT).then(() => true, () => false);
-    if (!ready) { await removePoint(p.id); continue; }
-    kept.push({ point: p.id, name: p.name, machine: p.of, askedAt: askedAt(p), readyAt: null, status: 'ready' });
+    const save: Save = { point: p.id, name: p.name, machine: p.of, askedAt: askedAt(p), readyAt: null, status: 'ready' };
+    if (others.length) save.others = together(p).map((q: any) => ({ machine: q.of, point: q.id }));
+    const ready = await Promise.all(pointsOf(save).map((x) => vx(['point', 'wait', x], READY_LIMIT))).then(() => true, () => false);
+    if (!ready) { await removeAll(save); continue; }
+    kept.push(save);
   }
   if (kept.length !== saves.length) say(`timeline corrected: it had ${saves.length} saves, now ${kept.length}`);
   return kept.sort((a, b) => a.askedAt - b.askedAt);
 }
 
+async function memoryOf(ids: string[]): Promise<number> {
+  const machines = await Promise.all(ids.map((id) => vx(['machine', 'get', id])));
+  return machines.reduce((sum, m) => sum + m.shape.memory, 0);
+}
+
 /** A save can take as much of the pool as the machine has memory. */
-async function warnIfTooBig(id: string, keep: number, have: number) {
+async function warnIfTooBig(ids: string[], keep: number, have: number) {
   try {
-    const memory = (await vx(['machine', 'get', id])).shape.memory;
+    const memory = await memoryOf(ids);
     const room = await poolRoom();
     const need = Math.max(0, keep + 1 - have) * memory;
     if (need > room * 0.9) {
@@ -182,10 +245,10 @@ async function warnIfTooBig(id: string, keep: number, have: number) {
 
 /** Whether to stop before the pool is so full that the recorded machine stands still. Says why.
  *  The layers of removed saves stay for as long as the machine exists, so a lower --keep alone does not help. */
-async function tooFull(id: string): Promise<boolean> {
+async function tooFull(ids: string[]): Promise<boolean> {
   try {
-    const [room, { shape }] = await Promise.all([poolRoom(), vx(['machine', 'get', id])]);
-    if (room > 2 * shape.memory) return false;
+    const [room, memory] = await Promise.all([poolRoom(), memoryOf(ids)]);
+    if (room > 2 * memory) return false;
     say(`stopping: the storage is almost full (${(Math.max(0, room) / 1e9).toFixed(1)} GB left), and the machine would stand still without any`);
     return true;
   } catch (e) { say(`could not check the free storage: ${(e as Error).message}`); return false; }

@@ -144,7 +144,7 @@ Ctrl-C stops the recorder. Then:
 
 | Option | Default | |
 | - | - | - |
-| `--machine` | required | name or id |
+| `--machine` | required | name or id; give it again for [several machines](#several-machines) |
 | `--every` | `5s` | time between saves |
 | `--keep` | `60` | how many saves to keep |
 | `--proxy` | off | a port on this computer; see below |
@@ -153,7 +153,7 @@ Ctrl-C stops the recorder. Then:
 The list of saves is `run/timeline.json`, oldest first. `askedAt` and `readyAt` are in milliseconds.
 A save that Virtax refuses twice, or that is not ready within 30 s, is listed as `failed`. Only points
 labelled `rewind=record` are ever removed. After a crash, the next `rewind record` brings the list back
-in line with the cluster. The list is of one machine: recording another starts a new one. The saves of the
+in line with the cluster. The list is of one machine, or one set of them: recording another starts a new one. The saves of the
 first stay in the cluster and are listed again when you record that machine.
 
 A save can take as much pool space as the machine has memory. For a 1 GB machine we saw from 0.3 GB, just
@@ -161,6 +161,26 @@ after it was made, to 1 GB, after hours of use.
 Choose `--keep` to fit; `rewind record` warns when it may not. A removed save leaves part of its storage behind
 until the machine itself is removed, so a long recording fills the pool whatever `--keep` is: see
 [Storage](#storage). The recorder, with its proxy, stops by itself when less is left than twice the machine's memory.
+
+#### Several machines
+
+    rewind record --machine splitbank --machine splitbank-db
+
+saves them all at one moment. Virtax takes a point of one machine at a time, so `rewind` pauses every one of them,
+captures each, and lets them go on only when all are captured. Nothing that one of them does after its capture can
+show up in another's.
+
+The rest works as with one machine. `open` starts a copy of all of them, `rw-copy-1`, `rw-copy-1-2` and so on, on one
+network cut off from everything else, and `close` and `resume` take them together. The first `--machine` is the one that is
+asked for its health and sent the requests. In a copy the machines have new addresses, so they have to find each other by name
+(`--known-as` of `vx machine create`) and connect again when a connection is lost.
+
+If `rewind record` is killed during a save, the machines can be left paused. The next `rewind record` says so, and
+`vx machine resume` lets them go on.
+
+`scripts/split-bank.sh start` makes such a pair: tinybank with its accounts in a database machine, while the app keeps
+the balances in memory too. After its planted bug the two no longer agree. The totals in the database stay right, so neither
+machine shows it alone.
 
 #### Saving on an error
 
@@ -202,7 +222,8 @@ is not touched, and a copy keeps working when its save is removed.
 
 A copy cannot reach the original, other copies or the internet, so it cannot send anything real. It is on a
 network of its own, and nothing is let out of it (`--egress eth0=none`) from the moment it starts. This computer can still
-send it requests. An app that needs another machine, such as a database, does not find it in a copy.
+send it requests. An app that needs another machine, such as a database, finds it in a copy only if
+[both were recorded](#several-machines).
 
 `open` prints the copy's name, its address and how long it took to start.
 
@@ -332,7 +353,7 @@ Balances are written to `/data/ledger.json` after every change. A restart begins
 
     npm test             # no cluster needed; also runs on GitHub with every push
     npm run test:helper  # the helper, needs Go 1.24; one test needs a pid namespace and is skipped where Linux forbids that
-    npm run test:live    # against the running tinybank, 9 to 18 minutes; resets it
+    npm run test:live    # against the running tinybank, 10 to 19 minutes; resets it
 
 ## Results
 
@@ -383,6 +404,21 @@ to bisect. These come from one run of `npm run test:live` just before, most like
 | Save on an error | asked for 0.2 s after the bad transfer was sent, with `/verify` asked 5 times a second |
 | Blame, 5 rounds with the bug at a random seq | right 5 times of 5; 1 to 2 s to replay up to 128 requests |
 | 2 minutes of recording under load | 24 saves, 1,604 health checks, none failed, slowest 0.09 s |
+
+### Two machines at one moment
+
+Ten runs of the hunt on `splitbank`, each with new machines of 512 MB and the bug at a random request
+(`test/live/group.sh 10`, about 4 minutes):
+
+| | Median | Worst | Measured |
+| - | - | - | - |
+| From asking for the first capture until the last was made | 14 ms | 21 ms | 68 saves |
+| Machines held, from the first pause until both ran again | 0.12 s | 0.15 s | 68 saves |
+| Save ready | 0.19 s | 0.44 s | 68 saves |
+
+**Blame named the right request in 10 of 10**, in 4 to 7 s for bisect and 1 to 2 s for the replay. Both machines stand still
+between the captures, so the 14 ms do not make their points disagree. The raw times are in
+[bench/results/group.jsonl](bench/results/group.jsonl).
 
 ### Storage
 
@@ -482,8 +518,8 @@ normal network are only delayed.
   with a JSON body. The app has to ignore a number it has already applied. `rewind record --proxy` does not write such a log.
 - A bug that needs two requests at the same moment, or the time of day, may not show up in the replay.
 - The app stands still for a moment at every save; see [Results](#results). That may be too much for some.
-- It has only been tried with tinybank, on one worker, with machines of 256 MB and 1 GB.
-- A copy cannot reach a database or any other machine that the app depends on.
+- It has only been tried with tinybank, whole and split in two, on one worker, with machines of 256 MB to 1 GB.
+- A copy cannot reach a machine that was not recorded with it, or any service outside.
 - Storage limits how far back you can go, and how long you can record at all before the machine has to be made anew: see
   [Storage](#storage).
 
@@ -493,9 +529,9 @@ normal network are only delayed.
     demo.sh      the whole story in one command
     bin/         the rewind command
     src/         recorder, proxy, copies, bisect, blame, timeline, page, Virtax client
-    demo/        tinybank and the load generator
+    demo/        tinybank, the same on two machines, and the load generator
     helper/      the program inside the machine
-    scripts/     create, reset and remove the tinybank machine
+    scripts/     create, reset and remove the machines of the demo
     test/        unit tests; test/live needs a cluster
     bench/       benchmarks and their raw results
 

@@ -134,6 +134,36 @@ test('it stops by itself before the storage is full, counting what virtax keeps 
   assert.match(r.stdout, /stopping: the storage is almost full \(1\.5 GB left\).*\n.*stopped; 1 saves/);
 });
 
+test('several machines: all stand still while each is captured, and their points stay and go together', async () => {
+  put('plan', 'ok\nok\nok\nnot-now\nok\nok'); // the second save: one machine cannot, so both are asked again
+  const p = start('--machine', 'web-1', '--keep', '2');
+  await until(() => saved(p) >= 4);
+  await ctrlC(p);
+  const calls = fs.readFileSync(path.join(dir, 'calls'), 'utf8').match(/^machine (pause|capture|resume)/gm).map((c) => c[8]).join('');
+  assert.match(calls, /^(ppccrr)+$/);
+  const t = timeline();
+  assert.equal(t.length, 2);
+  for (const s of t) {
+    assert.equal(s.machine, 'mch_1');
+    assert.deepEqual(s.others.map((o) => o.machine), ['mch_2']);
+    assert.ok(s.spreadMs >= 0 && s.heldMs >= s.spreadMs);
+  }
+  assert.deepEqual(points().map((x) => x.id).sort(), t.flatMap((s) => [s.point, s.others[0].point]).sort());
+  assert.match(p.text, /2 machines captured within \d+ ms, held for \d+ ms/);
+
+  // A crash before the last one was written down: it is taken in whole. Recording one of them alone leaves all of these be.
+  fs.writeFileSync(env.REWIND_TIMELINE, JSON.stringify(t.slice(0, 1)));
+  const again = start('--machine', 'web-1', '--keep', '9');
+  await until(() => saved(again) >= 1);
+  await ctrlC(again);
+  assert.deepEqual(timeline()[1].others, t[1].others);
+  const n = points().length, alone = start('--keep', '9');
+  await until(() => saved(alone) >= 1);
+  await ctrlC(alone);
+  assert.match(alone.text, new RegExp(`saves of other machines left alone: ${n};`));
+  assert.ok(points().length > n);
+});
+
 /** An app on this computer, and a free port for the proxy. `broken` holds the paths that answer 500. */
 async function appBehindProxy(t) {
   const broken = new Set();

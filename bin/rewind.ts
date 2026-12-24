@@ -14,6 +14,7 @@ const LOG = join(import.meta.dirname, '../run/requests.jsonl');
 const HELP = `Usage:
   rewind record --machine NAME [--every 5s] [--keep 60]   save the machine on a timer; Ctrl-C stops
                 [--proxy 8081] [--port 8080]            --proxy: also save it when the app answers 500 or above, or not at all
+                                                          --machine again: save several at one moment; the first is the one to ask
   rewind list                                             show the saves, oldest first
   rewind open --at 14:02:06 | --index N [--freeze]        start a copy from the last save at or before a time, or save N
   rewind resume COPY                                      let a frozen copy run
@@ -210,14 +211,14 @@ async function main() {
   }
   if (command === 'record') {
     const { values: v } = parseArgs({ args, options: {
-      machine: { type: 'string' }, every: { type: 'string', default: '5s' }, keep: { type: 'string', default: '60' },
+      machine: { type: 'string', multiple: true }, every: { type: 'string', default: '5s' }, keep: { type: 'string', default: '60' },
       proxy: { type: 'string' }, port: { type: 'string', default: '8080' },
     } });
     const keep = Number(v.keep);
-    if (!v.machine) throw new Error('--machine is needed');
+    if (!v.machine?.[0]) throw new Error('--machine is needed');
     if (!Number.isInteger(keep) || keep < 1) throw new Error('--keep must be a whole number from 1');
     const proxy = v.proxy === undefined ? undefined : { listen: portNumber('proxy', v.proxy), port: portNumber('port', v.port!) };
-    return record({ proxy, machine: v.machine, everyMs: duration(v.every!), keep, file: FILE, stop: onStop('stopping, after the save in hand') });
+    return record({ proxy, machines: v.machine, everyMs: duration(v.every!), keep, file: FILE, stop: onStop('stopping, after the save in hand') });
   }
   console.log(HELP);
   if (command && command !== 'help' && command !== '--help') process.exitCode = 2;
