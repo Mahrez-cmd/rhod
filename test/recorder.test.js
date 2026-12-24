@@ -319,7 +319,10 @@ test('--proxy writes every request down, and keeps new ones out until the save i
   assert.deepEqual([big.seq, big.raw], [2, null]);
   assert.equal(fs.statSync(path.join(dir, 'run/recorded.jsonl')).mode & 0o777, 0o600);
   assert.equal(timeline()[0].holds, 0);
-  assert.deepEqual(all().filter((r) => !r.sentAt), [{ seq: 1, status: 200 }, { seq: 2, status: 200 }]);
+  assert.deepEqual(all().filter((r) => 'status' in r), [{ seq: 1, status: 200 }, { seq: 2, status: 200 }]);
+  const [said, long] = all().filter((r) => r.kept);
+  assert.deepEqual([said.seq, said.kept], [1, { text: 'POST /pay?a=1 one' }]);
+  assert.match(long.kept.hash, /^[0-9a-f]{64}$/); // 10 MB came back
 
   // The second save never becomes ready: a request meanwhile waits until that is given up, and then goes through.
   await until(() => points().length === 2);

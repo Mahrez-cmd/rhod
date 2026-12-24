@@ -2,6 +2,7 @@
 // requests back for a moment, so that a save has a clear place between them.
 import * as http from 'node:http';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { keeper } from './answers.ts';
 import type { Journal } from './journal.ts';
 
 const BODY_LIMIT = 10e6;    // bytes; a bigger one is passed on, but not kept
@@ -48,6 +49,8 @@ export async function startProxy({ listen, host, port, journal, onAnswer }: Prox
       journal.write({ seq, status });
       const { connection, 'keep-alive': _, ...rest } = answer.headers;
       try { res.writeHead(status, answer.statusMessage, rest); } catch { up.destroy(); res.destroy(); return; }
+      const body = keeper(answer.headers['content-encoding']);
+      answer.on('data', body.add).on('end', () => journal.write({ seq, at: Date.now(), kept: body.done() }));
       answer.on('error', () => res.destroy()); // cut off halfway: the client must see that too
       answer.pipe(res);
     });

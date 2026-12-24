@@ -421,6 +421,24 @@ What it can do that with, and what not:
 | HTTPS, WebSockets, the Redis protocol | not recorded |
 | What reaches the app beside the proxy, its own timers, two requests that race | not seen, and blame cannot know that |
 
+#### Did the copies answer as the real app did?
+
+    Compared with the recording, on 6 copies: 82 of 82 requests got the answer that the real app gave, 28 of them but for ids and times.
+
+The proxy keeps the app's answers too, and blame compares them with those of its copies, without being asked. When a request is missing in the recording, a counter
+in some later answer is one behind, and blame shows the first such answers:
+
+    warning: so this replay is not quite what happened. 2 got another answer than in the recording, on every copy. Something is missing in it, or two requests raced. The first:
+      request 12 {"request":"POST /add/12"}
+        real: 200 {"count":13}
+        copy: 200 {"count":12}
+
+- An id or a time is new in every replay, so it may differ, if it looks like one: a time of about then, a UUID, the id of a stream entry, or 16 letters and digits or more. An id
+  has to stand for the same one from then on. Everything else has to be the same.
+- What differs from copy to copy as well, such as how long something took, is counted apart and says nothing.
+- Of an answer over 8 KB, or one that is no text, only a hash is kept. When that differs, the answer is left out.
+- It is a warning, and the request is named all the same, with what the copies showed. What no answer tells is not noticed: for that there is `--state`.
+
 #### Did the replay do what really happened?
 
     rhod blame --state demo/dragonfly-state.sh --check demo/lag-check.sh --port 6379

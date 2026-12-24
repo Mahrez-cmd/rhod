@@ -1,5 +1,6 @@
 // Starts a copy of a save, talks to the app in it, and always removes the copy again.
 import { setTimeout as sleep } from 'node:timers/promises';
+import { keeper, type Said } from './answers.ts';
 import { close, open } from './copies.ts';
 import * as http from 'node:http';
 import { spawn } from 'node:child_process';
@@ -10,7 +11,8 @@ import { MISSING, VxError } from './vx.ts';
 const ANSWER_LIMIT = Number(process.env.RHOD_ANSWER_LIMIT_MS ?? 60_000);
 const REPLAY_LIMIT = 10_000; // for the answer to a recorded request, which may be a stream without an end
 
-export type Answer = { status: number; text: string };
+/** said: of a recorded request, to compare with the recording. */
+export type Answer = { status: number; text: string; said?: Said };
 /** tryMs: ask again when there is no answer for so long. A machine that crashes leaves what was sent to it hanging. */
 /** path: of the app, or "$ COMMAND", a check to run on this computer: 200 when it exits with 0, 500 when with 1. */
 export type Ask = (path: string, init?: RequestInit, tryMs?: number) => Promise<Answer>;
@@ -75,8 +77,8 @@ async function sendAgain(r: Recorded, host: string, port: number, stop: AbortSig
     if (stop.aborted) throw new Error('stopped');
     const answer = await new Promise<Answer | NodeJS.ErrnoException>((ok) => {
       const req = http.request({ host, port, method: r.method, path: r.url, headers: { ...headers, connection: 'close' }, agent: false, signal: AbortSignal.any([stop, AbortSignal.timeout(REPLAY_LIMIT)]) }, (res) => {
-        let text = '';
-        res.setEncoding('utf8').on('data', (d) => { if (text.length < 10_000) text += d; }).on('end', () => ok({ status: res.statusCode!, text: text.trim() })).on('error', () => ok({ status: 0, text }));
+        const body = keeper(res.headers['content-encoding']), status = res.statusCode!;
+        res.on('data', body.add).on('end', () => { const kept = body.done(); ok({ status, text: 'text' in kept ? kept.text.trim() : '', said: { at: Date.now(), status, kept } }); }).on('error', () => ok({ status: 0, text: '' }));
       });
       req.on('error', ok).end(body);
     });

@@ -20,7 +20,7 @@ beforeEach(async () => {
     const m = read('machines.json').find((x) => x.labels.rhod === 'copy');
     if (current?.id !== m.id) current = start(m);
     const add = /^\/add\/(\d+)$/.exec(req.url);
-    if (add) current.has.push(Number(add[1]));
+    if (add) { current.has.push(Number(add[1])); return res.end(`{"count":${current.has.length},"at":${Date.now()}}`); }
     if (req.url === '/state') return res.end(silent ? '' : `${current.has.join('\n')}${clock ? `\n${process.hrtime.bigint()}` : ''}`);
     res.writeHead(req.url === '/verify' && current.has.includes(13) ? 500 : 200).end('ok');
   });
@@ -90,4 +90,22 @@ test('shows of a long line only the part around the first difference', async () 
   assert.equal(d.line, 2);
   assert.match(d.real, /^\.\.\.x{50}Ay{49}\.\.\.$/);
   assert.match(d.copy, /^\.\.\.x{50}By{49}\.\.\.$/);
+});
+
+test('without --state too, says whether the copies answered as the recording has it', async () => {
+  const log = path.join(dir, 'recorded.jsonl'), before = fs.readFileSync(log, 'utf8');
+  const said = (count) => fs.writeFileSync(log, before + Array.from({ length: 20 }, (_, i) =>
+    `${JSON.stringify({ seq: i + 1, at: T0 + i * 1000 + 5, kept: { text: `{"count":${count(i + 1)},"at":${T0 + i * 1000 + 3}}` } })}\n`).join(''));
+  said((n) => n);
+  let r = await blame();
+  assert.equal(r.code, 0, r.text);
+  assert.match(r.text, /Request 13 triggers the failure/);
+  assert.match(r.text, /on 6 copies: 3 of 3 requests got the answer that the real app gave, 3 of them but for ids and times\./);
+  assert.doesNotMatch(r.text, /warning/);
+  assert.deepEqual(read('blame.json').answers, { of: 3, same: 3, unsteady: 0, other: 0 });
+  said((n) => n < 12 ? n : n + 1); // something else had added one just before request 12
+  r = await blame();
+  assert.match(r.text, /1 of 3 requests got the answer/);
+  assert.match(r.text, /warning: so this replay is not quite what happened\. 2 got another answer [^]*request 12 \{"request":"POST \/add\/12"\}\n    real: 200 \{"count":13,.*\n    copy: 200 \{"count":12,/);
+  assert.equal(read('blame.json').answers.other, 2);
 });

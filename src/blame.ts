@@ -1,5 +1,6 @@
 // Names the request that broke the machine: sends the logged requests to a copy of the
 // last healthy save, one at a time, and checks the copy after each.
+import type { Said } from './answers.ts';
 import type { Answer } from './probe.ts';
 import { inTurns, withCopy } from './probe.ts';
 import type { LoggedRequest } from './requests.ts';
@@ -18,8 +19,8 @@ export type BlameOptions = {
   stop: AbortSignal;
   diskOnly?: boolean; // a copy without the memory of the save
 };
-/** differed: requests that the copy answered with another status than the original did. */
-export type Blame = { culprit: LoggedRequest | null; answer: Answer; replayed: number; differed: LoggedRequest[] };
+/** differed: requests that the copy answered with another status than the original did. said: all its answers. */
+export type Blame = { culprit: LoggedRequest | null; answer: Answer; replayed: number; differed: LoggedRequest[]; said: Said[] };
 
 /** In a log of numbered requests some may be from before the save: the app ignores a seq it already applied. */
 export function blame({ good, requests, path, sendTo, port, stop, diskOnly = false }: BlameOptions): Promise<Blame> {
@@ -27,15 +28,16 @@ export function blame({ good, requests, path, sendTo, port, stop, diskOnly = fal
     let answer = await ask(path);
     if (answer.status !== 200) throw new Error('the save to start from is already broken; run rhod bisect again');
     let replayed = 0;
-    const differed: LoggedRequest[] = [];
+    const differed: LoggedRequest[] = [], said: Said[] = [];
     for (const request of requests) {
-      const { status } = await send(request, sendTo);
+      const { status, said: mine } = await send(request, sendTo);
+      said.push(mine ?? null);
       if (request.sent && request.status != null && status !== request.status) differed.push(request);
       replayed++;
       answer = await ask(path);
-      if (answer.status !== 200) return { culprit: request, answer, replayed, differed };
+      if (answer.status !== 200) return { culprit: request, answer, replayed, differed, said };
     }
-    return { culprit: null, answer, replayed, differed };
+    return { culprit: null, answer, replayed, differed, said };
   });
 }
 
@@ -47,20 +49,22 @@ export function replayFails(save: Save, requests: LoggedRequest[], { path, sendT
   });
 }
 
-export type Recheck = { verdict: 'confirmed' | 'NOT REPRODUCED' | 'NOT THIS REQUEST' | 'INCONCLUSIVE'; copies: number; with: Count; without: Count }; // answers, not copies
+export type Recheck = { verdict: 'confirmed' | 'NOT REPRODUCED' | 'NOT THIS REQUEST' | 'INCONCLUSIVE'; copies: number; with: Count; without: Count; // answers, not copies
+  said: Said[][] }; // to the requests, by each copy
 
 /** Whether the check fails after these requests and not before the last of them, every time that it is asked, on new copies. A check that
  *  misses the failure now and then makes blame stop at a later request, and this is what tells. */
 export async function recheck(upTo: LoggedRequest[], { good, path, sendTo, port, stop, diskOnly = false }: Omit<BlameOptions, 'requests'>, room: () => Promise<number>): Promise<Recheck> {
   const before = upTo.slice(0, -1);
   const broken = (requests: LoggedRequest[]) => withCopy(good, port, stop, diskOnly, async (ask, _, send) => {
-    for (const r of requests) await send(r, sendTo);
+    const said: Said[] = [];
+    for (const r of requests) said.push((await send(r, sendTo)).said ?? null);
     let n = 0;
     for (let i = 0; i < ASKS; i++) if ((await ask(path)).status !== 200) n++;
-    return n;
+    return { n, said };
   });
   const each = await inTurns(Array.from({ length: 2 * COPIES }, (_, i) => i % 2 ? before : upTo), room, broken);
-  const count = (which: number): Count => ({ failed: each.filter((_, i) => i % 2 === which).reduce((a, b) => a + b, 0), of: COPIES * ASKS });
+  const count = (which: number): Count => ({ failed: each.filter((_, i) => i % 2 === which).reduce((sum, e) => sum + e.n, 0), of: COPIES * ASKS });
   const [w, wo] = [count(0), count(1)];
-  return { copies: each.length, with: w, without: wo, verdict: !w.failed ? 'NOT REPRODUCED' : w.failed < w.of || (wo.failed && wo.failed < wo.of) ? 'INCONCLUSIVE' : wo.failed ? 'NOT THIS REQUEST' : 'confirmed' };
+  return { copies: each.length, said: each.map((e) => e.said), with: w, without: wo, verdict: !w.failed ? 'NOT REPRODUCED' : w.failed < w.of || (wo.failed && wo.failed < wo.of) ? 'INCONCLUSIVE' : wo.failed ? 'NOT THIS REQUEST' : 'confirmed' };
 }

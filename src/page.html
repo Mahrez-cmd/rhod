@@ -72,6 +72,7 @@ function draw() {
   if (all && blame && data.good) {
     under.append(`Sent at ${time(blame.sentAt, true)}, between save ${data.good} and save ${data.bad}: `, el('code', '', JSON.stringify(blame.body)));
     if (data.matched) under.append(el('p', '', `${data.matched.same} of ${data.matched.of} replays ended in just what save ${data.bad} of the real machine holds.`));
+    if (data.answers) under.append(el('p', '', `On copies, ${data.answers.same} of ${data.answers.of} requests got the answer that the real app gave.${data.answers.other ? ` ${data.answers.other} got another, so the replay is not quite what happened.` : ''}`));
     const v = blame.verified, say = (c) => `${c.failed} of ${c.of}`;
     if (v) under.append(el('p', '', `Tested on copies, ${v.verdict}: fails ${say(v.with)} with it, ${say(v.without)} without.${v.needs.length ? ` It also needs ${v.needs.length} earlier requests: ${v.needs.map((n) => n.seq).join(', ')}.` : ''}`));
   } else if (steps.length) under.textContent = `${steps.length} of ${n} saves checked.${all && data.matched && data.matched.same < data.matched.of ? ` Not proven: ${data.matched.of - data.matched.same} of ${data.matched.of} replays did not end in what save ${data.bad} holds, so no request is named.` : ''}${all && data.unsure ? ` ${data.unsure}` : ''}`;

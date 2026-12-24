@@ -25,6 +25,7 @@ export type Found = { path?: string; port?: number; diskOnly?: boolean; all?: bo
 export type Blamed = { good: string; bad: string; request: { seq: number; sentAt: number; body: unknown } | null;
   verified?: { verdict: string; with: { failed: number; of: number }; without: { failed: number; of: number }; smallest?: boolean; needs: { seq: number; body: unknown }[] };
   unsure?: string; // why none is named, though the check failed after one
+  answers?: { of: number; same: number; unsteady: number; other: number }; // of the replays, compared with the recording
   matched?: { same: number; of: number; lines: number } }; // replays that ended in what the broken save holds, when that was compared
 
 /** Every point of a save. */

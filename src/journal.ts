@@ -1,7 +1,7 @@
 // What `rhod record --proxy` writes down: every request, whole and numbered, so that the app does not have to number any.
 import * as fs from 'node:fs';
 import { dirname, join } from 'node:path';
-import { LOST, readLines, type Answered, type Recorded } from './requests.ts';
+import { LOST, readLines, type Answered, type Body, type Recorded } from './requests.ts';
 import type { Save } from './timeline.ts';
 
 const TRIM_FROM = 16e6; // bytes; below this, what no save needs any more just stays
@@ -27,7 +27,7 @@ export class Journal {
   }
 
   /** Never fails: a full disk must not keep a request from the app. Its number is then missing in the file, and whoever reads that sees it. */
-  write(r: Recorded | Answered) {
+  write(r: Recorded | Answered | Body) {
     if (this.#fd < 0) return;
     try {
       fs.writeFileSync(this.#fd, `${this.#torn ? '\n' : ''}${JSON.stringify(r)}\n`);
@@ -63,7 +63,7 @@ export class Journal {
   close() { if (this.#fd >= 0) fs.closeSync(this.#fd); this.#fd = -1; }
 
   #keep(after: number): number {
-    const lines = readLines<Recorded | Answered>(this.#file).filter((r) => r.seq > after);
+    const lines = readLines<Recorded | Answered | Body>(this.#file).filter((r) => r.seq > after);
     // For the owner's eyes only: requests carry passwords and cookies.
     const next = this.#file + '.new';
     try {

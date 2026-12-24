@@ -1,13 +1,17 @@
 // The requests to replay: those that `rhod record --proxy` wrote down, or a log of numbered ones, such as demo/load.ts writes.
 import * as fs from 'node:fs';
+import type { Kept } from './answers.ts';
 import type { Save } from './timeline.ts';
 
 /** body: what is shown, and what a block fix looks at. sent: there when the recorder wrote it down, and then sent again as it was. */
-export type LoggedRequest = { seq: number; sentAt: number; body: unknown; sent?: Recorded; status?: number | null };
+export type LoggedRequest = { seq: number; sentAt: number; body: unknown; sent?: Recorded; status?: number | null; said?: { at: number; kept: Kept } };
 /** One line of run/recorded.jsonl. raw: the body in base64, or null when it was too big to keep. */
 export type Recorded = { seq: number; sentAt: number; method: string; url: string; headers: Record<string, string | string[] | undefined>; raw: string | null };
 /** Its answer, on a line of its own. null: there was none. No such line: the recorder ended before. */
 export type Answered = { seq: number; status: number | null };
+
+/** What it answered, once that has ended. */
+export type Body = { seq: number; at: number; kept: Kept };
 
 export const LOST = 'not recorded'; // in place of a method: requests from about here may be missing
 
@@ -37,10 +41,10 @@ function fields(r: Recorded): unknown {
 
 /** All of a log, in the order in which the app got them. */
 export function readRequests(log: string): LoggedRequest[] {
-  const lines = readLines<LoggedRequest | Recorded | Answered>(log), answers = new Map<number, number | null>();
-  for (const r of lines) if (!('sentAt' in r)) answers.set(r.seq, r.status);
+  const lines = readLines<LoggedRequest | Recorded | Answered | Body>(log), answers = new Map<number, number | null>(), bodies = new Map<number, Body>();
+  for (const r of lines) if ('kept' in r) bodies.set(r.seq, r); else if (!('sentAt' in r)) answers.set(r.seq, r.status);
   return lines.filter((r) => 'sentAt' in r)
-    .map((r) => 'method' in r ? { seq: r.seq, sentAt: r.sentAt, body: fields(r), sent: r, status: answers.get(r.seq) } : r)
+    .map((r) => 'method' in r ? { seq: r.seq, sentAt: r.sentAt, body: fields(r), sent: r, status: answers.get(r.seq), said: bodies.get(r.seq) } : r)
     .sort((a, b) => a.seq - b.seq);
 }
 

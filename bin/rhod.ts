@@ -2,6 +2,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
+import { compare, type Said } from '../src/answers.ts';
 import { bisect, NothingBroken } from '../src/bisect.ts';
 import { blame, recheck, replayFails } from '../src/blame.ts';
 import { close, copiesThatFit, open, openNow, parseTime, resume, saveAt, saveByIndex } from '../src/copies.ts';
@@ -180,22 +181,25 @@ async function runBlame(good: string | undefined, bad: string | undefined, sendT
   let after = '';
   let result = await blame({ good: pair.good, requests, sendTo, ...where }), tries = 1;
   // The save after them is broken, so when a replay is not, that is worth another look.
-  while (!result.culprit && tries < REPLAYS) { result = await blame({ good: pair.good, requests, sendTo, ...where }); tries++; }
+  const said: Said[][] = [result.said];
+  while (!result.culprit && tries < REPLAYS) { result = await blame({ good: pair.good, requests, sendTo, ...where }); said.push(result.said); tries++; }
   const { culprit, answer, replayed, differed } = result;
   const summary = `Replayed ${replayed} of ${requests.length} requests in ${secondsSince(started)}.`;
   // Named only when it holds on new copies too.
   const again = culprit && await recheck(requests.slice(0, replayed), { good: pair.good, sendTo, ...where }, () => copiesThatFit(pair.good, where.again));
+  // The copies that had no health checks in between, as the real machine had none, if there are such.
+  const { text: compared, answers } = answersSaid(requests.slice(0, replayed), again ? again.said : said);
   if (again && again.verdict !== 'confirmed') {
     const counts = `on ${again.copies} new copies the check said broken ${say(again.with)} times with it and ${say(again.without)} without`;
     const unsure = `${again.verdict}: it failed after ${word.toLowerCase()} ${culprit.seq}, but ${counts}. So no request is named.`;
-    writeJson(blameFile(FILE), { good: pair.good.point, bad: pair.bad.point, request: null, matched, unsure } as Blamed);
+    writeJson(blameFile(FILE), { good: pair.good.point, bad: pair.bad.point, request: null, matched, answers, unsure } as Blamed);
     return console.log(`\n${unsure}\n${{
       'NOT REPRODUCED': 'It failed once and not again.',
       'NOT THIS REQUEST': 'It fails without that request too, so something else leads to it, such as time that passes.',
       INCONCLUSIVE: 'The check or the failure comes and goes. A check that sees the failure every time would help.',
-    }[again.verdict]}\n${summary}`);
+    }[again.verdict]}\n${compared}${summary}`);
   }
-  const blamed = { good: pair.good.point, bad: pair.bad.point, matched, request: culprit && { seq: culprit.seq, sentAt: culprit.sentAt, body: culprit.body } } as Blamed;
+  const blamed = { good: pair.good.point, bad: pair.bad.point, matched, answers, request: culprit && { seq: culprit.seq, sentAt: culprit.sentAt, body: culprit.body } } as Blamed;
   writeJson(blameFile(FILE), blamed);
   if (culprit) {
     console.log(`\n${word} ${culprit.seq} triggers the failure, sent at ${time(culprit.sentAt)}:`);
@@ -208,8 +212,8 @@ async function runBlame(good: string | undefined, bad: string | undefined, sendT
       ...(where.log ? ['--log', where.log] : [])]);
     if (tries > 1) console.log(`Only the ${tries === 2 ? 'second' : 'third'} replay failed, so it does not always.`);
   } else console.log(`\nNot reproduced: the copy was healthy after every request, in ${tries} of ${tries} replays. Timing, chance or something that is not in the log may play a part.`);
-  if (differed.length) console.log(`The copy answered ${differed.length} of them with another status than the original did, so the replay went another way: ${differed.slice(0, 5).map((r) => r.seq).join(', ')}${differed.length > 5 ? '...' : ''}`);
-  console.log(`${summary}${after}`);
+  if (differed.length && !answers) console.log(`The copy answered ${differed.length} of them with another status than the original did, so the replay went another way: ${differed.slice(0, 5).map((r) => r.seq).join(', ')}${differed.length > 5 ? '...' : ''}`);
+  console.log(`${compared}${summary}${after}`);
   if (!culprit || !test) return;
   const saves = all.filter((s) => s.status === 'ready' && s.askedAt <= pair.good.askedAt), from = performance.now();
   console.log(`\nTesting ${word.toLowerCase()} ${culprit.seq}, every replay on a copy of its own:`);
@@ -222,6 +226,17 @@ async function runBlame(good: string | undefined, bad: string | undefined, sendT
 async function noteOpen() {
   const names = await openNow();
   if (names.length) console.error(`note: ${names.join(', ')} ${names.length === 1 ? 'is' : 'are'} there already: opened by you, in use by another search, or left by one that was killed. rhod close --all removes all of them`);
+}
+
+/** Whether the copies answered as the real app did, as far as its answers were recorded. */
+function answersSaid(requests: LoggedRequest[], replays: Said[][]): { text: string; answers?: Blamed['answers'] } {
+  const { of, same, renamed, unsteady, other } = compare(requests, replays);
+  if (!of) return { text: '' };
+  const lines = [`Compared with the recording, on ${replays.length} copies: ${same} of ${of} requests got the answer that the real app gave${renamed ? `, ${renamed} of them but for ids and times` : ''}.`];
+  if (unsteady) lines.push(`To ${unsteady} the copies did not all answer the same, so ${unsteady === 1 ? 'that one says' : 'those say'} nothing.`);
+  if (other.length) lines.push(`warning: so this replay is not quite what happened. ${other.length} got another answer than in the recording, on every copy. Something is missing in it, or two requests raced. The first:`,
+    ...other.slice(0, 3).map((o) => `  request ${o.request.seq} ${JSON.stringify(o.request.body).slice(0, 200)}\n    real: ${o.real}\n    copy: ${o.copy}`));
+  return { text: `${lines.join('\n')}\n`, answers: { of, same, unsteady, other: other.length } };
 }
 
 /** What the replays show, and no more than that. */
