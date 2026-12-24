@@ -3,7 +3,7 @@
 A dashcam for virtual machines. rewind saves a running [Virtax](https://docs.virtax.dev) machine every
 few seconds, memory and disk together, so that you can go back to the moment before a bug.
 
-    ./setup.sh && ./demo.sh        # about 5 minutes; ./demo.sh 600 is a short one
+    ./setup.sh && ./demo.sh        # 3 to 5 minutes; ./demo.sh 600 is a short one
 
 Built from 21 to 23 December 2026, during the Virtax hackathon, by [Mahrez](#team).
 
@@ -47,7 +47,8 @@ the receiver without charging the sender.
                           everything: replay one at a time   -->  "Seq 277 broke the data"
 
 1. `rewind record` captures a Virtax point (a snapshot with memory) on a timer and removes the oldest
-   ones. The app stands still for about half a second per save, at worst a little over one (see [Results](#results)).
+   ones. The app stands still for about 0.03 seconds per save on plain Linux, and about 0.6 in
+   VirtualBox (see [Results](#results)).
 2. The load generator, `demo/load.ts`, logs every request it sends with a sequence number and the time.
 3. `rewind open` starts a live copy of the machine from any save, beside the original.
 4. `rewind bisect` halves its way through the saves to find the two between which the machine broke.
@@ -116,7 +117,7 @@ is one. It does not use sudo, and there is nothing to `npm install`.
 
 ## Demo
 
-    ./demo.sh          # 3,600 transfers, about 5 minutes
+    ./demo.sh          # 3,600 transfers, 3 to 5 minutes
     ./demo.sh 600      # a short one; from 200 to 3600
 
 Each run removes the tinybank of the run before, with its saves, and makes a new one. That also frees
@@ -236,15 +237,15 @@ The image, for x86-64, holds only the compiled program. The workflow `helper ima
 ### rewind bisect
 
     $ rewind bisect
-    save   9  2026-12-22 22:37:06.797  broken   (500)
-    save   1  2026-12-22 22:36:26.793  healthy  (200)
-    save   5  2026-12-22 22:36:46.797  healthy  (200)
-    save   7  2026-12-22 22:36:56.796  broken   (500)
-    save   6  2026-12-22 22:36:51.797  broken   (500)
+    save   9  2026-12-24 00:49:42.401  broken   (500)
+    save   1  2026-12-24 00:49:02.397  healthy  (200)
+    save   5  2026-12-24 00:49:22.400  healthy  (200)
+    save   7  2026-12-24 00:49:32.400  broken   (500)
+    save   6  2026-12-24 00:49:27.403  broken   (500)
 
-    It broke between save 5 (2026-12-22 22:36:46.797) and save 6 (2026-12-22 22:36:51.797).
-    Checked 5 of 9 saves in 24 s.
-    Requests sent in between: seq 430 to 531 (102 of them). To find the one: rewind blame
+    It broke between save 5 (2026-12-24 00:49:22.400) and save 6 (2026-12-24 00:49:27.403).
+    Checked 5 of 9 saves in 5 s.
+    Requests sent in between: seq 434 to 540 (107 of them). To find the one: rewind blame
     Last healthy moment: rewind open --index 5
 
 Each check starts a copy of a save, asks it for `/verify` and removes it. 200 is healthy and any other
@@ -265,8 +266,8 @@ The list of requests may hold a few too many, because a save is taken a moment a
 
 `--ways 4` checks up to four saves per round, which cuts what is left into five pieces instead of two. That
 takes fewer rounds but more checks, so it only pays off where copies start side by side without slowing
-each other down. In our VirtualBox setup it has not been faster than the default; see
-[Results](#results). Every copy needs as much memory as the original, and a round opens no more copies than
+each other down. On plain Linux it took about half as long as the default; in our VirtualBox setup it was
+not faster. See [Results](#results). Every copy needs as much memory as the original, and a round opens no more copies than
 the worker has room for.
 
 ### rewind blame
@@ -319,16 +320,61 @@ Balances are written to `/data/ledger.json` after every change. A restart begins
 
     npm test             # no cluster needed; also runs on GitHub with every push
     npm run test:helper  # the helper, needs Go 1.24; one test needs a pid namespace and is skipped where Linux forbids that
-    npm run test:live    # against the running tinybank, about 17 minutes; resets it
+    npm run test:live    # against the running tinybank, 8 to 17 minutes; resets it
 
 ## Results
 
-Measured on one node in VirtualBox on a laptop, so with nested virtualization. The laptop has an Intel Core
-i7-8565U (1.8 GHz, 4 cores); the virtual machine has 4 CPUs, 9.2 GB of memory and an 80 GB disk, and runs
-Ubuntu 26.04 with Linux 7.0.
+Measured on 24 December 2026 on one node, a laptop with an Intel Core i7-8565U (1.8 GHz, 4 cores) and 16 GB of
+memory, on mains power unless it says otherwise. It runs Ubuntu 26.04 with Linux 7.0, and Virtax 0.1.19 directly on it. tinybank had
+[the helper](#the-helper).
 
-Five runs of `bench/times.ts` on 23 December, one after the other. Each sends 460 transfers in 23 s to a 1 GB
+Five runs of `bench/times.ts`. Each sends 460 transfers in 23 s to a 1 GB
 tinybank, saves it every 5 s, opens two copies, and then runs bisect and blame:
+
+| 1 GB machine | Median | Worst | Measured |
+| - | - | - | - |
+| App frozen during a save | 0.03 s | 0.05 s | 30 saves |
+| Longest wait for an answer between saves | 0.02 s | 0.02 s | 25 gaps |
+| Save ready | 0.13 s | 0.24 s | 30 saves |
+| Storage counted per save | 291 MB | 291 MB | 5 runs |
+| Copy open | 0.22 s | 0.26 s | 10 copies |
+| Copy open and answering | 0.27 s | 0.30 s | 10 copies |
+| Bisect over 6 saves, 4 checks | 2.5 s | 2.6 s | 5 runs |
+| Blame, 95 to 138 requests replayed | 0.7 s | 0.8 s | 5 runs |
+
+Blame named the right request in all 5. "Frozen" is the longest time without an answer around a save, asking
+again 10 ms after each answer. The raw times are in [bench/results/times.jsonl](bench/results/times.jsonl), and
+`bench/times.ts report` prints this table.
+
+Other measurements on the same setup, all with the 1 GB machine:
+
+| | |
+| - | - |
+| Bisect over 60 saves, 10 runs | 8 checks, 5.5 s median, 5.6 s slowest |
+| The same with `--ways 4`, 10 runs | 11 checks in 3 rounds, 2.9 s median, 2.9 s slowest |
+| Bisect over 37 saves, 3 runs | 7 or 8 checks, 4 to 5 s |
+| `./demo.sh`, 3 runs in a row | the right request every time, 189 to 191 s each |
+
+The 60-save runs took turns, and all 20 found the right pair of saves. The raw times are in
+[bench/results/bisect.jsonl](bench/results/bisect.jsonl), and `bench/bisect.sh` repeats the measurement.
+
+On battery it was slower: one run of `bench/times.ts`, not counted above, took 0.49 s to open a copy and 3.8 s
+to bisect. These come from one run of `npm run test:live` just before, most likely on battery too:
+
+| | |
+| - | - |
+| Bisect over 9 saves | 5 checks, 5 s; with `--ways 4`, 6 checks, 2 s |
+| Save on an error | asked for 0.2 s after the bad transfer was sent, with `/verify` asked 5 times a second |
+| Blame, 5 rounds with the bug at a random seq | right 5 times of 5; 1 to 2 s to replay up to 128 requests |
+| 2 minutes of recording under load | 24 saves, 1,604 health checks, none failed, slowest 0.09 s |
+
+### In VirtualBox
+
+Measured on 22 and 23 December with Virtax 0.1.18 on the same laptop, inside a VirtualBox machine with 4 CPUs,
+9.2 GB of memory and an 80 GB disk, so with nested virtualization, and without the helper. More than one thing
+changed since, so the difference is not down to VirtualBox alone.
+
+Five runs of `bench/times.ts`:
 
 | 1 GB machine | Median | Worst | Measured |
 | - | - | - | - |
@@ -341,9 +387,7 @@ tinybank, saves it every 5 s, opens two copies, and then runs bisect and blame:
 | Bisect over 6 saves, 4 checks | 12.7 s | 13.1 s | 5 runs |
 | Blame, 50 to 140 requests replayed | 4.4 s | 5.0 s | 5 runs |
 
-Blame named the right request in all 5. "Frozen" is the longest time without an answer around a save, asking
-again 10 ms after each answer. The raw times are in [bench/results/times.jsonl](bench/results/times.jsonl), and
-`bench/times.ts report` prints this table.
+The raw times are in [bench/results/times-virtualbox.jsonl](bench/results/times-virtualbox.jsonl).
 
 Earlier measurements, most from before copies had a network of their own:
 
@@ -364,11 +408,11 @@ Earlier measurements, most from before copies had a network of their own:
 The 60-save runs took turns, and all 20 found the right pair of saves. `--ways 4` was slower in every turn,
 with room for only 3 copies at once. The laptop sped up partway, for a reason we did not find: `--ways 4`
 took 79 to 81 s in the first four turns and 41 to 43 s in the other six, against 39 to 43 s and 29 to 39 s
-for one copy at a time. The raw times are in [bench/results/bisect.jsonl](bench/results/bisect.jsonl), and
-`bench/bisect.sh` repeats the measurement.
+for one copy at a time. The raw times are in
+[bench/results/bisect-virtualbox.jsonl](bench/results/bisect-virtualbox.jsonl).
 
 After a restart of the laptop's virtual machine everything was faster: one search of 9 saves took 9 s, and
-10 s with `--ways 4`, which then had room for 4 copies. The 60-save runs have not been repeated since.
+10 s with `--ways 4`, which then had room for 4 copies. The 60-save runs were not repeated there.
 
 Details of the 256 MB measurements are in [bench/points/RESULTS.md](bench/points/RESULTS.md).
 
