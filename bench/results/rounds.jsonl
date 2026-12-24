@@ -1,0 +1,835 @@
+{"at":"2026-12-24T05:05:54Z","test":"disk","what":"round 1, with memory: bug 92 is among those found (63 to 105)","got":"1","ok":true}
+{"at":"2026-12-24T05:05:55Z","test":"disk","what":"round 1, disks alone: the newest save","got":"save   5  2026-12-24 06:05:50.420  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:05:55Z","test":"disk","what":"round 1, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:06:11Z","test":"disk","what":"round 2, with memory: bug 110 is among those found (103 to 145)","got":"1","ok":true}
+{"at":"2026-12-24T05:06:13Z","test":"disk","what":"round 2, disks alone: the newest save","got":"save   5  2026-12-24 06:06:08.189  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:06:13Z","test":"disk","what":"round 2, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:06:29Z","test":"disk","what":"round 3, with memory: bug 120 is among those found (103 to 145)","got":"1","ok":true}
+{"at":"2026-12-24T05:06:30Z","test":"disk","what":"round 3, disks alone: the newest save","got":"save   5  2026-12-24 06:06:25.784  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:06:30Z","test":"disk","what":"round 3, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:06:47Z","test":"disk","what":"round 4, with memory: bug 109 is among those found (103 to 145)","got":"1","ok":true}
+{"at":"2026-12-24T05:06:48Z","test":"disk","what":"round 4, disks alone: the newest save","got":"save   5  2026-12-24 06:06:43.275  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:06:48Z","test":"disk","what":"round 4, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:07:05Z","test":"disk","what":"round 5, with memory: bug 117 is among those found (103 to 145)","got":"1","ok":true}
+{"at":"2026-12-24T05:07:06Z","test":"disk","what":"round 5, disks alone: the newest save","got":"save   5  2026-12-24 06:07:01.435  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:07:06Z","test":"disk","what":"round 5, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:07:23Z","test":"disk","what":"round 6, with memory: bug 98 is among those found (62 to 104)","got":"1","ok":true}
+{"at":"2026-12-24T05:07:24Z","test":"disk","what":"round 6, disks alone: the newest save","got":"save   5  2026-12-24 06:07:19.352  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:07:24Z","test":"disk","what":"round 6, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:07:41Z","test":"disk","what":"round 7, with memory: bug 153 is among those found (143 to 185)","got":"1","ok":true}
+{"at":"2026-12-24T05:07:42Z","test":"disk","what":"round 7, disks alone: the newest save","got":"save   5  2026-12-24 06:07:37.411  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:07:42Z","test":"disk","what":"round 7, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:07:59Z","test":"disk","what":"round 8, with memory: bug 150 is among those found (143 to 186)","got":"1","ok":true}
+{"at":"2026-12-24T05:08:00Z","test":"disk","what":"round 8, disks alone: the newest save","got":"save   5  2026-12-24 06:07:55.194  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:08:00Z","test":"disk","what":"round 8, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:08:16Z","test":"disk","what":"round 9, with memory: bug 93 is among those found (63 to 106)","got":"1","ok":true}
+{"at":"2026-12-24T05:08:18Z","test":"disk","what":"round 9, disks alone: the newest save","got":"save   5  2026-12-24 06:08:13.079  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:08:18Z","test":"disk","what":"round 9, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:08:34Z","test":"disk","what":"round 10, with memory: bug 90 is among those found (63 to 106)","got":"1","ok":true}
+{"at":"2026-12-24T05:08:36Z","test":"disk","what":"round 10, disks alone: the newest save","got":"save   5  2026-12-24 06:08:30.844  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:08:36Z","test":"disk","what":"round 10, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:08:36Z","test":"disk","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T05:08:36Z","test":"disk","what":"copy disks left","got":"0","ok":true}
+{"at":"2026-12-24T05:08:36Z","test":"disk","batch":1,"exit":0,"seconds":179,"mains":1,"code":"951bf40"}
+{"at":"2026-12-24T05:08:54Z","test":"disk","what":"round 1, with memory: bug 110 is among those found (103 to 146)","got":"1","ok":true}
+{"at":"2026-12-24T05:08:56Z","test":"disk","what":"round 1, disks alone: the newest save","got":"save   5  2026-12-24 06:08:51.245  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:08:56Z","test":"disk","what":"round 1, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:09:12Z","test":"disk","what":"round 2, with memory: bug 138 is among those found (103 to 145)","got":"1","ok":true}
+{"at":"2026-12-24T05:09:14Z","test":"disk","what":"round 2, disks alone: the newest save","got":"save   5  2026-12-24 06:09:08.847  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:09:14Z","test":"disk","what":"round 2, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:09:30Z","test":"disk","what":"round 3, with memory: bug 108 is among those found (102 to 145)","got":"1","ok":true}
+{"at":"2026-12-24T05:09:31Z","test":"disk","what":"round 3, disks alone: the newest save","got":"save   5  2026-12-24 06:09:26.501  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:09:31Z","test":"disk","what":"round 3, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:09:47Z","test":"disk","what":"round 4, with memory: bug 115 is among those found (103 to 146)","got":"1","ok":true}
+{"at":"2026-12-24T05:09:49Z","test":"disk","what":"round 4, disks alone: the newest save","got":"save   5  2026-12-24 06:09:44.248  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:09:49Z","test":"disk","what":"round 4, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:10:05Z","test":"disk","what":"round 5, with memory: bug 119 is among those found (103 to 145)","got":"1","ok":true}
+{"at":"2026-12-24T05:10:06Z","test":"disk","what":"round 5, disks alone: the newest save","got":"save   5  2026-12-24 06:10:01.918  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:10:06Z","test":"disk","what":"round 5, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:10:23Z","test":"disk","what":"round 6, with memory: bug 156 is among those found (142 to 184)","got":"1","ok":true}
+{"at":"2026-12-24T05:10:24Z","test":"disk","what":"round 6, disks alone: the newest save","got":"save   5  2026-12-24 06:10:19.368  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:10:24Z","test":"disk","what":"round 6, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:10:40Z","test":"disk","what":"round 7, with memory: bug 131 is among those found (102 to 144)","got":"1","ok":true}
+{"at":"2026-12-24T05:10:42Z","test":"disk","what":"round 7, disks alone: the newest save","got":"save   5  2026-12-24 06:10:37.038  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:10:42Z","test":"disk","what":"round 7, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:10:59Z","test":"disk","what":"round 8, with memory: bug 113 is among those found (102 to 144)","got":"1","ok":true}
+{"at":"2026-12-24T05:11:00Z","test":"disk","what":"round 8, disks alone: the newest save","got":"save   5  2026-12-24 06:10:54.853  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:11:00Z","test":"disk","what":"round 8, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:11:16Z","test":"disk","what":"round 9, with memory: bug 142 is among those found (102 to 145)","got":"1","ok":true}
+{"at":"2026-12-24T05:11:18Z","test":"disk","what":"round 9, disks alone: the newest save","got":"save   5  2026-12-24 06:11:13.003  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:11:18Z","test":"disk","what":"round 9, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:11:34Z","test":"disk","what":"round 10, with memory: bug 104 is among those found (63 to 106)","got":"1","ok":true}
+{"at":"2026-12-24T05:11:36Z","test":"disk","what":"round 10, disks alone: the newest save","got":"save   5  2026-12-24 06:11:30.879  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:11:36Z","test":"disk","what":"round 10, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:11:36Z","test":"disk","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T05:11:36Z","test":"disk","what":"copy disks left","got":"0","ok":true}
+{"at":"2026-12-24T05:11:36Z","test":"disk","batch":2,"exit":0,"seconds":178,"mains":1,"code":"951bf40"}
+{"at":"2026-12-24T05:11:54Z","test":"disk","what":"round 1, with memory: bug 158 is among those found (143 to 184)","got":"1","ok":true}
+{"at":"2026-12-24T05:11:56Z","test":"disk","what":"round 1, disks alone: the newest save","got":"save   5  2026-12-24 06:11:51.397  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:11:56Z","test":"disk","what":"round 1, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:12:12Z","test":"disk","what":"round 2, with memory: bug 105 is among those found (102 to 144)","got":"1","ok":true}
+{"at":"2026-12-24T05:12:13Z","test":"disk","what":"round 2, disks alone: the newest save","got":"save   5  2026-12-24 06:12:08.647  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:12:13Z","test":"disk","what":"round 2, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:12:30Z","test":"disk","what":"round 3, with memory: bug 124 is among those found (102 to 145)","got":"1","ok":true}
+{"at":"2026-12-24T05:12:31Z","test":"disk","what":"round 3, disks alone: the newest save","got":"save   5  2026-12-24 06:12:26.335  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:12:31Z","test":"disk","what":"round 3, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:12:47Z","test":"disk","what":"round 4, with memory: bug 134 is among those found (103 to 145)","got":"1","ok":true}
+{"at":"2026-12-24T05:12:49Z","test":"disk","what":"round 4, disks alone: the newest save","got":"save   5  2026-12-24 06:12:44.082  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:12:49Z","test":"disk","what":"round 4, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:13:05Z","test":"disk","what":"round 5, with memory: bug 140 is among those found (102 to 144)","got":"1","ok":true}
+{"at":"2026-12-24T05:13:07Z","test":"disk","what":"round 5, disks alone: the newest save","got":"save   5  2026-12-24 06:13:01.761  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:13:07Z","test":"disk","what":"round 5, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:13:23Z","test":"disk","what":"round 6, with memory: bug 149 is among those found (142 to 184)","got":"1","ok":true}
+{"at":"2026-12-24T05:13:24Z","test":"disk","what":"round 6, disks alone: the newest save","got":"save   5  2026-12-24 06:13:19.546  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:13:24Z","test":"disk","what":"round 6, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:13:41Z","test":"disk","what":"round 7, with memory: bug 145 is among those found (143 to 186)","got":"1","ok":true}
+{"at":"2026-12-24T05:13:42Z","test":"disk","what":"round 7, disks alone: the newest save","got":"save   5  2026-12-24 06:13:37.331  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:13:42Z","test":"disk","what":"round 7, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:13:58Z","test":"disk","what":"round 8, with memory: bug 91 is among those found (63 to 106)","got":"1","ok":true}
+{"at":"2026-12-24T05:14:00Z","test":"disk","what":"round 8, disks alone: the newest save","got":"save   5  2026-12-24 06:13:55.003  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:14:00Z","test":"disk","what":"round 8, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:14:16Z","test":"disk","what":"round 9, with memory: bug 135 is among those found (102 to 144)","got":"1","ok":true}
+{"at":"2026-12-24T05:14:17Z","test":"disk","what":"round 9, disks alone: the newest save","got":"save   5  2026-12-24 06:14:12.563  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:14:17Z","test":"disk","what":"round 9, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:14:34Z","test":"disk","what":"round 10, with memory: bug 90 is among those found (62 to 105)","got":"1","ok":true}
+{"at":"2026-12-24T05:14:35Z","test":"disk","what":"round 10, disks alone: the newest save","got":"save   5  2026-12-24 06:14:30.371  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:14:35Z","test":"disk","what":"round 10, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:14:35Z","test":"disk","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T05:14:35Z","test":"disk","what":"copy disks left","got":"0","ok":true}
+{"at":"2026-12-24T05:14:35Z","test":"disk","batch":3,"exit":0,"seconds":177,"mains":1,"code":"951bf40"}
+{"at":"2026-12-24T05:14:54Z","test":"disk","what":"round 1, with memory: bug 109 is among those found (102 to 144)","got":"1","ok":true}
+{"at":"2026-12-24T05:14:55Z","test":"disk","what":"round 1, disks alone: the newest save","got":"save   5  2026-12-24 06:14:50.866  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:14:55Z","test":"disk","what":"round 1, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:15:11Z","test":"disk","what":"round 2, with memory: bug 158 is among those found (142 to 183)","got":"1","ok":true}
+{"at":"2026-12-24T05:15:13Z","test":"disk","what":"round 2, disks alone: the newest save","got":"save   5  2026-12-24 06:15:08.100  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:15:13Z","test":"disk","what":"round 2, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:15:30Z","test":"disk","what":"round 3, with memory: bug 157 is among those found (142 to 184)","got":"1","ok":true}
+{"at":"2026-12-24T05:15:31Z","test":"disk","what":"round 3, disks alone: the newest save","got":"save   5  2026-12-24 06:15:25.883  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:15:31Z","test":"disk","what":"round 3, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:15:47Z","test":"disk","what":"round 4, with memory: bug 156 is among those found (143 to 184)","got":"1","ok":true}
+{"at":"2026-12-24T05:15:48Z","test":"disk","what":"round 4, disks alone: the newest save","got":"save   5  2026-12-24 06:15:44.084  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:15:48Z","test":"disk","what":"round 4, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:16:05Z","test":"disk","what":"round 5, with memory: bug 108 is among those found (102 to 145)","got":"1","ok":true}
+{"at":"2026-12-24T05:16:06Z","test":"disk","what":"round 5, disks alone: the newest save","got":"save   5  2026-12-24 06:16:01.412  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:16:06Z","test":"disk","what":"round 5, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:16:22Z","test":"disk","what":"round 6, with memory: bug 159 is among those found (142 to 185)","got":"1","ok":true}
+{"at":"2026-12-24T05:16:24Z","test":"disk","what":"round 6, disks alone: the newest save","got":"save   5  2026-12-24 06:16:19.053  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:16:24Z","test":"disk","what":"round 6, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:16:40Z","test":"disk","what":"round 7, with memory: bug 116 is among those found (102 to 145)","got":"1","ok":true}
+{"at":"2026-12-24T05:16:42Z","test":"disk","what":"round 7, disks alone: the newest save","got":"save   5  2026-12-24 06:16:36.801  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:16:42Z","test":"disk","what":"round 7, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:16:58Z","test":"disk","what":"round 8, with memory: bug 93 is among those found (63 to 104)","got":"1","ok":true}
+{"at":"2026-12-24T05:16:59Z","test":"disk","what":"round 8, disks alone: the newest save","got":"save   5  2026-12-24 06:16:54.598  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:16:59Z","test":"disk","what":"round 8, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:17:16Z","test":"disk","what":"round 9, with memory: bug 152 is among those found (142 to 184)","got":"1","ok":true}
+{"at":"2026-12-24T05:17:17Z","test":"disk","what":"round 9, disks alone: the newest save","got":"save   5  2026-12-24 06:17:12.025  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:17:17Z","test":"disk","what":"round 9, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:17:34Z","test":"disk","what":"round 10, with memory: bug 147 is among those found (142 to 185)","got":"1","ok":true}
+{"at":"2026-12-24T05:17:35Z","test":"disk","what":"round 10, disks alone: the newest save","got":"save   5  2026-12-24 06:17:30.089  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:17:35Z","test":"disk","what":"round 10, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:17:35Z","test":"disk","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T05:17:35Z","test":"disk","what":"copy disks left","got":"0","ok":true}
+{"at":"2026-12-24T05:17:35Z","test":"disk","batch":4,"exit":0,"seconds":177,"mains":1,"code":"951bf40"}
+{"at":"2026-12-24T05:17:54Z","test":"disk","what":"round 1, with memory: bug 131 is among those found (102 to 144)","got":"1","ok":true}
+{"at":"2026-12-24T05:17:56Z","test":"disk","what":"round 1, disks alone: the newest save","got":"save   5  2026-12-24 06:17:51.096  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:17:56Z","test":"disk","what":"round 1, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:18:13Z","test":"disk","what":"round 2, with memory: bug 116 is among those found (102 to 144)","got":"1","ok":true}
+{"at":"2026-12-24T05:18:14Z","test":"disk","what":"round 2, disks alone: the newest save","got":"save   5  2026-12-24 06:18:09.038  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:18:14Z","test":"disk","what":"round 2, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:18:31Z","test":"disk","what":"round 3, with memory: bug 152 is among those found (143 to 186)","got":"1","ok":true}
+{"at":"2026-12-24T05:18:32Z","test":"disk","what":"round 3, disks alone: the newest save","got":"save   5  2026-12-24 06:18:27.234  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:18:32Z","test":"disk","what":"round 3, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:18:48Z","test":"disk","what":"round 4, with memory: bug 118 is among those found (103 to 145)","got":"1","ok":true}
+{"at":"2026-12-24T05:18:50Z","test":"disk","what":"round 4, disks alone: the newest save","got":"save   5  2026-12-24 06:18:45.092  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:18:50Z","test":"disk","what":"round 4, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:19:06Z","test":"disk","what":"round 5, with memory: bug 106 is among those found (102 to 144)","got":"1","ok":true}
+{"at":"2026-12-24T05:19:08Z","test":"disk","what":"round 5, disks alone: the newest save","got":"save   5  2026-12-24 06:19:02.742  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:19:08Z","test":"disk","what":"round 5, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:19:24Z","test":"disk","what":"round 6, with memory: bug 130 is among those found (102 to 144)","got":"1","ok":true}
+{"at":"2026-12-24T05:19:25Z","test":"disk","what":"round 6, disks alone: the newest save","got":"save   5  2026-12-24 06:19:20.512  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:19:25Z","test":"disk","what":"round 6, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:19:42Z","test":"disk","what":"round 7, with memory: bug 143 is among those found (103 to 144)","got":"1","ok":true}
+{"at":"2026-12-24T05:19:43Z","test":"disk","what":"round 7, disks alone: the newest save","got":"save   5  2026-12-24 06:19:38.212  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:19:43Z","test":"disk","what":"round 7, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:19:59Z","test":"disk","what":"round 8, with memory: bug 153 is among those found (143 to 186)","got":"1","ok":true}
+{"at":"2026-12-24T05:20:01Z","test":"disk","what":"round 8, disks alone: the newest save","got":"save   5  2026-12-24 06:19:55.982  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:20:01Z","test":"disk","what":"round 8, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:20:17Z","test":"disk","what":"round 9, with memory: bug 92 is among those found (62 to 105)","got":"1","ok":true}
+{"at":"2026-12-24T05:20:18Z","test":"disk","what":"round 9, disks alone: the newest save","got":"save   5  2026-12-24 06:20:13.701  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:20:19Z","test":"disk","what":"round 9, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:20:35Z","test":"disk","what":"round 10, with memory: bug 146 is among those found (143 to 186)","got":"1","ok":true}
+{"at":"2026-12-24T05:20:36Z","test":"disk","what":"round 10, disks alone: the newest save","got":"save   5  2026-12-24 06:20:31.499  healthy  (200)","ok":true}
+{"at":"2026-12-24T05:20:36Z","test":"disk","what":"round 10, disks alone: the search","got":"error: the newest save is healthy, so there is nothing to find","ok":true}
+{"at":"2026-12-24T05:20:36Z","test":"disk","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T05:20:36Z","test":"disk","what":"copy disks left","got":"0","ok":true}
+{"at":"2026-12-24T05:20:36Z","test":"disk","batch":5,"exit":0,"seconds":178,"mains":1,"code":"951bf40"}
+{"at":"2026-12-24T05:21:00Z","test":"group","what":"round 1, bug at 121","got":"121","ok":true}
+{"at":"2026-12-24T05:21:00Z","test":"group","what":"round 1, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:21:23Z","test":"group","what":"round 2, bug at 133","got":"133","ok":true}
+{"at":"2026-12-24T05:21:23Z","test":"group","what":"round 2, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:21:45Z","test":"group","what":"round 3, bug at 119","got":"119","ok":true}
+{"at":"2026-12-24T05:21:45Z","test":"group","what":"round 3, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:22:10Z","test":"group","what":"round 4, bug at 106","got":"106","ok":true}
+{"at":"2026-12-24T05:22:10Z","test":"group","what":"round 4, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:22:33Z","test":"group","what":"round 5, bug at 123","got":"123","ok":true}
+{"at":"2026-12-24T05:22:33Z","test":"group","what":"round 5, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:22:54Z","test":"group","what":"round 6, bug at 93","got":"93","ok":true}
+{"at":"2026-12-24T05:22:54Z","test":"group","what":"round 6, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:23:16Z","test":"group","what":"round 7, bug at 120","got":"120","ok":true}
+{"at":"2026-12-24T05:23:16Z","test":"group","what":"round 7, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:23:37Z","test":"group","what":"round 8, bug at 108","got":"108","ok":true}
+{"at":"2026-12-24T05:23:37Z","test":"group","what":"round 8, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:23:59Z","test":"group","what":"round 9, bug at 118","got":"118","ok":true}
+{"at":"2026-12-24T05:23:59Z","test":"group","what":"round 9, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:24:21Z","test":"group","what":"round 10, bug at 139","got":"139","ok":true}
+{"at":"2026-12-24T05:24:21Z","test":"group","what":"round 10, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:24:21Z","test":"group","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T05:24:21Z","test":"group","what":"copy networks left","got":"0","ok":true}
+{"at":"2026-12-24T05:24:22Z","test":"group","batch":1,"exit":0,"seconds":223,"mains":1,"code":"951bf40"}
+{"at":"2026-12-24T05:24:46Z","test":"group","what":"round 1, bug at 123","got":"123","ok":true}
+{"at":"2026-12-24T05:24:46Z","test":"group","what":"round 1, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:25:08Z","test":"group","what":"round 2, bug at 131","got":"131","ok":true}
+{"at":"2026-12-24T05:25:08Z","test":"group","what":"round 2, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:25:32Z","test":"group","what":"round 3, bug at 123","got":"123","ok":true}
+{"at":"2026-12-24T05:25:32Z","test":"group","what":"round 3, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:25:54Z","test":"group","what":"round 4, bug at 130","got":"130","ok":true}
+{"at":"2026-12-24T05:25:54Z","test":"group","what":"round 4, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:26:16Z","test":"group","what":"round 5, bug at 114","got":"114","ok":true}
+{"at":"2026-12-24T05:26:16Z","test":"group","what":"round 5, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:26:39Z","test":"group","what":"round 6, bug at 92","got":"92","ok":true}
+{"at":"2026-12-24T05:26:39Z","test":"group","what":"round 6, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:27:00Z","test":"group","what":"round 7, bug at 123","got":"123","ok":true}
+{"at":"2026-12-24T05:27:00Z","test":"group","what":"round 7, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:27:22Z","test":"group","what":"round 8, bug at 120","got":"120","ok":true}
+{"at":"2026-12-24T05:27:22Z","test":"group","what":"round 8, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:27:44Z","test":"group","what":"round 9, bug at 101","got":"101","ok":true}
+{"at":"2026-12-24T05:27:44Z","test":"group","what":"round 9, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:28:06Z","test":"group","what":"round 10, bug at 129","got":"129","ok":true}
+{"at":"2026-12-24T05:28:06Z","test":"group","what":"round 10, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:28:06Z","test":"group","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T05:28:06Z","test":"group","what":"copy networks left","got":"0","ok":true}
+{"at":"2026-12-24T05:28:07Z","test":"group","batch":2,"exit":0,"seconds":223,"mains":1,"code":"951bf40"}
+{"at":"2026-12-24T05:28:31Z","test":"group","what":"round 1, bug at 93","got":"93","ok":true}
+{"at":"2026-12-24T05:28:31Z","test":"group","what":"round 1, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:28:54Z","test":"group","what":"round 2, bug at 150","got":"150","ok":true}
+{"at":"2026-12-24T05:28:54Z","test":"group","what":"round 2, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:29:17Z","test":"group","what":"round 3, bug at 99","got":"99","ok":true}
+{"at":"2026-12-24T05:29:18Z","test":"group","what":"round 3, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:29:41Z","test":"group","what":"round 4, bug at 152","got":"152","ok":true}
+{"at":"2026-12-24T05:29:41Z","test":"group","what":"round 4, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:30:02Z","test":"group","what":"round 5, bug at 112","got":"112","ok":true}
+{"at":"2026-12-24T05:30:02Z","test":"group","what":"round 5, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:30:24Z","test":"group","what":"round 6, bug at 112","got":"112","ok":true}
+{"at":"2026-12-24T05:30:24Z","test":"group","what":"round 6, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:30:47Z","test":"group","what":"round 7, bug at 150","got":"150","ok":true}
+{"at":"2026-12-24T05:30:47Z","test":"group","what":"round 7, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:31:12Z","test":"group","what":"round 8, bug at 102","got":"102","ok":true}
+{"at":"2026-12-24T05:31:12Z","test":"group","what":"round 8, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:31:34Z","test":"group","what":"round 9, bug at 121","got":"121","ok":true}
+{"at":"2026-12-24T05:31:34Z","test":"group","what":"round 9, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:31:56Z","test":"group","what":"round 10, bug at 121","got":"121","ok":true}
+{"at":"2026-12-24T05:31:56Z","test":"group","what":"round 10, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:31:56Z","test":"group","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T05:31:56Z","test":"group","what":"copy networks left","got":"0","ok":true}
+{"at":"2026-12-24T05:31:57Z","test":"group","batch":3,"exit":0,"seconds":227,"mains":1,"code":"951bf40"}
+{"at":"2026-12-24T05:32:22Z","test":"group","what":"round 1, bug at 130","got":"130","ok":true}
+{"at":"2026-12-24T05:32:22Z","test":"group","what":"round 1, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:32:44Z","test":"group","what":"round 2, bug at 125","got":"125","ok":true}
+{"at":"2026-12-24T05:32:44Z","test":"group","what":"round 2, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:33:06Z","test":"group","what":"round 3, bug at 104","got":"104","ok":true}
+{"at":"2026-12-24T05:33:06Z","test":"group","what":"round 3, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:33:29Z","test":"group","what":"round 4, bug at 132","got":"132","ok":true}
+{"at":"2026-12-24T05:33:29Z","test":"group","what":"round 4, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:33:51Z","test":"group","what":"round 5, bug at 100","got":"100","ok":true}
+{"at":"2026-12-24T05:33:51Z","test":"group","what":"round 5, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:34:14Z","test":"group","what":"round 6, bug at 115","got":"115","ok":true}
+{"at":"2026-12-24T05:34:14Z","test":"group","what":"round 6, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:34:35Z","test":"group","what":"round 7, bug at 96","got":"96","ok":true}
+{"at":"2026-12-24T05:34:35Z","test":"group","what":"round 7, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:34:58Z","test":"group","what":"round 8, bug at 115","got":"115","ok":true}
+{"at":"2026-12-24T05:34:58Z","test":"group","what":"round 8, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:35:21Z","test":"group","what":"round 9, bug at 128","got":"128","ok":true}
+{"at":"2026-12-24T05:35:21Z","test":"group","what":"round 9, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:35:43Z","test":"group","what":"round 10, bug at 113","got":"113","ok":true}
+{"at":"2026-12-24T05:35:43Z","test":"group","what":"round 10, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:35:43Z","test":"group","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T05:35:43Z","test":"group","what":"copy networks left","got":"0","ok":true}
+{"at":"2026-12-24T05:35:43Z","test":"group","batch":4,"exit":0,"seconds":224,"mains":1,"code":"951bf40"}
+{"at":"2026-12-24T05:36:10Z","test":"group","what":"round 1, bug at 118","got":"118","ok":true}
+{"at":"2026-12-24T05:36:10Z","test":"group","what":"round 1, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:36:33Z","test":"group","what":"round 2, bug at 117","got":"117","ok":true}
+{"at":"2026-12-24T05:36:33Z","test":"group","what":"round 2, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:36:55Z","test":"group","what":"round 3, bug at 101","got":"101","ok":true}
+{"at":"2026-12-24T05:36:55Z","test":"group","what":"round 3, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:37:16Z","test":"group","what":"round 4, bug at 108","got":"108","ok":true}
+{"at":"2026-12-24T05:37:16Z","test":"group","what":"round 4, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:37:38Z","test":"group","what":"round 5, bug at 121","got":"121","ok":true}
+{"at":"2026-12-24T05:37:38Z","test":"group","what":"round 5, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:38:01Z","test":"group","what":"round 6, bug at 90","got":"90","ok":true}
+{"at":"2026-12-24T05:38:01Z","test":"group","what":"round 6, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:38:24Z","test":"group","what":"round 7, bug at 156","got":"156","ok":true}
+{"at":"2026-12-24T05:38:24Z","test":"group","what":"round 7, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:38:47Z","test":"group","what":"round 8, bug at 121","got":"121","ok":true}
+{"at":"2026-12-24T05:38:47Z","test":"group","what":"round 8, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:39:09Z","test":"group","what":"round 9, bug at 107","got":"107","ok":true}
+{"at":"2026-12-24T05:39:09Z","test":"group","what":"round 9, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:39:31Z","test":"group","what":"round 10, bug at 151","got":"151","ok":true}
+{"at":"2026-12-24T05:39:31Z","test":"group","what":"round 10, saves that failed","got":"0","ok":true}
+{"at":"2026-12-24T05:39:31Z","test":"group","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T05:39:31Z","test":"group","what":"copy networks left","got":"0","ok":true}
+{"at":"2026-12-24T05:39:32Z","test":"group","batch":5,"exit":0,"seconds":226,"mains":1,"code":"951bf40"}
+{"at":"2026-12-24T05:39:54Z","test":"whatif","what":"round 1, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T05:39:54Z","test":"whatif","what":"round 1, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  11 of 40 requests refused","ok":true}
+{"at":"2026-12-24T05:40:32Z","test":"whatif","what":"round 1, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T05:40:52Z","test":"whatif","what":"round 2, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T05:40:52Z","test":"whatif","what":"round 2, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  11 of 40 requests refused","ok":true}
+{"at":"2026-12-24T05:41:28Z","test":"whatif","what":"round 2, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T05:41:47Z","test":"whatif","what":"round 3, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T05:41:47Z","test":"whatif","what":"round 3, one machine, full disk","got":"full disk, tinybank                   healthy  (200)","ok":false}
+{"at":"2026-12-24T05:42:26Z","test":"whatif","what":"round 3, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T05:42:46Z","test":"whatif","what":"round 4, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T05:42:46Z","test":"whatif","what":"round 4, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  9 of 40 requests refused","ok":true}
+{"at":"2026-12-24T05:43:24Z","test":"whatif","what":"round 4, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db; no network for 3 s, splitbank","ok":false}
+{"at":"2026-12-24T05:43:44Z","test":"whatif","what":"round 5, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T05:43:44Z","test":"whatif","what":"round 5, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  12 of 40 requests refused","ok":true}
+{"at":"2026-12-24T05:44:21Z","test":"whatif","what":"round 5, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T05:44:41Z","test":"whatif","what":"round 6, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T05:44:41Z","test":"whatif","what":"round 6, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  13 of 40 requests refused","ok":true}
+{"at":"2026-12-24T05:45:19Z","test":"whatif","what":"round 6, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T05:45:39Z","test":"whatif","what":"round 7, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T05:45:39Z","test":"whatif","what":"round 7, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  14 of 40 requests refused","ok":true}
+{"at":"2026-12-24T05:46:17Z","test":"whatif","what":"round 7, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T05:46:36Z","test":"whatif","what":"round 8, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T05:46:36Z","test":"whatif","what":"round 8, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  13 of 40 requests refused","ok":true}
+{"at":"2026-12-24T05:47:14Z","test":"whatif","what":"round 8, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T05:47:34Z","test":"whatif","what":"round 9, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T05:47:34Z","test":"whatif","what":"round 9, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  11 of 40 requests refused","ok":true}
+{"at":"2026-12-24T05:48:12Z","test":"whatif","what":"round 9, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T05:48:31Z","test":"whatif","what":"round 10, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T05:48:31Z","test":"whatif","what":"round 10, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  14 of 40 requests refused","ok":true}
+{"at":"2026-12-24T05:49:09Z","test":"whatif","what":"round 10, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T05:49:09Z","test":"whatif","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T05:49:10Z","test":"whatif","batch":1,"exit":1,"seconds":575,"mains":1,"code":"951bf40"}
+{"at":"2026-12-24T05:49:32Z","test":"whatif","what":"round 1, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T05:49:32Z","test":"whatif","what":"round 1, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  15 of 40 requests refused","ok":true}
+{"at":"2026-12-24T05:50:10Z","test":"whatif","what":"round 1, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T05:50:30Z","test":"whatif","what":"round 2, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T05:50:30Z","test":"whatif","what":"round 2, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  11 of 40 requests refused","ok":true}
+{"at":"2026-12-24T05:51:07Z","test":"whatif","what":"round 2, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T05:51:27Z","test":"whatif","what":"round 3, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T05:51:27Z","test":"whatif","what":"round 3, one machine, full disk","got":"full disk, tinybank                   healthy  (200)","ok":false}
+{"at":"2026-12-24T05:52:12Z","test":"whatif","what":"round 3, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T05:52:32Z","test":"whatif","what":"round 4, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T05:52:32Z","test":"whatif","what":"round 4, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  10 of 40 requests refused","ok":true}
+{"at":"2026-12-24T05:53:10Z","test":"whatif","what":"round 4, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T05:53:29Z","test":"whatif","what":"round 5, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T05:53:29Z","test":"whatif","what":"round 5, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  10 of 40 requests refused","ok":true}
+{"at":"2026-12-24T05:54:07Z","test":"whatif","what":"round 5, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T05:54:27Z","test":"whatif","what":"round 6, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T05:54:27Z","test":"whatif","what":"round 6, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  14 of 40 requests refused","ok":true}
+{"at":"2026-12-24T05:55:03Z","test":"whatif","what":"round 6, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T05:55:23Z","test":"whatif","what":"round 7, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T05:55:23Z","test":"whatif","what":"round 7, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  12 of 40 requests refused","ok":true}
+{"at":"2026-12-24T05:56:01Z","test":"whatif","what":"round 7, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T05:56:21Z","test":"whatif","what":"round 8, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T05:56:21Z","test":"whatif","what":"round 8, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  14 of 40 requests refused","ok":true}
+{"at":"2026-12-24T05:56:59Z","test":"whatif","what":"round 8, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T05:57:18Z","test":"whatif","what":"round 9, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T05:57:18Z","test":"whatif","what":"round 9, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  11 of 40 requests refused","ok":true}
+{"at":"2026-12-24T05:57:56Z","test":"whatif","what":"round 9, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T05:58:16Z","test":"whatif","what":"round 10, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T05:58:16Z","test":"whatif","what":"round 10, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  10 of 40 requests refused","ok":true}
+{"at":"2026-12-24T05:58:54Z","test":"whatif","what":"round 10, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db; no network for 3 s, splitbank","ok":false}
+{"at":"2026-12-24T05:58:54Z","test":"whatif","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T05:58:55Z","test":"whatif","batch":2,"exit":1,"seconds":582,"mains":1,"code":"951bf40"}
+{"at":"2026-12-24T05:59:17Z","test":"whatif","what":"round 1, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T05:59:17Z","test":"whatif","what":"round 1, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  12 of 40 requests refused","ok":true}
+{"at":"2026-12-24T05:59:55Z","test":"whatif","what":"round 1, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T06:00:15Z","test":"whatif","what":"round 2, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T06:00:15Z","test":"whatif","what":"round 2, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  12 of 40 requests refused","ok":true}
+{"at":"2026-12-24T06:00:52Z","test":"whatif","what":"round 2, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T06:01:12Z","test":"whatif","what":"round 3, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T06:01:12Z","test":"whatif","what":"round 3, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  13 of 40 requests refused","ok":true}
+{"at":"2026-12-24T06:01:50Z","test":"whatif","what":"round 3, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T06:02:10Z","test":"whatif","what":"round 4, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T06:02:10Z","test":"whatif","what":"round 4, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  10 of 40 requests refused","ok":true}
+{"at":"2026-12-24T06:02:47Z","test":"whatif","what":"round 4, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T06:03:07Z","test":"whatif","what":"round 5, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T06:03:07Z","test":"whatif","what":"round 5, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  14 of 40 requests refused","ok":true}
+{"at":"2026-12-24T06:03:45Z","test":"whatif","what":"round 5, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T06:04:05Z","test":"whatif","what":"round 6, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T06:04:05Z","test":"whatif","what":"round 6, one machine, full disk","got":"full disk, tinybank                   healthy  (200)","ok":false}
+{"at":"2026-12-24T06:04:43Z","test":"whatif","what":"round 6, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T06:05:03Z","test":"whatif","what":"round 7, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T06:05:03Z","test":"whatif","what":"round 7, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  11 of 40 requests refused","ok":true}
+{"at":"2026-12-24T06:05:39Z","test":"whatif","what":"round 7, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T06:05:59Z","test":"whatif","what":"round 8, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T06:05:59Z","test":"whatif","what":"round 8, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  13 of 40 requests refused","ok":true}
+{"at":"2026-12-24T06:06:42Z","test":"whatif","what":"round 8, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T06:07:02Z","test":"whatif","what":"round 9, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T06:07:02Z","test":"whatif","what":"round 9, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  14 of 40 requests refused","ok":true}
+{"at":"2026-12-24T06:07:40Z","test":"whatif","what":"round 9, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T06:08:00Z","test":"whatif","what":"round 10, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T06:08:00Z","test":"whatif","what":"round 10, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  12 of 40 requests refused","ok":true}
+{"at":"2026-12-24T06:08:38Z","test":"whatif","what":"round 10, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db; no network for 3 s, splitbank","ok":false}
+{"at":"2026-12-24T06:08:38Z","test":"whatif","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T06:08:39Z","test":"whatif","batch":3,"exit":1,"seconds":582,"mains":1,"code":"951bf40"}
+{"at":"2026-12-24T06:09:01Z","test":"whatif","what":"round 1, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T06:09:01Z","test":"whatif","what":"round 1, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  12 of 40 requests refused","ok":true}
+{"at":"2026-12-24T06:09:39Z","test":"whatif","what":"round 1, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T06:09:59Z","test":"whatif","what":"round 2, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T06:09:59Z","test":"whatif","what":"round 2, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  12 of 40 requests refused","ok":true}
+{"at":"2026-12-24T06:10:35Z","test":"whatif","what":"round 2, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T06:10:55Z","test":"whatif","what":"round 3, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T06:10:55Z","test":"whatif","what":"round 3, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  13 of 40 requests refused","ok":true}
+{"at":"2026-12-24T06:11:39Z","test":"whatif","what":"round 3, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T06:11:59Z","test":"whatif","what":"round 4, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T06:11:59Z","test":"whatif","what":"round 4, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  14 of 40 requests refused","ok":true}
+{"at":"2026-12-24T06:12:37Z","test":"whatif","what":"round 4, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T06:12:57Z","test":"whatif","what":"round 5, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T06:12:57Z","test":"whatif","what":"round 5, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  12 of 40 requests refused","ok":true}
+{"at":"2026-12-24T06:13:35Z","test":"whatif","what":"round 5, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T06:13:55Z","test":"whatif","what":"round 6, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T06:13:55Z","test":"whatif","what":"round 6, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  12 of 40 requests refused","ok":true}
+{"at":"2026-12-24T06:14:33Z","test":"whatif","what":"round 6, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T06:14:53Z","test":"whatif","what":"round 7, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T06:14:53Z","test":"whatif","what":"round 7, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  13 of 40 requests refused","ok":true}
+{"at":"2026-12-24T06:15:31Z","test":"whatif","what":"round 7, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T06:15:51Z","test":"whatif","what":"round 8, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T06:15:51Z","test":"whatif","what":"round 8, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  12 of 40 requests refused","ok":true}
+{"at":"2026-12-24T06:16:28Z","test":"whatif","what":"round 8, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T06:16:48Z","test":"whatif","what":"round 9, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T06:16:48Z","test":"whatif","what":"round 9, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  11 of 40 requests refused","ok":true}
+{"at":"2026-12-24T06:17:26Z","test":"whatif","what":"round 9, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T06:17:46Z","test":"whatif","what":"round 10, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T06:17:46Z","test":"whatif","what":"round 10, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  11 of 40 requests refused","ok":true}
+{"at":"2026-12-24T06:18:24Z","test":"whatif","what":"round 10, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T06:18:24Z","test":"whatif","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T06:18:25Z","test":"whatif","batch":4,"exit":0,"seconds":583,"mains":1,"code":"951bf40"}
+{"at":"2026-12-24T06:18:47Z","test":"whatif","what":"round 1, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T06:18:47Z","test":"whatif","what":"round 1, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  11 of 40 requests refused","ok":true}
+{"at":"2026-12-24T06:19:25Z","test":"whatif","what":"round 1, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T06:19:45Z","test":"whatif","what":"round 2, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T06:19:45Z","test":"whatif","what":"round 2, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  13 of 40 requests refused","ok":true}
+{"at":"2026-12-24T06:20:23Z","test":"whatif","what":"round 2, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T06:20:43Z","test":"whatif","what":"round 3, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T06:20:43Z","test":"whatif","what":"round 3, one machine, full disk","got":"full disk, tinybank                   healthy  (200)","ok":false}
+{"at":"2026-12-24T06:21:22Z","test":"whatif","what":"round 3, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T06:21:41Z","test":"whatif","what":"round 4, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T06:21:41Z","test":"whatif","what":"round 4, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  12 of 40 requests refused","ok":true}
+{"at":"2026-12-24T06:22:20Z","test":"whatif","what":"round 4, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T06:22:39Z","test":"whatif","what":"round 5, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T06:22:39Z","test":"whatif","what":"round 5, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  13 of 40 requests refused","ok":true}
+{"at":"2026-12-24T06:23:17Z","test":"whatif","what":"round 5, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T06:23:37Z","test":"whatif","what":"round 6, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T06:23:37Z","test":"whatif","what":"round 6, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  12 of 40 requests refused","ok":true}
+{"at":"2026-12-24T06:24:15Z","test":"whatif","what":"round 6, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T06:24:35Z","test":"whatif","what":"round 7, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T06:24:35Z","test":"whatif","what":"round 7, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  13 of 40 requests refused","ok":true}
+{"at":"2026-12-24T06:25:13Z","test":"whatif","what":"round 7, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T06:25:33Z","test":"whatif","what":"round 8, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T06:25:33Z","test":"whatif","what":"round 8, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  13 of 40 requests refused","ok":true}
+{"at":"2026-12-24T06:26:11Z","test":"whatif","what":"round 8, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T06:26:31Z","test":"whatif","what":"round 9, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T06:26:31Z","test":"whatif","what":"round 9, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  13 of 40 requests refused","ok":true}
+{"at":"2026-12-24T06:27:09Z","test":"whatif","what":"round 9, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T06:27:29Z","test":"whatif","what":"round 10, one machine","got":"/verify held through every fault.","ok":true}
+{"at":"2026-12-24T06:27:29Z","test":"whatif","what":"round 10, one machine, full disk","got":"full disk, tinybank                   healthy  (200)  13 of 40 requests refused","ok":true}
+{"at":"2026-12-24T06:28:07Z","test":"whatif","what":"round 10, two machines","got":"/verify fails after: crash and restart, splitbank; crash and restart, splitbank-db","ok":true}
+{"at":"2026-12-24T06:28:07Z","test":"whatif","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T06:28:07Z","test":"whatif","batch":5,"exit":1,"seconds":579,"mains":1,"code":"951bf40"}
+{"at":"2026-12-24T06:28:33Z","test":"fix","what":"round 1, bug at 101","got":"BROKEN  (500)  no fix; after seq 101","ok":true}
+{"at":"2026-12-24T06:28:33Z","test":"fix","what":"round 1, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:28:33Z","test":"fix","what":"round 1, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:28:57Z","test":"fix","what":"round 2, bug at 139","got":"BROKEN  (500)  no fix; after seq 139","ok":true}
+{"at":"2026-12-24T06:28:57Z","test":"fix","what":"round 2, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:28:57Z","test":"fix","what":"round 2, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:29:20Z","test":"fix","what":"round 3, bug at 113","got":"BROKEN  (500)  no fix; after seq 113","ok":true}
+{"at":"2026-12-24T06:29:20Z","test":"fix","what":"round 3, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:29:20Z","test":"fix","what":"round 3, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:29:43Z","test":"fix","what":"round 4, bug at 111","got":"BROKEN  (500)  no fix; after seq 111","ok":true}
+{"at":"2026-12-24T06:29:43Z","test":"fix","what":"round 4, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:29:43Z","test":"fix","what":"round 4, few requests refused with the new code","got":"1","ok":true}
+{"at":"2026-12-24T06:30:07Z","test":"fix","what":"round 5, bug at 99","got":"BROKEN  (500)  no fix; after seq 99","ok":true}
+{"at":"2026-12-24T06:30:07Z","test":"fix","what":"round 5, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:30:07Z","test":"fix","what":"round 5, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:30:30Z","test":"fix","what":"round 6, bug at 140","got":"BROKEN  (500)  no fix; after seq 140","ok":true}
+{"at":"2026-12-24T06:30:31Z","test":"fix","what":"round 6, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:30:31Z","test":"fix","what":"round 6, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:30:54Z","test":"fix","what":"round 7, bug at 152","got":"BROKEN  (500)  no fix; after seq 152","ok":true}
+{"at":"2026-12-24T06:30:54Z","test":"fix","what":"round 7, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:30:54Z","test":"fix","what":"round 7, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:31:17Z","test":"fix","what":"round 8, bug at 137","got":"BROKEN  (500)  no fix; after seq 137","ok":true}
+{"at":"2026-12-24T06:31:17Z","test":"fix","what":"round 8, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:31:17Z","test":"fix","what":"round 8, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:31:41Z","test":"fix","what":"round 9, bug at 154","got":"BROKEN  (500)  no fix; after seq 154","ok":true}
+{"at":"2026-12-24T06:31:41Z","test":"fix","what":"round 9, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:31:41Z","test":"fix","what":"round 9, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:32:04Z","test":"fix","what":"round 10, bug at 156","got":"BROKEN  (500)  no fix; after seq 156","ok":true}
+{"at":"2026-12-24T06:32:04Z","test":"fix","what":"round 10, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:32:04Z","test":"fix","what":"round 10, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:32:06Z","test":"fix","what":"apply, not confirmed","got":"1","ok":true}
+{"at":"2026-12-24T06:32:06Z","test":"fix","what":"the code is as it was","got":"1","ok":true}
+{"at":"2026-12-24T06:32:07Z","test":"fix","what":"apply, confirmed","got":"1","ok":true}
+{"at":"2026-12-24T06:32:08Z","test":"fix","what":"tinybank after the bad transfer","got":"{\"ok\":true,\"total\":10000,\"expected\":10000}","ok":true}
+{"at":"2026-12-24T06:32:08Z","test":"fix","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T06:32:09Z","test":"fix","batch":1,"exit":0,"seconds":239,"mains":1,"code":"951bf40"}
+{"at":"2026-12-24T06:32:35Z","test":"fix","what":"round 1, bug at 159","got":"BROKEN  (500)  no fix; after seq 159","ok":true}
+{"at":"2026-12-24T06:32:35Z","test":"fix","what":"round 1, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:32:35Z","test":"fix","what":"round 1, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:32:58Z","test":"fix","what":"round 2, bug at 128","got":"BROKEN  (500)  no fix; after seq 128","ok":true}
+{"at":"2026-12-24T06:32:58Z","test":"fix","what":"round 2, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:32:58Z","test":"fix","what":"round 2, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:33:22Z","test":"fix","what":"round 3, bug at 123","got":"BROKEN  (500)  no fix; after seq 123","ok":true}
+{"at":"2026-12-24T06:33:22Z","test":"fix","what":"round 3, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:33:22Z","test":"fix","what":"round 3, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:33:45Z","test":"fix","what":"round 4, bug at 154","got":"BROKEN  (500)  no fix; after seq 154","ok":true}
+{"at":"2026-12-24T06:33:45Z","test":"fix","what":"round 4, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:33:45Z","test":"fix","what":"round 4, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:34:09Z","test":"fix","what":"round 5, bug at 144","got":"BROKEN  (500)  no fix; after seq 144","ok":true}
+{"at":"2026-12-24T06:34:09Z","test":"fix","what":"round 5, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:34:09Z","test":"fix","what":"round 5, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:34:32Z","test":"fix","what":"round 6, bug at 155","got":"BROKEN  (500)  no fix; after seq 155","ok":true}
+{"at":"2026-12-24T06:34:32Z","test":"fix","what":"round 6, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:34:32Z","test":"fix","what":"round 6, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:34:56Z","test":"fix","what":"round 7, bug at 104","got":"BROKEN  (500)  no fix; after seq 104","ok":true}
+{"at":"2026-12-24T06:34:56Z","test":"fix","what":"round 7, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:34:56Z","test":"fix","what":"round 7, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:35:19Z","test":"fix","what":"round 8, bug at 138","got":"BROKEN  (500)  no fix; after seq 138","ok":true}
+{"at":"2026-12-24T06:35:19Z","test":"fix","what":"round 8, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:35:19Z","test":"fix","what":"round 8, few requests refused with the new code","got":"1","ok":true}
+{"at":"2026-12-24T06:35:42Z","test":"fix","what":"round 9, bug at 92","got":"BROKEN  (500)  no fix; after seq 92","ok":true}
+{"at":"2026-12-24T06:35:42Z","test":"fix","what":"round 9, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:35:42Z","test":"fix","what":"round 9, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:36:06Z","test":"fix","what":"round 10, bug at 133","got":"BROKEN  (500)  no fix; after seq 133","ok":true}
+{"at":"2026-12-24T06:36:06Z","test":"fix","what":"round 10, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:36:06Z","test":"fix","what":"round 10, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:36:07Z","test":"fix","what":"apply, not confirmed","got":"1","ok":true}
+{"at":"2026-12-24T06:36:07Z","test":"fix","what":"the code is as it was","got":"1","ok":true}
+{"at":"2026-12-24T06:36:08Z","test":"fix","what":"apply, confirmed","got":"1","ok":true}
+{"at":"2026-12-24T06:36:09Z","test":"fix","what":"tinybank after the bad transfer","got":"{\"ok\":true,\"total\":10000,\"expected\":10000}","ok":true}
+{"at":"2026-12-24T06:36:09Z","test":"fix","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T06:36:10Z","test":"fix","batch":2,"exit":0,"seconds":239,"mains":1,"code":"951bf40"}
+{"at":"2026-12-24T06:36:36Z","test":"fix","what":"round 1, bug at 125","got":"BROKEN  (500)  no fix; after seq 125","ok":true}
+{"at":"2026-12-24T06:36:36Z","test":"fix","what":"round 1, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:36:36Z","test":"fix","what":"round 1, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:37:00Z","test":"fix","what":"round 2, bug at 132","got":"BROKEN  (500)  no fix; after seq 132","ok":true}
+{"at":"2026-12-24T06:37:00Z","test":"fix","what":"round 2, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:37:00Z","test":"fix","what":"round 2, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:37:23Z","test":"fix","what":"round 3, bug at 144","got":"BROKEN  (500)  no fix; after seq 144","ok":true}
+{"at":"2026-12-24T06:37:23Z","test":"fix","what":"round 3, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:37:23Z","test":"fix","what":"round 3, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:37:46Z","test":"fix","what":"round 4, bug at 143","got":"BROKEN  (500)  no fix; after seq 143","ok":true}
+{"at":"2026-12-24T06:37:46Z","test":"fix","what":"round 4, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:37:46Z","test":"fix","what":"round 4, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:38:10Z","test":"fix","what":"round 5, bug at 147","got":"BROKEN  (500)  no fix; after seq 147","ok":true}
+{"at":"2026-12-24T06:38:10Z","test":"fix","what":"round 5, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:38:10Z","test":"fix","what":"round 5, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:38:34Z","test":"fix","what":"round 6, bug at 114","got":"BROKEN  (500)  no fix; after seq 114","ok":true}
+{"at":"2026-12-24T06:38:34Z","test":"fix","what":"round 6, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:38:34Z","test":"fix","what":"round 6, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:38:57Z","test":"fix","what":"round 7, bug at 135","got":"BROKEN  (500)  no fix; after seq 135","ok":true}
+{"at":"2026-12-24T06:38:57Z","test":"fix","what":"round 7, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:38:57Z","test":"fix","what":"round 7, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:39:20Z","test":"fix","what":"round 8, bug at 133","got":"BROKEN  (500)  no fix; after seq 133","ok":true}
+{"at":"2026-12-24T06:39:20Z","test":"fix","what":"round 8, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:39:20Z","test":"fix","what":"round 8, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:39:44Z","test":"fix","what":"round 9, bug at 136","got":"BROKEN  (500)  no fix; after seq 136","ok":true}
+{"at":"2026-12-24T06:39:44Z","test":"fix","what":"round 9, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:39:44Z","test":"fix","what":"round 9, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:40:07Z","test":"fix","what":"round 10, bug at 133","got":"BROKEN  (500)  no fix; after seq 133","ok":true}
+{"at":"2026-12-24T06:40:07Z","test":"fix","what":"round 10, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:40:07Z","test":"fix","what":"round 10, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:40:09Z","test":"fix","what":"apply, not confirmed","got":"1","ok":true}
+{"at":"2026-12-24T06:40:09Z","test":"fix","what":"the code is as it was","got":"1","ok":true}
+{"at":"2026-12-24T06:40:10Z","test":"fix","what":"apply, confirmed","got":"1","ok":true}
+{"at":"2026-12-24T06:40:10Z","test":"fix","what":"tinybank after the bad transfer","got":"{\"ok\":true,\"total\":10000,\"expected\":10000}","ok":true}
+{"at":"2026-12-24T06:40:10Z","test":"fix","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T06:40:12Z","test":"fix","batch":3,"exit":0,"seconds":239,"mains":1,"code":"951bf40"}
+{"at":"2026-12-24T06:40:37Z","test":"fix","what":"round 1, bug at 140","got":"BROKEN  (500)  no fix; after seq 140","ok":true}
+{"at":"2026-12-24T06:40:37Z","test":"fix","what":"round 1, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:40:37Z","test":"fix","what":"round 1, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:41:01Z","test":"fix","what":"round 2, bug at 113","got":"BROKEN  (500)  no fix; after seq 113","ok":true}
+{"at":"2026-12-24T06:41:01Z","test":"fix","what":"round 2, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:41:01Z","test":"fix","what":"round 2, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:41:24Z","test":"fix","what":"round 3, bug at 133","got":"BROKEN  (500)  no fix; after seq 133","ok":true}
+{"at":"2026-12-24T06:41:24Z","test":"fix","what":"round 3, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:41:24Z","test":"fix","what":"round 3, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:41:48Z","test":"fix","what":"round 4, bug at 144","got":"BROKEN  (500)  no fix; after seq 144","ok":true}
+{"at":"2026-12-24T06:41:48Z","test":"fix","what":"round 4, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:41:48Z","test":"fix","what":"round 4, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:42:11Z","test":"fix","what":"round 5, bug at 104","got":"BROKEN  (500)  no fix; after seq 104","ok":true}
+{"at":"2026-12-24T06:42:11Z","test":"fix","what":"round 5, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:42:11Z","test":"fix","what":"round 5, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:42:34Z","test":"fix","what":"round 6, bug at 95","got":"BROKEN  (500)  no fix; after seq 95","ok":true}
+{"at":"2026-12-24T06:42:34Z","test":"fix","what":"round 6, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:42:34Z","test":"fix","what":"round 6, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:42:58Z","test":"fix","what":"round 7, bug at 90","got":"BROKEN  (500)  no fix; after seq 90","ok":true}
+{"at":"2026-12-24T06:42:58Z","test":"fix","what":"round 7, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:42:58Z","test":"fix","what":"round 7, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:43:21Z","test":"fix","what":"round 8, bug at 107","got":"BROKEN  (500)  no fix; after seq 107","ok":true}
+{"at":"2026-12-24T06:43:21Z","test":"fix","what":"round 8, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:43:21Z","test":"fix","what":"round 8, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:43:45Z","test":"fix","what":"round 9, bug at 151","got":"BROKEN  (500)  no fix; after seq 151","ok":true}
+{"at":"2026-12-24T06:43:45Z","test":"fix","what":"round 9, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:43:45Z","test":"fix","what":"round 9, few requests refused with the new code","got":"1","ok":true}
+{"at":"2026-12-24T06:44:08Z","test":"fix","what":"round 10, bug at 97","got":"BROKEN  (500)  no fix; after seq 97","ok":true}
+{"at":"2026-12-24T06:44:08Z","test":"fix","what":"round 10, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:44:08Z","test":"fix","what":"round 10, few requests refused with the new code","got":"1","ok":true}
+{"at":"2026-12-24T06:44:10Z","test":"fix","what":"apply, not confirmed","got":"1","ok":true}
+{"at":"2026-12-24T06:44:10Z","test":"fix","what":"the code is as it was","got":"1","ok":true}
+{"at":"2026-12-24T06:44:11Z","test":"fix","what":"apply, confirmed","got":"1","ok":true}
+{"at":"2026-12-24T06:44:11Z","test":"fix","what":"tinybank after the bad transfer","got":"{\"ok\":true,\"total\":10000,\"expected\":10000}","ok":true}
+{"at":"2026-12-24T06:44:11Z","test":"fix","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T06:44:12Z","test":"fix","batch":4,"exit":0,"seconds":238,"mains":1,"code":"951bf40"}
+{"at":"2026-12-24T06:44:38Z","test":"fix","what":"round 1, bug at 152","got":"BROKEN  (500)  no fix; after seq 152","ok":true}
+{"at":"2026-12-24T06:44:38Z","test":"fix","what":"round 1, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:44:38Z","test":"fix","what":"round 1, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:45:02Z","test":"fix","what":"round 2, bug at 99","got":"BROKEN  (500)  no fix; after seq 99","ok":true}
+{"at":"2026-12-24T06:45:02Z","test":"fix","what":"round 2, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:45:02Z","test":"fix","what":"round 2, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:45:25Z","test":"fix","what":"round 3, bug at 147","got":"BROKEN  (500)  no fix; after seq 147","ok":true}
+{"at":"2026-12-24T06:45:25Z","test":"fix","what":"round 3, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:45:25Z","test":"fix","what":"round 3, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:45:49Z","test":"fix","what":"round 4, bug at 158","got":"BROKEN  (500)  no fix; after seq 158","ok":true}
+{"at":"2026-12-24T06:45:49Z","test":"fix","what":"round 4, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:45:49Z","test":"fix","what":"round 4, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:46:12Z","test":"fix","what":"round 5, bug at 116","got":"BROKEN  (500)  no fix; after seq 116","ok":true}
+{"at":"2026-12-24T06:46:12Z","test":"fix","what":"round 5, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:46:12Z","test":"fix","what":"round 5, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:46:36Z","test":"fix","what":"round 6, bug at 122","got":"BROKEN  (500)  no fix; after seq 122","ok":true}
+{"at":"2026-12-24T06:46:36Z","test":"fix","what":"round 6, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:46:36Z","test":"fix","what":"round 6, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:46:59Z","test":"fix","what":"round 7, bug at 117","got":"BROKEN  (500)  no fix; after seq 117","ok":true}
+{"at":"2026-12-24T06:46:59Z","test":"fix","what":"round 7, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:46:59Z","test":"fix","what":"round 7, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:47:23Z","test":"fix","what":"round 8, bug at 108","got":"BROKEN  (500)  no fix; after seq 108","ok":true}
+{"at":"2026-12-24T06:47:23Z","test":"fix","what":"round 8, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:47:23Z","test":"fix","what":"round 8, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:47:46Z","test":"fix","what":"round 9, bug at 132","got":"BROKEN  (500)  no fix; after seq 132","ok":true}
+{"at":"2026-12-24T06:47:46Z","test":"fix","what":"round 9, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:47:46Z","test":"fix","what":"round 9, few requests refused with the new code","got":"1","ok":true}
+{"at":"2026-12-24T06:48:10Z","test":"fix","what":"round 10, bug at 149","got":"BROKEN  (500)  no fix; after seq 149","ok":true}
+{"at":"2026-12-24T06:48:10Z","test":"fix","what":"round 10, what works","got":"/verify holds with: block={\"from\":4,\"amount\":137}; file=run/fix-test/server-fixed.js:/app/server.js","ok":true}
+{"at":"2026-12-24T06:48:10Z","test":"fix","what":"round 10, few requests refused with the new code","got":"0","ok":true}
+{"at":"2026-12-24T06:48:11Z","test":"fix","what":"apply, not confirmed","got":"1","ok":true}
+{"at":"2026-12-24T06:48:11Z","test":"fix","what":"the code is as it was","got":"1","ok":true}
+{"at":"2026-12-24T06:48:13Z","test":"fix","what":"apply, confirmed","got":"1","ok":true}
+{"at":"2026-12-24T06:48:13Z","test":"fix","what":"tinybank after the bad transfer","got":"{\"ok\":true,\"total\":10000,\"expected\":10000}","ok":true}
+{"at":"2026-12-24T06:48:13Z","test":"fix","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T06:48:14Z","test":"fix","batch":5,"exit":0,"seconds":239,"mains":1,"code":"951bf40"}
+{"at":"2026-12-24T06:48:31Z","test":"redis","what":"round 1, Redis at the end","got":"{\"ok\":false,\"lag\":4,\"left\":1}","ok":true}
+{"at":"2026-12-24T06:48:35Z","test":"redis","what":"round 1, bug at 154","got":"154","ok":true}
+{"at":"2026-12-24T06:48:41Z","test":"redis","what":"round 1, a restart, save 1538 ms before","got":"BROKEN  (500)  restart; after seq 154","ok":true}
+{"at":"2026-12-24T06:48:41Z","test":"redis","what":"round 1, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T06:48:56Z","test":"redis","what":"round 2, Redis at the end","got":"{\"ok\":false,\"lag\":5,\"left\":1}","ok":true}
+{"at":"2026-12-24T06:48:59Z","test":"redis","what":"round 2, bug at 119","got":"119","ok":true}
+{"at":"2026-12-24T06:49:04Z","test":"redis","what":"round 2, a restart, save 1788 ms before","got":"BROKEN  (500)  restart; after seq 119","ok":true}
+{"at":"2026-12-24T06:49:04Z","test":"redis","what":"round 2, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T06:49:19Z","test":"redis","what":"round 3, Redis at the end","got":"{\"ok\":false,\"lag\":4,\"left\":1}","ok":true}
+{"at":"2026-12-24T06:49:23Z","test":"redis","what":"round 3, bug at 124","got":"124","ok":true}
+{"at":"2026-12-24T06:49:28Z","test":"redis","what":"round 3, a restart, save 2034 ms before","got":"BROKEN  (500)  restart; after seq 124","ok":true}
+{"at":"2026-12-24T06:49:28Z","test":"redis","what":"round 3, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T06:49:42Z","test":"redis","what":"round 4, Redis at the end","got":"{\"ok\":false,\"lag\":5,\"left\":1}","ok":true}
+{"at":"2026-12-24T06:49:46Z","test":"redis","what":"round 4, bug at 123","got":"123","ok":true}
+{"at":"2026-12-24T06:49:51Z","test":"redis","what":"round 4, a restart, save 1978 ms before","got":"BROKEN  (500)  restart; after seq 123","ok":true}
+{"at":"2026-12-24T06:49:51Z","test":"redis","what":"round 4, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T06:50:06Z","test":"redis","what":"round 5, Redis at the end","got":"{\"ok\":false,\"lag\":5,\"left\":1}","ok":true}
+{"at":"2026-12-24T06:50:10Z","test":"redis","what":"round 5, bug at 143","got":"143","ok":true}
+{"at":"2026-12-24T06:50:15Z","test":"redis","what":"round 5, a restart, save 973 ms before","got":"BROKEN  (500)  restart; after seq 143","ok":true}
+{"at":"2026-12-24T06:50:15Z","test":"redis","what":"round 5, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T06:50:30Z","test":"redis","what":"round 6, Redis at the end","got":"{\"ok\":false,\"lag\":4,\"left\":1}","ok":true}
+{"at":"2026-12-24T06:50:33Z","test":"redis","what":"round 6, bug at 96","got":"96","ok":true}
+{"at":"2026-12-24T06:50:38Z","test":"redis","what":"round 6, a restart, save 635 ms before","got":"BROKEN  (500)  restart; after seq 96","ok":true}
+{"at":"2026-12-24T06:50:38Z","test":"redis","what":"round 6, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T06:50:53Z","test":"redis","what":"round 7, Redis at the end","got":"{\"ok\":false,\"lag\":5,\"left\":1}","ok":true}
+{"at":"2026-12-24T06:50:57Z","test":"redis","what":"round 7, bug at 117","got":"117","ok":true}
+{"at":"2026-12-24T06:51:02Z","test":"redis","what":"round 7, a restart, save 1682 ms before","got":"BROKEN  (500)  restart; after seq 117","ok":true}
+{"at":"2026-12-24T06:51:02Z","test":"redis","what":"round 7, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T06:51:16Z","test":"redis","what":"round 8, Redis at the end","got":"{\"ok\":false,\"lag\":5,\"left\":1}","ok":true}
+{"at":"2026-12-24T06:51:20Z","test":"redis","what":"round 8, bug at 109","got":"109","ok":true}
+{"at":"2026-12-24T06:51:25Z","test":"redis","what":"round 8, a restart, save 1289 ms before","got":"BROKEN  (500)  restart; after seq 109","ok":true}
+{"at":"2026-12-24T06:51:25Z","test":"redis","what":"round 8, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T06:51:40Z","test":"redis","what":"round 9, Redis at the end","got":"{\"ok\":false,\"lag\":5,\"left\":1}","ok":true}
+{"at":"2026-12-24T06:51:43Z","test":"redis","what":"round 9, bug at 121","got":"121","ok":true}
+{"at":"2026-12-24T06:51:48Z","test":"redis","what":"round 9, a restart, save 1883 ms before","got":"BROKEN  (500)  restart; after seq 121","ok":true}
+{"at":"2026-12-24T06:51:48Z","test":"redis","what":"round 9, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T06:52:03Z","test":"redis","what":"round 10, Redis at the end","got":"{\"ok\":false,\"lag\":4,\"left\":1}","ok":true}
+{"at":"2026-12-24T06:52:07Z","test":"redis","what":"round 10, bug at 152","got":"152","ok":true}
+{"at":"2026-12-24T06:52:12Z","test":"redis","what":"round 10, a restart, save 1419 ms before","got":"BROKEN  (500)  restart; after seq 152","ok":true}
+{"at":"2026-12-24T06:52:12Z","test":"redis","what":"round 10, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T06:52:12Z","test":"redis","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T06:52:13Z","test":"redis","batch":1,"exit":0,"seconds":236,"mains":1,"code":"951bf40"}
+{"at":"2026-12-24T06:52:30Z","test":"redis","what":"round 1, Redis at the end","got":"{\"ok\":false,\"lag\":4,\"left\":1}","ok":true}
+{"at":"2026-12-24T06:52:34Z","test":"redis","what":"round 1, bug at 124","got":"124","ok":true}
+{"at":"2026-12-24T06:52:38Z","test":"redis","what":"round 1, a restart, save 41 ms before","got":"holds   (200)  restart","ok":true}
+{"at":"2026-12-24T06:52:38Z","test":"redis","what":"round 1, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T06:52:53Z","test":"redis","what":"round 2, Redis at the end","got":"{\"ok\":false,\"lag\":4,\"left\":1}","ok":true}
+{"at":"2026-12-24T06:52:57Z","test":"redis","what":"round 2, bug at 98","got":"98","ok":true}
+{"at":"2026-12-24T06:53:02Z","test":"redis","what":"round 2, a restart, save 737 ms before","got":"BROKEN  (500)  restart; after seq 98","ok":true}
+{"at":"2026-12-24T06:53:02Z","test":"redis","what":"round 2, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T06:53:16Z","test":"redis","what":"round 3, Redis at the end","got":"{\"ok\":false,\"lag\":5,\"left\":1}","ok":true}
+{"at":"2026-12-24T06:53:21Z","test":"redis","what":"round 3, bug at 141","got":"141","ok":true}
+{"at":"2026-12-24T06:53:26Z","test":"redis","what":"round 3, a restart, save 874 ms before","got":"BROKEN  (500)  restart; after seq 141","ok":true}
+{"at":"2026-12-24T06:53:26Z","test":"redis","what":"round 3, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T06:53:41Z","test":"redis","what":"round 4, Redis at the end","got":"{\"ok\":false,\"lag\":4,\"left\":1}","ok":true}
+{"at":"2026-12-24T06:53:44Z","test":"redis","what":"round 4, bug at 96","got":"96","ok":true}
+{"at":"2026-12-24T06:53:49Z","test":"redis","what":"round 4, a restart, save 639 ms before","got":"BROKEN  (500)  restart; after seq 96","ok":true}
+{"at":"2026-12-24T06:53:49Z","test":"redis","what":"round 4, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T06:54:04Z","test":"redis","what":"round 5, Redis at the end","got":"{\"ok\":false,\"lag\":4,\"left\":1}","ok":true}
+{"at":"2026-12-24T06:54:07Z","test":"redis","what":"round 5, bug at 104","got":"104","ok":true}
+{"at":"2026-12-24T06:54:13Z","test":"redis","what":"round 5, a restart, save 1027 ms before","got":"BROKEN  (500)  restart; after seq 104","ok":true}
+{"at":"2026-12-24T06:54:13Z","test":"redis","what":"round 5, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T06:54:27Z","test":"redis","what":"round 6, Redis at the end","got":"{\"ok\":false,\"lag\":4,\"left\":1}","ok":true}
+{"at":"2026-12-24T06:54:31Z","test":"redis","what":"round 6, bug at 138","got":"138","ok":true}
+{"at":"2026-12-24T06:54:36Z","test":"redis","what":"round 6, a restart, save 724 ms before","got":"BROKEN  (500)  restart; after seq 138","ok":true}
+{"at":"2026-12-24T06:54:36Z","test":"redis","what":"round 6, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T06:54:51Z","test":"redis","what":"round 7, Redis at the end","got":"{\"ok\":false,\"lag\":5,\"left\":1}","ok":true}
+{"at":"2026-12-24T06:54:55Z","test":"redis","what":"round 7, bug at 106","got":"106","ok":true}
+{"at":"2026-12-24T06:55:00Z","test":"redis","what":"round 7, a restart, save 1136 ms before","got":"BROKEN  (500)  restart; after seq 106","ok":true}
+{"at":"2026-12-24T06:55:00Z","test":"redis","what":"round 7, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T06:55:14Z","test":"redis","what":"round 8, Redis at the end","got":"{\"ok\":false,\"lag\":5,\"left\":1}","ok":true}
+{"at":"2026-12-24T06:55:18Z","test":"redis","what":"round 8, bug at 95","got":"95","ok":true}
+{"at":"2026-12-24T06:55:23Z","test":"redis","what":"round 8, a restart, save 581 ms before","got":"BROKEN  (500)  restart; after seq 95","ok":true}
+{"at":"2026-12-24T06:55:23Z","test":"redis","what":"round 8, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T06:55:38Z","test":"redis","what":"round 9, Redis at the end","got":"{\"ok\":false,\"lag\":5,\"left\":1}","ok":true}
+{"at":"2026-12-24T06:55:41Z","test":"redis","what":"round 9, bug at 113","got":"113","ok":true}
+{"at":"2026-12-24T06:55:46Z","test":"redis","what":"round 9, a restart, save 1481 ms before","got":"BROKEN  (500)  restart; after seq 113","ok":true}
+{"at":"2026-12-24T06:55:46Z","test":"redis","what":"round 9, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T06:56:01Z","test":"redis","what":"round 10, Redis at the end","got":"{\"ok\":false,\"lag\":5,\"left\":1}","ok":true}
+{"at":"2026-12-24T06:56:05Z","test":"redis","what":"round 10, bug at 151","got":"151","ok":true}
+{"at":"2026-12-24T06:56:10Z","test":"redis","what":"round 10, a restart, save 1376 ms before","got":"BROKEN  (500)  restart; after seq 151","ok":true}
+{"at":"2026-12-24T06:56:10Z","test":"redis","what":"round 10, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T06:56:10Z","test":"redis","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T06:56:10Z","test":"redis","batch":2,"exit":0,"seconds":235,"mains":1,"code":"951bf40"}
+{"at":"2026-12-24T06:56:27Z","test":"redis","what":"round 1, Redis at the end","got":"{\"ok\":false,\"lag\":5,\"left\":1}","ok":true}
+{"at":"2026-12-24T06:56:31Z","test":"redis","what":"round 1, bug at 97","got":"97","ok":true}
+{"at":"2026-12-24T06:56:36Z","test":"redis","what":"round 1, a restart, save 665 ms before","got":"BROKEN  (500)  restart; after seq 97","ok":true}
+{"at":"2026-12-24T06:56:36Z","test":"redis","what":"round 1, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T06:56:51Z","test":"redis","what":"round 2, Redis at the end","got":"{\"ok\":false,\"lag\":5,\"left\":1}","ok":true}
+{"at":"2026-12-24T06:56:54Z","test":"redis","what":"round 2, bug at 123","got":"123","ok":true}
+{"at":"2026-12-24T06:57:00Z","test":"redis","what":"round 2, a restart, save 1976 ms before","got":"BROKEN  (500)  restart; after seq 123","ok":true}
+{"at":"2026-12-24T06:57:00Z","test":"redis","what":"round 2, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T06:57:14Z","test":"redis","what":"round 3, Redis at the end","got":"{\"ok\":false,\"lag\":4,\"left\":1}","ok":true}
+{"at":"2026-12-24T06:57:18Z","test":"redis","what":"round 3, bug at 122","got":"122","ok":true}
+{"at":"2026-12-24T06:57:23Z","test":"redis","what":"round 3, a restart, save 1934 ms before","got":"BROKEN  (500)  restart; after seq 122","ok":true}
+{"at":"2026-12-24T06:57:23Z","test":"redis","what":"round 3, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T06:57:38Z","test":"redis","what":"round 4, Redis at the end","got":"{\"ok\":false,\"lag\":5,\"left\":1}","ok":true}
+{"at":"2026-12-24T06:57:41Z","test":"redis","what":"round 4, bug at 106","got":"106","ok":true}
+{"at":"2026-12-24T06:57:46Z","test":"redis","what":"round 4, a restart, save 1133 ms before","got":"BROKEN  (500)  restart; after seq 106","ok":true}
+{"at":"2026-12-24T06:57:46Z","test":"redis","what":"round 4, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T06:58:01Z","test":"redis","what":"round 5, Redis at the end","got":"{\"ok\":false,\"lag\":4,\"left\":1}","ok":true}
+{"at":"2026-12-24T06:58:05Z","test":"redis","what":"round 5, bug at 154","got":"154","ok":true}
+{"at":"2026-12-24T06:58:10Z","test":"redis","what":"round 5, a restart, save 1544 ms before","got":"BROKEN  (500)  restart; after seq 154","ok":true}
+{"at":"2026-12-24T06:58:10Z","test":"redis","what":"round 5, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T06:58:25Z","test":"redis","what":"round 6, Redis at the end","got":"{\"ok\":false,\"lag\":4,\"left\":1}","ok":true}
+{"at":"2026-12-24T06:58:28Z","test":"redis","what":"round 6, bug at 124","got":"124","ok":true}
+{"at":"2026-12-24T06:58:33Z","test":"redis","what":"round 6, a restart, save 2032 ms before","got":"BROKEN  (500)  restart; after seq 124","ok":true}
+{"at":"2026-12-24T06:58:33Z","test":"redis","what":"round 6, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T06:58:48Z","test":"redis","what":"round 7, Redis at the end","got":"{\"ok\":false,\"lag\":5,\"left\":1}","ok":true}
+{"at":"2026-12-24T06:58:52Z","test":"redis","what":"round 7, bug at 97","got":"97","ok":true}
+{"at":"2026-12-24T06:58:57Z","test":"redis","what":"round 7, a restart, save 679 ms before","got":"BROKEN  (500)  restart; after seq 97","ok":true}
+{"at":"2026-12-24T06:58:57Z","test":"redis","what":"round 7, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T06:59:11Z","test":"redis","what":"round 8, Redis at the end","got":"{\"ok\":false,\"lag\":4,\"left\":1}","ok":true}
+{"at":"2026-12-24T06:59:16Z","test":"redis","what":"round 8, bug at 132","got":"132","ok":true}
+{"at":"2026-12-24T06:59:21Z","test":"redis","what":"round 8, a restart, save 428 ms before","got":"BROKEN  (500)  restart; after seq 132","ok":true}
+{"at":"2026-12-24T06:59:21Z","test":"redis","what":"round 8, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T06:59:35Z","test":"redis","what":"round 9, Redis at the end","got":"{\"ok\":false,\"lag\":5,\"left\":1}","ok":true}
+{"at":"2026-12-24T06:59:39Z","test":"redis","what":"round 9, bug at 125","got":"125","ok":true}
+{"at":"2026-12-24T06:59:45Z","test":"redis","what":"round 9, a restart, save 85 ms before","got":"holds   (200)  restart","ok":true}
+{"at":"2026-12-24T06:59:45Z","test":"redis","what":"round 9, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T06:59:59Z","test":"redis","what":"round 10, Redis at the end","got":"{\"ok\":false,\"lag\":4,\"left\":1}","ok":true}
+{"at":"2026-12-24T07:00:03Z","test":"redis","what":"round 10, bug at 90","got":"90","ok":true}
+{"at":"2026-12-24T07:00:08Z","test":"redis","what":"round 10, a restart, save 345 ms before","got":"BROKEN  (500)  restart; after seq 90","ok":true}
+{"at":"2026-12-24T07:00:08Z","test":"redis","what":"round 10, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T07:00:08Z","test":"redis","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T07:00:08Z","test":"redis","batch":3,"exit":0,"seconds":235,"mains":1,"code":"951bf40"}
+{"at":"2026-12-24T07:00:25Z","test":"redis","what":"round 1, Redis at the end","got":"{\"ok\":false,\"lag\":5,\"left\":1}","ok":true}
+{"at":"2026-12-24T07:00:29Z","test":"redis","what":"round 1, bug at 117","got":"117","ok":true}
+{"at":"2026-12-24T07:00:34Z","test":"redis","what":"round 1, a restart, save 1681 ms before","got":"BROKEN  (500)  restart; after seq 117","ok":true}
+{"at":"2026-12-24T07:00:34Z","test":"redis","what":"round 1, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T07:00:49Z","test":"redis","what":"round 2, Redis at the end","got":"{\"ok\":false,\"lag\":4,\"left\":1}","ok":true}
+{"at":"2026-12-24T07:00:52Z","test":"redis","what":"round 2, bug at 110","got":"110","ok":true}
+{"at":"2026-12-24T07:00:58Z","test":"redis","what":"round 2, a restart, save 1329 ms before","got":"BROKEN  (500)  restart; after seq 110","ok":true}
+{"at":"2026-12-24T07:00:58Z","test":"redis","what":"round 2, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T07:01:12Z","test":"redis","what":"round 3, Redis at the end","got":"{\"ok\":false,\"lag\":5,\"left\":1}","ok":true}
+{"at":"2026-12-24T07:01:17Z","test":"redis","what":"round 3, bug at 153","got":"153","ok":true}
+{"at":"2026-12-24T07:01:22Z","test":"redis","what":"round 3, a restart, save 1479 ms before","got":"BROKEN  (500)  restart; after seq 153","ok":true}
+{"at":"2026-12-24T07:01:22Z","test":"redis","what":"round 3, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T07:01:36Z","test":"redis","what":"round 4, Redis at the end","got":"{\"ok\":false,\"lag\":4,\"left\":1}","ok":true}
+{"at":"2026-12-24T07:01:40Z","test":"redis","what":"round 4, bug at 100","got":"100","ok":true}
+{"at":"2026-12-24T07:01:45Z","test":"redis","what":"round 4, a restart, save 826 ms before","got":"BROKEN  (500)  restart; after seq 100","ok":true}
+{"at":"2026-12-24T07:01:45Z","test":"redis","what":"round 4, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T07:02:00Z","test":"redis","what":"round 5, Redis at the end","got":"{\"ok\":false,\"lag\":5,\"left\":1}","ok":true}
+{"at":"2026-12-24T07:02:03Z","test":"redis","what":"round 5, bug at 97","got":"97","ok":true}
+{"at":"2026-12-24T07:02:08Z","test":"redis","what":"round 5, a restart, save 686 ms before","got":"BROKEN  (500)  restart; after seq 97","ok":true}
+{"at":"2026-12-24T07:02:08Z","test":"redis","what":"round 5, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T07:02:23Z","test":"redis","what":"round 6, Redis at the end","got":"{\"ok\":false,\"lag\":5,\"left\":1}","ok":true}
+{"at":"2026-12-24T07:02:27Z","test":"redis","what":"round 6, bug at 155","got":"155","ok":true}
+{"at":"2026-12-24T07:02:32Z","test":"redis","what":"round 6, a restart, save 1579 ms before","got":"BROKEN  (500)  restart; after seq 155","ok":true}
+{"at":"2026-12-24T07:02:32Z","test":"redis","what":"round 6, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T07:02:47Z","test":"redis","what":"round 7, Redis at the end","got":"{\"ok\":false,\"lag\":4,\"left\":1}","ok":true}
+{"at":"2026-12-24T07:02:50Z","test":"redis","what":"round 7, bug at 102","got":"102","ok":true}
+{"at":"2026-12-24T07:02:56Z","test":"redis","what":"round 7, a restart, save 935 ms before","got":"BROKEN  (500)  restart; after seq 102","ok":true}
+{"at":"2026-12-24T07:02:56Z","test":"redis","what":"round 7, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T07:03:10Z","test":"redis","what":"round 8, Redis at the end","got":"{\"ok\":false,\"lag\":4,\"left\":1}","ok":true}
+{"at":"2026-12-24T07:03:14Z","test":"redis","what":"round 8, bug at 102","got":"102","ok":true}
+{"at":"2026-12-24T07:03:19Z","test":"redis","what":"round 8, a restart, save 925 ms before","got":"BROKEN  (500)  restart; after seq 102","ok":true}
+{"at":"2026-12-24T07:03:19Z","test":"redis","what":"round 8, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T07:03:33Z","test":"redis","what":"round 9, Redis at the end","got":"{\"ok\":false,\"lag\":4,\"left\":1}","ok":true}
+{"at":"2026-12-24T07:03:38Z","test":"redis","what":"round 9, bug at 158","got":"158","ok":true}
+{"at":"2026-12-24T07:03:43Z","test":"redis","what":"round 9, a restart, save 1737 ms before","got":"BROKEN  (500)  restart; after seq 158","ok":true}
+{"at":"2026-12-24T07:03:43Z","test":"redis","what":"round 9, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T07:03:57Z","test":"redis","what":"round 10, Redis at the end","got":"{\"ok\":false,\"lag\":4,\"left\":1}","ok":true}
+{"at":"2026-12-24T07:04:01Z","test":"redis","what":"round 10, bug at 120","got":"120","ok":true}
+{"at":"2026-12-24T07:04:06Z","test":"redis","what":"round 10, a restart, save 1834 ms before","got":"BROKEN  (500)  restart; after seq 120","ok":true}
+{"at":"2026-12-24T07:04:06Z","test":"redis","what":"round 10, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T07:04:06Z","test":"redis","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T07:04:06Z","test":"redis","batch":4,"exit":0,"seconds":235,"mains":1,"code":"951bf40"}
+{"at":"2026-12-24T07:04:24Z","test":"redis","what":"round 1, Redis at the end","got":"{\"ok\":false,\"lag\":5,\"left\":1}","ok":true}
+{"at":"2026-12-24T07:04:27Z","test":"redis","what":"round 1, bug at 105","got":"105","ok":true}
+{"at":"2026-12-24T07:04:32Z","test":"redis","what":"round 1, a restart, save 1067 ms before","got":"BROKEN  (500)  restart; after seq 105","ok":true}
+{"at":"2026-12-24T07:04:32Z","test":"redis","what":"round 1, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T07:04:47Z","test":"redis","what":"round 2, Redis at the end","got":"{\"ok\":false,\"lag\":5,\"left\":1}","ok":true}
+{"at":"2026-12-24T07:04:50Z","test":"redis","what":"round 2, bug at 106","got":"106","ok":true}
+{"at":"2026-12-24T07:04:55Z","test":"redis","what":"round 2, a restart, save 1128 ms before","got":"BROKEN  (500)  restart; after seq 106","ok":true}
+{"at":"2026-12-24T07:04:55Z","test":"redis","what":"round 2, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T07:05:10Z","test":"redis","what":"round 3, Redis at the end","got":"{\"ok\":false,\"lag\":5,\"left\":1}","ok":true}
+{"at":"2026-12-24T07:05:14Z","test":"redis","what":"round 3, bug at 125","got":"125","ok":true}
+{"at":"2026-12-24T07:05:20Z","test":"redis","what":"round 3, a restart, save 73 ms before","got":"holds   (200)  restart","ok":true}
+{"at":"2026-12-24T07:05:20Z","test":"redis","what":"round 3, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T07:05:34Z","test":"redis","what":"round 4, Redis at the end","got":"{\"ok\":false,\"lag\":4,\"left\":1}","ok":true}
+{"at":"2026-12-24T07:05:39Z","test":"redis","what":"round 4, bug at 148","got":"148","ok":true}
+{"at":"2026-12-24T07:05:44Z","test":"redis","what":"round 4, a restart, save 1234 ms before","got":"BROKEN  (500)  restart; after seq 148","ok":true}
+{"at":"2026-12-24T07:05:44Z","test":"redis","what":"round 4, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T07:05:59Z","test":"redis","what":"round 5, Redis at the end","got":"{\"ok\":false,\"lag\":5,\"left\":1}","ok":true}
+{"at":"2026-12-24T07:06:03Z","test":"redis","what":"round 5, bug at 143","got":"143","ok":true}
+{"at":"2026-12-24T07:06:08Z","test":"redis","what":"round 5, a restart, save 982 ms before","got":"BROKEN  (500)  restart; after seq 143","ok":true}
+{"at":"2026-12-24T07:06:08Z","test":"redis","what":"round 5, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T07:06:22Z","test":"redis","what":"round 6, Redis at the end","got":"{\"ok\":false,\"lag\":4,\"left\":1}","ok":true}
+{"at":"2026-12-24T07:06:26Z","test":"redis","what":"round 6, bug at 94","got":"94","ok":true}
+{"at":"2026-12-24T07:06:31Z","test":"redis","what":"round 6, a restart, save 518 ms before","got":"BROKEN  (500)  restart; after seq 94","ok":true}
+{"at":"2026-12-24T07:06:31Z","test":"redis","what":"round 6, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T07:06:46Z","test":"redis","what":"round 7, Redis at the end","got":"{\"ok\":false,\"lag\":5,\"left\":1}","ok":true}
+{"at":"2026-12-24T07:06:50Z","test":"redis","what":"round 7, bug at 146","got":"146","ok":true}
+{"at":"2026-12-24T07:06:55Z","test":"redis","what":"round 7, a restart, save 1134 ms before","got":"BROKEN  (500)  restart; after seq 146","ok":true}
+{"at":"2026-12-24T07:06:55Z","test":"redis","what":"round 7, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T07:07:10Z","test":"redis","what":"round 8, Redis at the end","got":"{\"ok\":false,\"lag\":4,\"left\":1}","ok":true}
+{"at":"2026-12-24T07:07:14Z","test":"redis","what":"round 8, bug at 134","got":"134","ok":true}
+{"at":"2026-12-24T07:07:19Z","test":"redis","what":"round 8, a restart, save 536 ms before","got":"BROKEN  (500)  restart; after seq 134","ok":true}
+{"at":"2026-12-24T07:07:19Z","test":"redis","what":"round 8, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T07:07:34Z","test":"redis","what":"round 9, Redis at the end","got":"{\"ok\":false,\"lag\":5,\"left\":1}","ok":true}
+{"at":"2026-12-24T07:07:38Z","test":"redis","what":"round 9, bug at 145","got":"145","ok":true}
+{"at":"2026-12-24T07:07:43Z","test":"redis","what":"round 9, a restart, save 1074 ms before","got":"BROKEN  (500)  restart; after seq 145","ok":true}
+{"at":"2026-12-24T07:07:43Z","test":"redis","what":"round 9, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T07:07:58Z","test":"redis","what":"round 10, Redis at the end","got":"{\"ok\":false,\"lag\":4,\"left\":1}","ok":true}
+{"at":"2026-12-24T07:08:01Z","test":"redis","what":"round 10, bug at 122","got":"122","ok":true}
+{"at":"2026-12-24T07:08:06Z","test":"redis","what":"round 10, a restart, save 1932 ms before","got":"BROKEN  (500)  restart; after seq 122","ok":true}
+{"at":"2026-12-24T07:08:06Z","test":"redis","what":"round 10, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
+{"at":"2026-12-24T07:08:06Z","test":"redis","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T07:08:07Z","test":"redis","batch":5,"exit":0,"seconds":238,"mains":1,"code":"951bf40"}
+{"at":"2026-12-24T07:13:44Z","test":"times","batch":1,"exit":0,"seconds":335,"mains":1,"code":"951bf40"}
+{"at":"2026-12-24T07:19:22Z","test":"times","batch":2,"exit":0,"seconds":336,"mains":1,"code":"951bf40"}
+{"at":"2026-12-24T07:24:59Z","test":"times","batch":3,"exit":0,"seconds":335,"mains":1,"code":"951bf40"}
+{"at":"2026-12-24T07:30:35Z","test":"times","batch":4,"exit":0,"seconds":334,"mains":1,"code":"951bf40"}
+{"at":"2026-12-24T07:36:11Z","test":"times","batch":5,"exit":0,"seconds":333,"mains":1,"code":"951bf40"}
