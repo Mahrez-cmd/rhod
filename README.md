@@ -1,11 +1,32 @@
 # Rhod
 
-A dashcam for virtual machines. Rhod saves a running [Virtax](https://docs.virtax.dev) machine every
-few seconds, memory and disk together, so that you can go back to the moment before a bug.
+A dashcam for virtual machines. Rhod saves a running [Virtax](https://docs.virtax.dev) machine every few seconds, memory and disk
+together. When something turns out to be wrong, it finds the moment it broke and names the request that did it, on copies, while the machine runs on.
+
+## Real bugs
+
+**In Dragonfly, reported by nobody before us: [dragonflydb/dragonfly#9022](https://github.com/dragonflydb/dragonfly/issues/9022).** Dragonfly 2.2.1, the newest release, goes on counting jobs
+as waiting after they were trimmed. We found it with random commands while looking for a bug to try Rhod on. Then Rhod recorded the unchanged release through it,
+and named the command after which the count is wrong in 50 of 50 rounds:
+
+    Seq 109 broke the data, sent at 2026-12-24 09:49:27.467:
+      {"seq":109,"command":["XTRIM","jobs","MAXLEN","10"]}
+    After it, /verify answered 500 {"ok":false,"lag":16,"left":10}
+
+**In Virtax itself, three, changed on its main branch the same day we filed them:** [#1983](https://github.com/boxd-sh/virtax/issues/1983),
+[#1984](https://github.com/boxd-sh/virtax/issues/1984) and [#1985](https://github.com/boxd-sh/virtax/issues/1985), all in how `vx machine call` passes messages to a program inside a machine. We ran into
+them while writing [the helper](#the-helper); the changes are [#1986](https://github.com/boxd-sh/virtax/pull/1986) and
+[#1989](https://github.com/boxd-sh/virtax/pull/1989). [More about them](docs/upstream-issues.md).
+
+**In Redis 7.2.8, known: [redis/redis#13957](https://github.com/redis/redis/issues/13957).** Rhod named the command in 60 of 60 rounds, and showed on a copy that Redis 7.2.9 repairs it.
+
+More on [Dragonfly](#a-bug-nobody-had-reported-in-dragonfly) and [Redis](#a-real-bug-in-redis).
+
+## Try it
 
     ./setup.sh && ./demo.sh        # 3 to 5 minutes; ./demo.sh 600 is a short one
 
-Everything here was built during the Virtax hackathon (21 December 2026 to 2 January 2027), by [Mahrez](#team).
+It needs a Virtax cluster; see [Setup](#setup). The demo uses a small bank with a planted bug, [tinybank](#the-demo-tinybank).
 
 ![The page of Rhod: a recording as a row of dots, and the search narrowing down to two saves](docs/timeline.png)
 
@@ -20,23 +41,7 @@ Everything here was built during the Virtax hackathon (21 December 2026 to 2 Jan
 | Suggest [a fix to try](#rhod-blame) | it held on a copy in 50 of 50 rounds |
 | Ask [what if](#rhod-whatif) a machine crashed, froze or ran full | 50 rounds, in which it found a bug in our demo that nobody had planted |
 
-## The story
-
-tinybank is a small bank: 10 accounts, 10,000 in all. Transfers move money around, so the total must never
-change. One afternoon it is 10,137. Nothing crashed, every request was answered with 200, and thousands of
-transfers have gone in since. Which one did it?
-
-Rhod was recording. It opens copies of the bank from its saves, asks each whether the total is right, and
-after a handful of them knows the two saves between which it went wrong. Then it replays the requests of
-those few seconds on a copy, one at a time, and names the one:
-
-    Seq 277 broke the data, sent at 2026-12-23 00:49:33.076:
-      {"seq":277,"from":4,"to":2,"amount":137}
-    After it, /verify answered 500 {"ok":false,"total":10137,"expected":10000}
-
-The bank itself keeps running all the while, and a copy from just before the bug is one command away.
-`./demo.sh` plays this from start to end. The bug is planted: a transfer of exactly 137 from account 4 pays
-the receiver without charging the sender.
+Everything here was built during the Virtax hackathon (21 December 2026 to 2 January 2027), by [Mahrez](#team).
 
 ## How it works
 
@@ -135,6 +140,24 @@ To have the helper too, add it to `cluster.toml` before you install Virtax. It i
 puts Node from nodejs.org in `~/.local` if there is none that runs TypeScript (Ubuntu's package does not), and
 links the `rhod` command of this folder into `~/.local/bin`, in place of the link of another folder if there
 is one. It does not use sudo, and there is nothing to `npm install`.
+
+## The demo, tinybank
+
+tinybank is a small bank: 10 accounts, 10,000 in all. Transfers move money around, so the total must never
+change. One afternoon it is 10,137. Nothing crashed, every request was answered with 200, and thousands of
+transfers have gone in since. Which one did it?
+
+Rhod was recording. It opens copies of the bank from its saves, asks each whether the total is right, and
+after a handful of them knows the two saves between which it went wrong. Then it replays the requests of
+those few seconds on a copy, one at a time, and names the one:
+
+    Seq 277 broke the data, sent at 2026-12-23 00:49:33.076:
+      {"seq":277,"from":4,"to":2,"amount":137}
+    After it, /verify answered 500 {"ok":false,"total":10137,"expected":10000}
+
+The bank itself keeps running all the while, and a copy from just before the bug is one command away.
+`./demo.sh` plays this from start to end. The bug is planted: a transfer of exactly 137 from account 4 pays
+the receiver without charging the sender.
 
 ## Demo
 
