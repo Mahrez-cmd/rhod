@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # A real bug, from start to end: the official release of Dragonfly 2.2.1 in a new machine, ordinary clients that know nothing of Rhod, a
-# recording, and the request that makes it count wrong, tested on copies. Removes the machine again.
+# recording, and the request that makes it count wrong, named only when replays end in what really happened, and tested on copies. Removes the machine again.
 # Usage: ./hunt.sh [NAME]   (dragonfly-hunt; the name of the machine)
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -25,6 +25,6 @@ step "Dragonfly says how many jobs wait. Is that so?"
 ID=$(sed -n 's/^APP=//p' run/redis.env)
 RHOD_URL="http://$(vx --json machine get "$ID" | jq -r '.shape.devices[] | select(.kind == "net") | .address'):6379" demo/lag-check.sh || true
 
-step "Which request did it, and what else did it take? (rhod blame --verify)"
-"$RHOD" blame --verify --ways 4 --port 6379 --check demo/lag-check.sh | tee "$OUT/blame.txt"
+step "Which request did it, and what else did it take? (rhod blame --state --verify)"
+"$RHOD" blame --state demo/dragonfly-state.sh --verify --ways 4 --port 6379 --check demo/lag-check.sh | tee "$OUT/blame.txt"
 grep -q '^REPRODUCIBLE' "$OUT/blame.txt"

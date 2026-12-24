@@ -71,9 +71,10 @@ function draw() {
   const under = $('under'); under.textContent = '';
   if (all && blame && data.good) {
     under.append(`Sent at ${time(blame.sentAt, true)}, between save ${data.good} and save ${data.bad}: `, el('code', '', JSON.stringify(blame.body)));
+    if (data.matched) under.append(el('p', '', `${data.matched.same} of ${data.matched.of} replays ended in just what save ${data.bad} of the real machine holds.`));
     const v = blame.verified, say = (c) => `${c.failed} of ${c.of}`;
     if (v) under.append(el('p', '', `Tested on copies, ${v.verdict}: fails ${say(v.with)} with it, ${say(v.without)} without.${v.needs.length ? ` It also needs ${v.needs.length} earlier requests: ${v.needs.map((n) => n.seq).join(', ')}.` : ''}`));
-  } else if (steps.length) under.textContent = `${steps.length} of ${n} saves checked.`;
+  } else if (steps.length) under.textContent = `${steps.length} of ${n} saves checked.${all && data.matched && data.matched.same < data.matched.of ? ` Not proven: ${data.matched.of - data.matched.same} of ${data.matched.of} replays did not end in what save ${data.bad} holds, so no request is named.` : ''}`;
   else if (n) under.textContent = `From ${time(saves[0].at)} to ${time(saves[n - 1].at)}.`;
 
   const chart = $('chart'), focus = document.activeElement?.dataset?.n;

@@ -1,4 +1,5 @@
 #!/usr/bin/env -S node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { bisect, NothingBroken } from '../src/bisect.ts';
@@ -6,6 +7,7 @@ import { blame, replayFails } from '../src/blame.ts';
 import { close, copiesThatFit, open, parseTime, resume, saveAt, saveByIndex } from '../src/copies.ts';
 import { journalFile } from '../src/journal.ts';
 import { record } from '../src/recorder.ts';
+import { match, show } from '../src/match.ts';
 import { savePage, servePage } from '../src/page.ts';
 import { withCopy } from '../src/probe.ts';
 import { readRequests, requestsBetween, type LoggedRequest } from '../src/requests.ts';
@@ -30,6 +32,8 @@ const HELP = `Usage:
                 [--ways 4] [--port 8080] [--log FILE]           --ways: how many copies to check at once
                 [--check COMMAND]                               instead of --path: 0 is healthy, 1 broken; the copy is at $RHOD_URL
   rhod blame [--good N --bad N] [--send-to /transfer]   name the request that broke it, by replaying the log on a copy
+                [--state COMMAND | /PATH]                       only if replays end in what the broken save holds: what this prints
+                                                                  about a copy, at $RHOD_URL, has to be the same
                 [--verify] [--ways 4]                           then test that: with and without it, and what it needs before it
   rhod whatif --index N [--count 40]                    cause ordinary faults in copies of save N, and see which break it
   rhod fix --try FIX [--try FIX ...] [--good N --bad N] try fixes of yours on copies, with the requests that broke it
@@ -142,7 +146,7 @@ async function pairForBlame(all: Save[], good: string | undefined, bad: string |
   return pair;
 }
 
-async function runBlame(good: string | undefined, bad: string | undefined, sendTo: string, where: Where, test = false) {
+async function runBlame(good: string | undefined, bad: string | undefined, sendTo: string, where: Where, test = false, state?: string) {
   const all = readTimeline(FILE);
   let pair;
   try { pair = await pairForBlame(all, good, bad, where); } catch (e) {
@@ -154,13 +158,26 @@ async function runBlame(good: string | undefined, bad: string | undefined, sendT
   if (!requests.length) throw new Error(`there are no requests from that time in ${log}`);
   const word = requests[0].sent ? 'Request' : 'Seq';
   console.log(`Replaying ${word.toLowerCase()} ${requests[0].seq} to ${requests.at(-1)!.seq} on a copy of save ${row(all, pair.good)} (${time(pair.good.askedAt)}).`);
+  let matched: Blamed['matched'];
+  if (state) {
+    if (!requests[0].sent || pair.bad.holds === undefined) throw new Error('--state needs saves made with rhod record --proxy, which know the last request that they hold');
+    const from = performance.now(), m = await match({ ...pair, requests, state, sendTo, ...where, room: (save) => copiesThatFit(save, where.ways) });
+    matched = { same: m.same, of: m.of, lines: m.lines };
+    const real = `save ${row(all, pair.bad)}`;
+    if (m.same < m.of) {
+      writeJson(blameFile(FILE), { good: pair.good.point, bad: pair.bad.point, request: null, matched } as Blamed);
+      console.log(`\nNOT PROVEN: ${m.of - m.same} of ${m.of} replays of all ${requests.length} did not end in what ${real} of the real machine holds, so no request is named.`);
+      return console.log(`${show(m.differ, 'real', 'copy')}${m.lost ? `\n  and ${m.lost} more lines` : ''}\nSomething played a part that is not in the recording, or not in this order.`);
+    }
+    console.log(`The replay is true to what happened: ${m.same} of ${m.of} replays of all ${requests.length} ended in just what ${real} of the real machine holds, by --state (${m.lines} ${m.lines === 1 ? 'line' : 'lines'}, ${secondsSince(from)}).`);
+  }
   const started = performance.now();
   let after = '';
   let result = await blame({ good: pair.good, requests, sendTo, ...where }), tries = 1;
   // The save after them is broken, so when a replay is not, that is worth another look.
   while (!result.culprit && tries < REPLAYS) { result = await blame({ good: pair.good, requests, sendTo, ...where }); tries++; }
   const { culprit, answer, replayed, differed } = result;
-  const blamed = { good: pair.good.point, bad: pair.bad.point, request: culprit && { seq: culprit.seq, sentAt: culprit.sentAt, body: culprit.body } } as Blamed;
+  const blamed = { good: pair.good.point, bad: pair.bad.point, matched, request: culprit && { seq: culprit.seq, sentAt: culprit.sentAt, body: culprit.body } } as Blamed;
   writeJson(blameFile(FILE), blamed);
   if (culprit) {
     console.log(`\n${word} ${culprit.seq} triggers the failure, sent at ${time(culprit.sentAt)}:`);
@@ -293,10 +310,11 @@ async function main() {
   }
   if (command === 'blame') {
     const { values: v } = parseArgs({ args, options: {
-      good: { type: 'string' }, bad: { type: 'string' }, 'send-to': { type: 'string', default: '/transfer' }, verify: { type: 'boolean', default: false }, ...SEARCH,
+      good: { type: 'string' }, bad: { type: 'string' }, 'send-to': { type: 'string', default: '/transfer' }, verify: { type: 'boolean', default: false }, state: { type: 'string' }, ...SEARCH,
     } });
     if (v.verify && v['disk-only']) throw new Error('--verify needs the memory of the saves');
-    return runBlame(v.good, v.bad, urlPath('send-to', v['send-to']!), where(v), v.verify);
+    if (v.state && v['disk-only']) throw new Error('--state needs the memory of the saves');
+    return runBlame(v.good, v.bad, urlPath('send-to', v['send-to']!), where(v), v.verify, v.state && (v.state.startsWith('/') && !/\s/.test(v.state) && !existsSync(v.state) ? v.state : `$ ${v.state}`));
   }
   if (command === 'fix') {
     const { values: v } = parseArgs({ args, options: {

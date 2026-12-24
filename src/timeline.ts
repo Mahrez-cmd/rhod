@@ -23,7 +23,8 @@ export type Save = {
 export type Found = { path?: string; port?: number; diskOnly?: boolean; good?: string; bad?: string; checks?: { point: string; healthy: boolean }[] };
 /** What the last blame named, and the two saves it looked between. */
 export type Blamed = { good: string; bad: string; request: { seq: number; sentAt: number; body: unknown } | null;
-  verified?: { verdict: string; with: { failed: number; of: number }; without: { failed: number; of: number }; smallest?: boolean; needs: { seq: number; body: unknown }[] } };
+  verified?: { verdict: string; with: { failed: number; of: number }; without: { failed: number; of: number }; smallest?: boolean; needs: { seq: number; body: unknown }[] };
+  matched?: { same: number; of: number; lines: number } }; // replays that ended in what the broken save holds, when that was compared
 
 /** Every point of a save. */
 export const pointsOf = (s: Save): string[] => [s.point!, ...(s.others ?? []).map((o) => o.point)];
