@@ -1,0 +1,165 @@
+{"at":"2026-12-24T13:18:07.264Z","how":"rhod","busy":false,"sent":3343,"got":3342,"still":true,"ahead":-1,"ok":true,"heldMs":749}
+{"at":"2026-12-24T13:18:09.527Z","how":"returned","busy":false,"sent":9675,"got":9674,"still":true,"ahead":-1,"ok":true,"heldMs":117}
+{"at":"2026-12-24T13:18:11.129Z","how":"broken","busy":false,"sent":19337,"got":19416,"still":true,"ahead":79,"ok":false,"heldMs":198}
+{"at":"2026-12-24T13:18:12.897Z","how":"not held","busy":false,"sent":28782,"got":29094,"still":true,"ahead":312,"ok":false}
+{"at":"2026-12-24T13:18:14.516Z","how":"rhod","busy":false,"sent":38774,"got":38773,"still":true,"ahead":-1,"ok":true,"heldMs":210}
+{"at":"2026-12-24T13:18:16.228Z","how":"returned","busy":false,"sent":49307,"got":49306,"still":true,"ahead":-1,"ok":true,"heldMs":134}
+{"at":"2026-12-24T13:18:17.856Z","how":"broken","busy":false,"sent":58994,"got":59050,"still":true,"ahead":56,"ok":false,"heldMs":191}
+{"at":"2026-12-24T13:18:19.560Z","how":"not held","busy":false,"sent":68750,"got":69058,"still":true,"ahead":308,"ok":false}
+{"at":"2026-12-24T13:18:21.228Z","how":"rhod","busy":false,"sent":80966,"got":80966,"still":true,"ahead":0,"ok":true,"heldMs":622}
+{"at":"2026-12-24T13:18:23.235Z","how":"returned","busy":false,"sent":90639,"got":90638,"still":true,"ahead":-1,"ok":true,"heldMs":107}
+{"at":"2026-12-24T13:18:24.912Z","how":"broken","busy":false,"sent":100089,"got":100143,"still":true,"ahead":54,"ok":false,"heldMs":238}
+{"at":"2026-12-24T13:18:26.687Z","how":"not held","busy":false,"sent":109697,"got":109988,"still":true,"ahead":291,"ok":false}
+{"at":"2026-12-24T13:18:43.863Z","how":"rhod","busy":false,"sent":3149,"got":3148,"still":true,"ahead":-1,"ok":true,"heldMs":776}
+{"at":"2026-12-24T13:18:46.173Z","how":"returned","busy":false,"sent":8921,"got":8920,"still":true,"ahead":-1,"ok":true,"heldMs":125}
+{"at":"2026-12-24T13:18:47.780Z","how":"broken","busy":false,"sent":18697,"got":18773,"still":true,"ahead":76,"ok":false,"heldMs":193}
+{"at":"2026-12-24T13:18:49.622Z","how":"not held","busy":false,"sent":28556,"got":28796,"still":true,"ahead":240,"ok":false}
+{"at":"2026-12-24T13:18:51.267Z","how":"rhod","busy":false,"sent":39223,"got":39222,"still":true,"ahead":-1,"ok":true,"heldMs":207}
+{"at":"2026-12-24T13:18:52.891Z","how":"returned","busy":false,"sent":48779,"got":48778,"still":true,"ahead":-1,"ok":true,"heldMs":127}
+{"at":"2026-12-24T13:18:54.462Z","how":"broken","busy":false,"sent":58142,"got":58182,"still":true,"ahead":40,"ok":false,"heldMs":250}
+{"at":"2026-12-24T13:18:56.608Z","how":"not held","busy":false,"sent":67178,"got":67383,"still":true,"ahead":205,"ok":false}
+{"at":"2026-12-24T13:18:58.305Z","how":"rhod","busy":false,"sent":78107,"got":78106,"still":true,"ahead":-1,"ok":true,"heldMs":688}
+{"at":"2026-12-24T13:19:00.521Z","how":"returned","busy":false,"sent":87076,"got":87075,"still":true,"ahead":-1,"ok":true,"heldMs":125}
+{"at":"2026-12-24T13:19:02.149Z","how":"broken","busy":false,"sent":96575,"got":96609,"still":true,"ahead":34,"ok":false,"heldMs":224}
+{"at":"2026-12-24T13:19:04.072Z","how":"not held","busy":false,"sent":106186,"got":106544,"still":true,"ahead":358,"ok":false}
+{"at":"2026-12-24T13:19:05.860Z","how":"rhod","busy":false,"sent":115440,"got":115439,"still":true,"ahead":-1,"ok":true,"heldMs":220}
+{"at":"2026-12-24T13:19:07.595Z","how":"returned","busy":false,"sent":124626,"got":124625,"still":true,"ahead":-1,"ok":true,"heldMs":160}
+{"at":"2026-12-24T13:19:09.366Z","how":"broken","busy":false,"sent":133322,"got":133464,"still":true,"ahead":142,"ok":false,"heldMs":487}
+{"at":"2026-12-24T13:19:11.774Z","how":"not held","busy":false,"sent":144292,"got":144447,"still":true,"ahead":155,"ok":false}
+{"at":"2026-12-24T13:19:14.198Z","how":"rhod","busy":false,"sent":152401,"got":152400,"still":true,"ahead":-1,"ok":true,"heldMs":242}
+{"at":"2026-12-24T13:19:16.032Z","how":"returned","busy":false,"sent":161918,"got":161917,"still":true,"ahead":-1,"ok":true,"heldMs":149}
+{"at":"2026-12-24T13:19:17.737Z","how":"broken","busy":false,"sent":170951,"got":171022,"still":true,"ahead":71,"ok":false,"heldMs":217}
+{"at":"2026-12-24T13:19:19.665Z","how":"not held","busy":false,"sent":180149,"got":180362,"still":true,"ahead":213,"ok":false}
+{"at":"2026-12-24T13:19:21.496Z","how":"rhod","busy":false,"sent":190273,"got":190272,"still":true,"ahead":-1,"ok":true,"heldMs":209}
+{"at":"2026-12-24T13:19:23.326Z","how":"returned","busy":false,"sent":199368,"got":199367,"still":true,"ahead":-1,"ok":true,"heldMs":151}
+{"at":"2026-12-24T13:19:25.122Z","how":"broken","busy":false,"sent":209946,"got":210007,"still":true,"ahead":61,"ok":false,"heldMs":701}
+{"at":"2026-12-24T13:19:27.552Z","how":"not held","busy":false,"sent":219605,"got":219920,"still":true,"ahead":315,"ok":false}
+{"at":"2026-12-24T13:19:29.452Z","how":"rhod","busy":false,"sent":229255,"got":229254,"still":true,"ahead":-1,"ok":true,"heldMs":253}
+{"at":"2026-12-24T13:19:31.207Z","how":"returned","busy":false,"sent":238029,"got":238028,"still":true,"ahead":-1,"ok":true,"heldMs":160}
+{"at":"2026-12-24T13:19:32.894Z","how":"broken","busy":false,"sent":246669,"got":246755,"still":true,"ahead":86,"ok":false,"heldMs":218}
+{"at":"2026-12-24T13:19:34.910Z","how":"not held","busy":false,"sent":255222,"got":255376,"still":true,"ahead":154,"ok":false}
+{"at":"2026-12-24T13:19:36.864Z","how":"rhod","busy":false,"sent":264905,"got":264904,"still":true,"ahead":-1,"ok":true,"heldMs":219}
+{"at":"2026-12-24T13:19:38.567Z","how":"returned","busy":false,"sent":276873,"got":276873,"still":true,"ahead":0,"ok":true,"heldMs":590}
+{"at":"2026-12-24T13:19:40.692Z","how":"broken","busy":false,"sent":285532,"got":285606,"still":true,"ahead":74,"ok":false,"heldMs":199}
+{"at":"2026-12-24T13:19:42.563Z","how":"not held","busy":false,"sent":294834,"got":295117,"still":true,"ahead":283,"ok":false}
+{"at":"2026-12-24T13:19:44.303Z","how":"rhod","busy":false,"sent":304675,"got":304674,"still":true,"ahead":-1,"ok":true,"heldMs":220}
+{"at":"2026-12-24T13:19:46.026Z","how":"returned","busy":false,"sent":314459,"got":314458,"still":true,"ahead":-1,"ok":true,"heldMs":134}
+{"at":"2026-12-24T13:19:47.711Z","how":"broken","busy":false,"sent":323236,"got":323281,"still":true,"ahead":45,"ok":false,"heldMs":204}
+{"at":"2026-12-24T13:19:49.596Z","how":"not held","busy":false,"sent":331876,"got":332105,"still":true,"ahead":229,"ok":false}
+{"at":"2026-12-24T13:19:51.345Z","how":"rhod","busy":false,"sent":343580,"got":343579,"still":true,"ahead":-1,"ok":true,"heldMs":728}
+{"at":"2026-12-24T13:19:53.668Z","how":"returned","busy":false,"sent":352278,"got":352277,"still":true,"ahead":-1,"ok":true,"heldMs":163}
+{"at":"2026-12-24T13:19:55.490Z","how":"broken","busy":false,"sent":361035,"got":361113,"still":true,"ahead":78,"ok":false,"heldMs":227}
+{"at":"2026-12-24T13:19:57.330Z","how":"not held","busy":false,"sent":370842,"got":371124,"still":true,"ahead":282,"ok":false}
+{"at":"2026-12-24T13:19:59.034Z","how":"rhod","busy":false,"sent":380430,"got":380429,"still":true,"ahead":-1,"ok":true,"heldMs":242}
+{"at":"2026-12-24T13:20:00.779Z","how":"returned","busy":false,"sent":389219,"got":389218,"still":true,"ahead":-1,"ok":true,"heldMs":165}
+{"at":"2026-12-24T13:20:02.422Z","how":"broken","busy":false,"sent":398420,"got":398468,"still":true,"ahead":48,"ok":false,"heldMs":210}
+{"at":"2026-12-24T13:20:04.280Z","how":"not held","busy":false,"sent":410068,"got":410311,"still":true,"ahead":243,"ok":false}
+{"at":"2026-12-24T13:20:06.438Z","how":"rhod","busy":false,"sent":419984,"got":419983,"still":true,"ahead":-1,"ok":true,"heldMs":218}
+{"at":"2026-12-24T13:20:08.284Z","how":"returned","busy":false,"sent":428889,"got":428888,"still":true,"ahead":-1,"ok":true,"heldMs":197}
+{"at":"2026-12-24T13:20:10.027Z","how":"broken","busy":false,"sent":438699,"got":438753,"still":true,"ahead":54,"ok":false,"heldMs":246}
+{"at":"2026-12-24T13:20:12.560Z","how":"not held","busy":false,"sent":445540,"got":445787,"still":true,"ahead":247,"ok":false}
+{"at":"2026-12-24T13:20:14.414Z","how":"rhod","busy":false,"sent":455292,"got":455291,"still":true,"ahead":-1,"ok":true,"heldMs":232}
+{"at":"2026-12-24T13:20:16.113Z","how":"returned","busy":false,"sent":464924,"got":464923,"still":true,"ahead":-1,"ok":true,"heldMs":139}
+{"at":"2026-12-24T13:20:17.756Z","how":"broken","busy":false,"sent":476509,"got":476578,"still":true,"ahead":69,"ok":false,"heldMs":653}
+{"at":"2026-12-24T13:20:20.131Z","how":"not held","busy":false,"sent":485318,"got":485510,"still":true,"ahead":192,"ok":false}
+{"at":"2026-12-24T13:20:22.316Z","how":"rhod","busy":false,"sent":494499,"got":494498,"still":true,"ahead":-1,"ok":true,"heldMs":224}
+{"at":"2026-12-24T13:20:23.965Z","how":"returned","busy":false,"sent":503642,"got":503641,"still":true,"ahead":-1,"ok":true,"heldMs":134}
+{"at":"2026-12-24T13:20:25.591Z","how":"broken","busy":false,"sent":513159,"got":513229,"still":true,"ahead":70,"ok":false,"heldMs":199}
+{"at":"2026-12-24T13:20:27.325Z","how":"not held","busy":false,"sent":522798,"got":523108,"still":true,"ahead":310,"ok":false}
+{"at":"2026-12-24T13:20:29.034Z","how":"rhod","busy":false,"sent":533374,"got":533373,"still":true,"ahead":-1,"ok":true,"heldMs":233}
+{"at":"2026-12-24T13:20:30.753Z","how":"returned","busy":false,"sent":544508,"got":544508,"still":true,"ahead":0,"ok":true,"heldMs":595}
+{"at":"2026-12-24T13:20:32.846Z","how":"broken","busy":false,"sent":554187,"got":554266,"still":true,"ahead":79,"ok":false,"heldMs":201}
+{"at":"2026-12-24T13:20:34.594Z","how":"not held","busy":false,"sent":564238,"got":564569,"still":true,"ahead":331,"ok":false}
+{"at":"2026-12-24T13:20:36.383Z","how":"rhod","busy":false,"sent":574398,"got":574397,"still":true,"ahead":-1,"ok":true,"heldMs":255}
+{"at":"2026-12-24T13:20:38.153Z","how":"returned","busy":false,"sent":583510,"got":583509,"still":true,"ahead":-1,"ok":true,"heldMs":150}
+{"at":"2026-12-24T13:20:39.940Z","how":"broken","busy":false,"sent":592256,"got":592308,"still":true,"ahead":52,"ok":false,"heldMs":356}
+{"at":"2026-12-24T13:20:42.175Z","how":"not held","busy":false,"sent":601176,"got":601498,"still":true,"ahead":322,"ok":false}
+{"at":"2026-12-24T13:20:43.897Z","how":"rhod","busy":false,"sent":613157,"got":613157,"still":true,"ahead":0,"ok":true,"heldMs":706}
+{"at":"2026-12-24T13:20:46.039Z","how":"returned","busy":false,"sent":622528,"got":622527,"still":true,"ahead":-1,"ok":true,"heldMs":151}
+{"at":"2026-12-24T13:20:47.710Z","how":"broken","busy":false,"sent":632160,"got":632247,"still":true,"ahead":87,"ok":false,"heldMs":204}
+{"at":"2026-12-24T13:20:49.670Z","how":"not held","busy":false,"sent":641134,"got":641299,"still":true,"ahead":165,"ok":false}
+{"at":"2026-12-24T13:20:51.907Z","how":"rhod","busy":false,"sent":649949,"got":649948,"still":true,"ahead":-1,"ok":true,"heldMs":219}
+{"at":"2026-12-24T13:20:53.664Z","how":"returned","busy":false,"sent":659973,"got":659972,"still":true,"ahead":-1,"ok":true,"heldMs":170}
+{"at":"2026-12-24T13:20:55.527Z","how":"broken","busy":false,"sent":668450,"got":668545,"still":true,"ahead":95,"ok":false,"heldMs":213}
+{"at":"2026-12-24T13:20:57.373Z","how":"not held","busy":false,"sent":679511,"got":679863,"still":true,"ahead":352,"ok":false}
+{"at":"2026-12-24T13:20:59.822Z","how":"rhod","busy":false,"sent":688805,"got":688804,"still":true,"ahead":-1,"ok":true,"heldMs":276}
+{"at":"2026-12-24T13:21:01.747Z","how":"returned","busy":false,"sent":697405,"got":697404,"still":true,"ahead":-1,"ok":true,"heldMs":148}
+{"at":"2026-12-24T13:21:03.635Z","how":"broken","busy":false,"sent":706135,"got":706231,"still":true,"ahead":96,"ok":false,"heldMs":202}
+{"at":"2026-12-24T13:21:05.594Z","how":"not held","busy":false,"sent":714852,"got":715093,"still":true,"ahead":241,"ok":false}
+{"at":"2026-12-24T13:21:07.494Z","how":"rhod","busy":false,"sent":722762,"got":722761,"still":true,"ahead":-1,"ok":true,"heldMs":255}
+{"at":"2026-12-24T13:21:09.341Z","how":"returned","busy":false,"sent":731351,"got":731350,"still":true,"ahead":-1,"ok":true,"heldMs":147}
+{"at":"2026-12-24T13:21:11.154Z","how":"broken","busy":false,"sent":741235,"got":741297,"still":true,"ahead":62,"ok":false,"heldMs":715}
+{"at":"2026-12-24T13:21:13.428Z","how":"not held","busy":false,"sent":750244,"got":750494,"still":true,"ahead":250,"ok":false}
+{"at":"2026-12-24T13:21:15.152Z","how":"rhod","busy":false,"sent":759793,"got":759792,"still":true,"ahead":-1,"ok":true,"heldMs":248}
+{"at":"2026-12-24T13:21:16.957Z","how":"returned","busy":false,"sent":769395,"got":769394,"still":true,"ahead":-1,"ok":true,"heldMs":150}
+{"at":"2026-12-24T13:21:18.652Z","how":"broken","busy":false,"sent":778509,"got":778602,"still":true,"ahead":93,"ok":false,"heldMs":199}
+{"at":"2026-12-24T13:21:20.460Z","how":"not held","busy":false,"sent":788427,"got":788712,"still":true,"ahead":285,"ok":false}
+{"at":"2026-12-24T13:21:22.221Z","how":"rhod","busy":false,"sent":798743,"got":798742,"still":true,"ahead":-1,"ok":true,"heldMs":247}
+{"at":"2026-12-24T13:21:23.984Z","how":"returned","busy":false,"sent":809183,"got":809183,"still":true,"ahead":0,"ok":true,"heldMs":627}
+{"at":"2026-12-24T13:21:26.171Z","how":"broken","busy":false,"sent":818529,"got":818626,"still":true,"ahead":97,"ok":false,"heldMs":207}
+{"at":"2026-12-24T13:21:27.944Z","how":"not held","busy":false,"sent":828078,"got":828362,"still":true,"ahead":284,"ok":false}
+{"at":"2026-12-24T13:21:29.742Z","how":"rhod","busy":false,"sent":837377,"got":837376,"still":true,"ahead":-1,"ok":true,"heldMs":274}
+{"at":"2026-12-24T13:21:31.497Z","how":"returned","busy":false,"sent":846880,"got":846879,"still":true,"ahead":-1,"ok":true,"heldMs":153}
+{"at":"2026-12-24T13:21:33.189Z","how":"broken","busy":false,"sent":856434,"got":856512,"still":true,"ahead":78,"ok":false,"heldMs":206}
+{"at":"2026-12-24T13:21:35.048Z","how":"not held","busy":false,"sent":865639,"got":865888,"still":true,"ahead":249,"ok":false}
+{"at":"2026-12-24T13:21:36.872Z","how":"rhod","busy":false,"sent":877191,"got":877190,"still":true,"ahead":-1,"ok":true,"heldMs":744}
+{"at":"2026-12-24T13:21:39.400Z","how":"returned","busy":false,"sent":885485,"got":885484,"still":true,"ahead":-1,"ok":true,"heldMs":199}
+{"at":"2026-12-24T13:21:41.126Z","how":"broken","busy":false,"sent":895041,"got":895117,"still":true,"ahead":76,"ok":false,"heldMs":204}
+{"at":"2026-12-24T13:21:42.946Z","how":"not held","busy":false,"sent":905018,"got":905254,"still":true,"ahead":236,"ok":false}
+{"at":"2026-12-24T13:21:44.711Z","how":"rhod","busy":false,"sent":914890,"got":914889,"still":true,"ahead":-1,"ok":true,"heldMs":249}
+{"at":"2026-12-24T13:21:46.497Z","how":"returned","busy":false,"sent":923933,"got":923932,"still":true,"ahead":-1,"ok":true,"heldMs":123}
+{"at":"2026-12-24T13:21:48.158Z","how":"broken","busy":false,"sent":933280,"got":933379,"still":true,"ahead":99,"ok":false,"heldMs":219}
+{"at":"2026-12-24T13:21:49.989Z","how":"not held","busy":false,"sent":944677,"got":944979,"still":true,"ahead":302,"ok":false}
+{"at":"2026-12-24T13:21:52.240Z","how":"rhod","busy":false,"sent":954071,"got":954071,"still":true,"ahead":0,"ok":true,"heldMs":241}
+{"at":"2026-12-24T13:21:53.951Z","how":"returned","busy":false,"sent":963209,"got":963208,"still":true,"ahead":-1,"ok":true,"heldMs":172}
+{"at":"2026-12-24T13:21:55.582Z","how":"broken","busy":false,"sent":972374,"got":972464,"still":true,"ahead":90,"ok":false,"heldMs":225}
+{"at":"2026-12-24T13:21:57.420Z","how":"not held","busy":false,"sent":981635,"got":981980,"still":true,"ahead":345,"ok":false}
+{"at":"2026-12-24T13:21:59.229Z","how":"rhod","busy":false,"sent":991978,"got":991977,"still":true,"ahead":-1,"ok":true,"heldMs":240}
+{"at":"2026-12-24T13:22:01.028Z","how":"returned","busy":false,"sent":1001169,"got":1001168,"still":true,"ahead":-1,"ok":true,"heldMs":129}
+{"at":"2026-12-24T13:22:02.793Z","how":"broken","busy":false,"sent":1013584,"got":1013688,"still":true,"ahead":104,"ok":false,"heldMs":693}
+{"at":"2026-12-24T13:22:05.045Z","how":"not held","busy":false,"sent":1023153,"got":1023489,"still":true,"ahead":336,"ok":false}
+{"at":"2026-12-24T13:22:06.758Z","how":"rhod","busy":false,"sent":1033009,"got":1033008,"still":true,"ahead":-1,"ok":true,"heldMs":237}
+{"at":"2026-12-24T13:22:08.646Z","how":"returned","busy":false,"sent":1042866,"got":1042865,"still":true,"ahead":-1,"ok":true,"heldMs":129}
+{"at":"2026-12-24T13:24:10.185Z","how":"broken","busy":false,"sent":1694460,"got":1694525,"still":true,"ahead":65,"ok":false,"heldMs":258}
+{"at":"2026-12-24T13:26:11.782Z","how":"not held","busy":false,"sent":2200329,"got":2200486,"still":true,"ahead":157,"ok":false}
+{"at":"2026-12-24T13:28:13.498Z","how":"rhod","busy":false,"sent":2543332,"got":2543331,"still":true,"ahead":-1,"ok":true,"heldMs":425}
+{"at":"2026-12-24T13:30:16.116Z","how":"returned","busy":false,"sent":2799466,"got":2799466,"still":true,"ahead":0,"ok":true,"heldMs":179}
+{"at":"2026-12-24T13:32:18.971Z","how":"broken","busy":false,"sent":3002734,"got":3002771,"still":true,"ahead":37,"ok":false,"heldMs":561}
+{"at":"2026-12-24T13:34:22.560Z","how":"not held","busy":false,"sent":3166883,"got":3167181,"still":true,"ahead":298,"ok":false}
+{"at":"2026-12-24T13:38:49.468Z","how":"rhod","busy":false,"sent":3538,"got":3537,"still":true,"ahead":-1,"ok":true,"heldMs":758}
+{"at":"2026-12-24T13:38:52.024Z","how":"returned","busy":false,"sent":8952,"got":8951,"still":true,"ahead":-1,"ok":true,"heldMs":257}
+{"at":"2026-12-24T13:38:53.790Z","how":"broken","busy":false,"sent":19609,"got":19690,"still":true,"ahead":81,"ok":false,"heldMs":178}
+{"at":"2026-12-24T13:38:55.496Z","how":"not held","busy":false,"sent":30009,"got":30290,"still":true,"ahead":281,"ok":false}
+{"at":"2026-12-24T13:38:57.220Z","how":"rhod","busy":false,"sent":40845,"got":40844,"still":true,"ahead":-1,"ok":true,"heldMs":189}
+{"at":"2026-12-24T13:38:58.861Z","how":"returned","busy":false,"sent":50925,"got":50924,"still":true,"ahead":-1,"ok":true,"heldMs":119}
+{"at":"2026-12-24T13:39:00.730Z","how":"broken","busy":false,"sent":60365,"got":60409,"still":true,"ahead":44,"ok":false,"heldMs":389}
+{"at":"2026-12-24T13:39:03.065Z","how":"not held","busy":false,"sent":69917,"got":70213,"still":true,"ahead":296,"ok":false}
+{"at":"2026-12-24T13:39:04.717Z","how":"rhod","busy":false,"sent":81654,"got":81654,"still":true,"ahead":0,"ok":true,"heldMs":552}
+{"at":"2026-12-24T13:39:06.809Z","how":"returned","busy":false,"sent":90509,"got":90508,"still":true,"ahead":-1,"ok":true,"heldMs":172}
+{"at":"2026-12-24T13:39:08.444Z","how":"broken","busy":false,"sent":100489,"got":100531,"still":true,"ahead":42,"ok":false,"heldMs":238}
+{"at":"2026-12-24T13:39:10.591Z","how":"not held","busy":false,"sent":109847,"got":110137,"still":true,"ahead":290,"ok":false}
+{"at":"2026-12-24T13:39:12.279Z","how":"rhod","busy":false,"sent":120656,"got":120655,"still":true,"ahead":-1,"ok":true,"heldMs":185}
+{"at":"2026-12-24T13:39:13.945Z","how":"returned","busy":false,"sent":130826,"got":130825,"still":true,"ahead":-1,"ok":true,"heldMs":110}
+{"at":"2026-12-24T13:39:15.602Z","how":"broken","busy":false,"sent":141031,"got":141094,"still":true,"ahead":63,"ok":false,"heldMs":180}
+{"at":"2026-12-24T13:39:17.390Z","how":"not held","busy":false,"sent":152698,"got":152981,"still":true,"ahead":283,"ok":false}
+{"at":"2026-12-24T13:39:19.797Z","how":"rhod","busy":false,"sent":160259,"got":160258,"still":true,"ahead":-1,"ok":true,"heldMs":384}
+{"at":"2026-12-24T13:39:21.775Z","how":"returned","busy":false,"sent":169610,"got":169609,"still":true,"ahead":-1,"ok":true,"heldMs":106}
+{"at":"2026-12-24T13:39:23.475Z","how":"broken","busy":false,"sent":179435,"got":179490,"still":true,"ahead":55,"ok":false,"heldMs":239}
+{"at":"2026-12-24T13:39:25.371Z","how":"not held","busy":false,"sent":189453,"got":189770,"still":true,"ahead":317,"ok":false}
+{"at":"2026-12-24T13:39:27.055Z","how":"rhod","busy":false,"sent":200424,"got":200423,"still":true,"ahead":-1,"ok":true,"heldMs":194}
+{"at":"2026-12-24T13:39:28.884Z","how":"returned","busy":false,"sent":209961,"got":209960,"still":true,"ahead":-1,"ok":true,"heldMs":136}
+{"at":"2026-12-24T13:39:30.499Z","how":"broken","busy":false,"sent":222125,"got":222189,"still":true,"ahead":64,"ok":false,"heldMs":531}
+{"at":"2026-12-24T13:39:32.665Z","how":"not held","busy":false,"sent":232079,"got":232320,"still":true,"ahead":241,"ok":false}
+{"at":"2026-12-24T13:39:34.532Z","how":"rhod","busy":false,"sent":242897,"got":242896,"still":true,"ahead":-1,"ok":true,"heldMs":203}
+{"at":"2026-12-24T13:39:36.231Z","how":"returned","busy":false,"sent":253450,"got":253449,"still":true,"ahead":-1,"ok":true,"heldMs":112}
+{"at":"2026-12-24T13:39:37.879Z","how":"broken","busy":false,"sent":263821,"got":263874,"still":true,"ahead":53,"ok":false,"heldMs":190}
+{"at":"2026-12-24T13:39:39.799Z","how":"not held","busy":false,"sent":273127,"got":273437,"still":true,"ahead":310,"ok":false}
+{"at":"2026-12-24T13:39:41.685Z","how":"rhod","busy":false,"sent":282957,"got":282956,"still":true,"ahead":-1,"ok":true,"heldMs":325}
+{"at":"2026-12-24T13:39:43.505Z","how":"returned","busy":false,"sent":294640,"got":294640,"still":true,"ahead":0,"ok":true,"heldMs":493}
+{"at":"2026-12-24T13:39:45.479Z","how":"broken","busy":false,"sent":304570,"got":304614,"still":true,"ahead":44,"ok":false,"heldMs":192}
+{"at":"2026-12-24T13:39:47.314Z","how":"not held","busy":false,"sent":315091,"got":315378,"still":true,"ahead":287,"ok":false}
+{"at":"2026-12-24T13:39:49.069Z","how":"rhod","busy":false,"sent":325985,"got":325984,"still":true,"ahead":-1,"ok":true,"heldMs":208}
+{"at":"2026-12-24T13:39:50.738Z","how":"returned","busy":false,"sent":336252,"got":336251,"still":true,"ahead":-1,"ok":true,"heldMs":112}
+{"at":"2026-12-24T13:39:52.381Z","how":"broken","busy":false,"sent":346421,"got":346487,"still":true,"ahead":66,"ok":false,"heldMs":181}
+{"at":"2026-12-24T13:39:54.139Z","how":"not held","busy":false,"sent":356813,"got":357204,"still":true,"ahead":391,"ok":false}
+{"at":"2026-12-24T13:39:56.110Z","how":"rhod","busy":false,"sent":367914,"got":367914,"still":true,"ahead":0,"ok":true,"heldMs":650}

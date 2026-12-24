@@ -3,6 +3,7 @@
 import * as fs from 'node:fs';
 import { dirname, join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { startGuard, type Guard } from './guard.ts';
 import { hold } from './lock.ts';
 import { Journal, journalFile } from './journal.ts';
 import { startProxy, type Proxy } from './proxy.ts';
@@ -16,7 +17,7 @@ const ERRORS_KEPT = 3; // error saves that outlive --keep, each with the save be
 // The last three are for saves on an error.
 const MOST_SAVES = Number(process.env.RHOD_MOST_SAVES ?? 60);
 const READY_LIMIT = Number(process.env.RHOD_READY_LIMIT_MS ?? 30_000);
-const HOLD_LIMIT = Math.min(5000, READY_LIMIT); // the same, while the proxy keeps requests waiting
+const HOLD_LIMIT = Math.min(5000, READY_LIMIT); // the same, while the proxy keeps requests waiting, or the machines stand still
 
 export type RecordOptions = { machines: string[]; // the first is the one that is asked for its health
   everyMs: number; keep: number; file: string; stop: AbortSignal; proxy?: { listen: number; port: number } };
@@ -34,7 +35,7 @@ export async function record({ machines, everyMs, keep, file, stop, proxy }: Rec
     ids.push(id);
   }
   const unlock = await lock(join(dirname(file), 'recorder.pid'));
-  let front: Proxy | undefined, journal: Journal | undefined;
+  let front: Proxy | undefined, journal: Journal | undefined, guard: Guard | undefined;
   try {
     const prefix = `rhod-${machine}-`;
     let saves = await reconcile(readTimeline(file), ids);
@@ -43,11 +44,12 @@ export async function record({ machines, everyMs, keep, file, stop, proxy }: Rec
     await warnIfTooBig(ids, keep + (proxy ? 2 * ERRORS_KEPT : 0), saves.length);
     say(`saving ${machines.join(' and ')} every ${everyMs / 1000} s, keeping ${keep}; Ctrl-C to stop`);
 
+    if (ids.length > 1) guard = await startGuard();
     const began = Date.now();
     let last: Promise<unknown> = Promise.resolve();
     const add = (error?: string): Promise<Save> => {
       const mine = last.then(async () => { // one at a time, so the timeline stays in order
-        const save = await take(ids, prefix, front);
+        const save = await take(ids, prefix, front, guard);
         if (error) save.error = error;
         save.layers = 1 + layersOf(saves);
         saves.push(save);
@@ -91,7 +93,7 @@ export async function record({ machines, everyMs, keep, file, stop, proxy }: Rec
     await front?.stop();
     await last;
     say(`stopped; ${saves.filter((s) => s.status === 'ready').length} saves in ${file}`);
-  } finally { await front?.stop(0); journal?.close(); unlock(); }
+  } finally { await front?.stop(0); journal?.close(); guard?.end(); unlock(); }
 }
 
 /** Decides which answers are worth a save: the first error of a request that was fine before,
@@ -111,19 +113,22 @@ function saveOnError(add: (error: string) => Promise<Save>, gapMs: number, stop:
   };
 }
 
-/** Asks for a point of each machine. Several are all paused first, and go on only when each has its point: nothing
- *  that one sent after its own point can be in another's, so together the points are one moment. */
-export async function capture(ids: string[], name: string): Promise<Pick<Save, 'point' | 'others' | 'spreadMs' | 'heldMs'>> {
+/** Asks for a point of each machine. Several are all paused first, and go on only when every point is ready: nothing
+ *  that one sent after its own point can be in another's, so together the points are one moment. That a capture is answered does
+ *  not do: virtax makes a machine run again before it takes a capture that is still waiting, when it finds both at once. */
+export async function capture(ids: string[], name: string, guard?: Guard): Promise<Pick<Save, 'point' | 'others' | 'spreadMs' | 'heldMs'>> {
   const point = async (id: string): Promise<string> => (await vx(['machine', 'capture', id, '--name', name, '--label', LABEL])).id;
   if (ids.length === 1) return { point: await point(ids[0]) };
   const began = performance.now();
   let points: string[], spreadMs: number;
+  await guard?.hold(ids);
   try {
     await all(ids, (id) => vx(['machine', 'pause', id, '--wait']));
     const asked = performance.now();
     points = await all(ids, point);
     spreadMs = Math.round(performance.now() - asked);
-  } finally { await all(ids, goOn); }
+    await all(points, (p) => vx(['point', 'wait', p], HOLD_LIMIT));
+  } finally { await all(ids, goOn); guard?.done(); }
   return { point: points[0], others: ids.slice(1).map((machine, i) => ({ machine, point: points[i + 1] })), spreadMs, heldMs: Math.round(performance.now() - began) };
 }
 
@@ -147,14 +152,14 @@ async function goOn(id: string) {
   }
 }
 
-async function take(ids: string[], prefix: string, front?: Proxy): Promise<Save> {
+async function take(ids: string[], prefix: string, front?: Proxy, guard?: Guard): Promise<Save> {
   const id = ids[0];
   const ask = async (): Promise<Save> => {
     const askedAt = Date.now();
     const save: Save = { point: null, name: prefix + askedAt, machine: id, askedAt, readyAt: null, status: 'failed' };
     try {
       if (front) save.holds = await front.hold();
-      Object.assign(save, await capture(ids, save.name));
+      Object.assign(save, await capture(ids, save.name, guard));
     } catch (e) {
       front?.release();
       const notNow = e instanceof VxError && e.code === NOT_NOW;

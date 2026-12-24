@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # tinybank on two machines, "splitbank" (the app) and "splitbank-db", on a network of their own.
 # Usage: split-bank.sh start | remove     start makes them anew; ids are in run/split.env
+# $SPLIT: another program for the two, such as bench/cut.js
 set -euo pipefail
 . "$(dirname "$0")/env.sh"
 : "${BASE:?run scripts/start-app.sh first: it makes the disk that these start from}"
@@ -23,7 +24,7 @@ make() { # NAME ROLE [NET OPTIONS]; prints the id
   disk=$(vx --json disk copy "$BASE" --name "$name-boot" --label rhod=demo | jq -r .id); vx disk wait "$disk" >/dev/null
   id=$(vx --json machine create "$disk" --name "$name" --label rhod=demo --cpus 1 --memory 512M --net "eth0=$NET" "$@" --wait -- \
     sh -c "mkdir -p /app; until [ -f /app/split.js ]; do sleep 0.2; done; exec node /app/split.js $role" | jq -r .id)
-  vx machine fs write "$id" /app/split.js --input "$ROOT/demo/split.js" >/dev/null
+  vx machine fs write "$id" /app/split.js --input "${SPLIT:-$ROOT/demo/split.js}" >/dev/null
   vx machine exec "$id" --no-terminal -- sync </dev/null   # or a crash loses the app itself
   MACHINE=$id give_machine_id >/dev/null
   echo "$id"

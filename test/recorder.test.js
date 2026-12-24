@@ -160,6 +160,9 @@ test('several machines: all stand still while each is captured, and their points
   await ctrlC(p);
   const calls = fs.readFileSync(path.join(dir, 'calls'), 'utf8').match(/^machine (pause|capture|resume)/gm).map((c) => c[8]).join('');
   assert.match(calls, /^(ppccrr)+$/);
+  // Not before both points are ready: virtax may otherwise let one run before it takes its point.
+  const order = fs.readFileSync(path.join(dir, 'calls'), 'utf8').match(/^(machine (capture|resume)|point wait)/gm).map((c) => c.split(' ')[1][0]).join('');
+  assert.match(order, /^ccwwrr/);
   const t = timeline();
   assert.equal(t.length, 2);
   for (const s of t) {
@@ -325,3 +328,27 @@ test('--proxy writes every request down, and keeps new ones out until the save i
   await ctrlC(next);
   assert.deepEqual(lines().slice(-2).map((r) => [r.seq, r.method]), [[4, 'not recorded'], [5, 'GET']]);
 });
+
+const phases = () => { try { return JSON.parse(fs.readFileSync(path.join(dir, 'machines.json'), 'utf8')).map((m) => m.phase); } catch { return []; } };
+
+test('several machines go on when a save of them never becomes ready', async () => {
+  put('plan', 'ok\nok\nok\nnever-ready');
+  const p = start('--machine', 'web-1', '--keep', '5');
+  await until(() => saved(p) >= 2);
+  await ctrlC(p);
+  assert.ok(timeline().some((s) => s.status === 'failed'));
+  assert.deepEqual(phases(), ['running', 'running']);
+  assert.equal(points().length, 2 * timeline().filter((s) => s.status === 'ready').length);
+});
+
+for (const [how, signal, limit] of [['is killed', 'SIGKILL', '60000'], ['hangs', 'SIGSTOP', '1500']]) {
+  test(`several machines go on when the recorder ${how} while it holds them`, async (t) => {
+    Object.assign(env, { RHOD_READY_LIMIT_MS: '30000', RHOD_HOLD_LIMIT_MS: limit });
+    put('plan', 'ok\nok\nok\nnever-ready');
+    const p = start('--machine', 'web-1');
+    await until(() => points().length === 4 && phases().every((x) => x === 'paused'));
+    process.kill(p.pid, signal);
+    t.after(() => { try { process.kill(p.pid, 'SIGKILL'); } catch { /* it is gone */ } });
+    await until(() => phases().length === 2 && phases().every((x) => x === 'running'));
+  });
+}

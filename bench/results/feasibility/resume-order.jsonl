@@ -1,0 +1,179 @@
+{"label":"quiet","how":"rhod now: resume when captures return","at":187,"copy":188,"extra":1,"held":223}
+{"label":"quiet","how":"resume when ready","at":1308,"copy":1309,"extra":1,"held":332}
+{"label":"quiet","how":"control: never held","at":2112,"copy":2119,"extra":7,"held":40}
+{"label":"quiet","how":"rhod now: resume when captures return","at":3016,"copy":3017,"extra":1,"held":212}
+{"label":"quiet","how":"resume when ready","at":4087,"copy":4088,"extra":1,"held":341}
+{"label":"quiet","how":"control: never held","at":5308,"copy":5316,"extra":8,"held":20}
+{"label":"quiet","how":"rhod now: resume when captures return","at":6593,"copy":6594,"extra":1,"held":243}
+{"label":"quiet","how":"resume when ready","at":7821,"copy":7822,"extra":1,"held":343}
+{"label":"quiet","how":"control: never held","at":8923,"copy":9311,"extra":388,"held":36}
+{"label":"quiet","how":"rhod now: resume when captures return","at":10779,"copy":10780,"extra":1,"held":272}
+{"label":"quiet","how":"resume when ready","at":11829,"copy":11830,"extra":1,"held":341}
+{"label":"quiet","how":"control: never held","at":13316,"copy":13328,"extra":12,"held":39}
+{"label":"quiet","how":"rhod now: resume when captures return","at":14496,"copy":14497,"extra":1,"held":260}
+{"label":"quiet","how":"resume when ready","at":15861,"copy":15862,"extra":1,"held":444}
+{"label":"quiet","how":"control: never held","at":17107,"copy":17118,"extra":11,"held":38}
+{"label":"quiet","how":"rhod now: resume when captures return","at":18787,"copy":18788,"extra":1,"held":500}
+{"label":"quiet","how":"resume when ready","at":19998,"copy":19999,"extra":1,"held":311}
+{"label":"quiet","how":"control: never held","at":21049,"copy":21062,"extra":13,"held":44}
+{"label":"quiet","how":"rhod now: resume when captures return","at":22313,"copy":22314,"extra":1,"held":226}
+{"label":"quiet","how":"resume when ready","at":23457,"copy":23458,"extra":1,"held":353}
+{"label":"quiet","how":"control: never held","at":24598,"copy":24610,"extra":12,"held":39}
+{"label":"quiet","how":"rhod now: resume when captures return","at":25779,"copy":25780,"extra":1,"held":227}
+{"label":"quiet","how":"resume when ready","at":27498,"copy":27499,"extra":1,"held":550}
+{"label":"quiet","how":"control: never held","at":28607,"copy":28620,"extra":13,"held":39}
+{"label":"quiet","how":"rhod now: resume when captures return","at":29742,"copy":29743,"extra":1,"held":263}
+{"label":"quiet","how":"resume when ready","at":31214,"copy":31215,"extra":1,"held":347}
+{"label":"quiet","how":"control: never held","at":32361,"copy":32376,"extra":15,"held":46}
+{"label":"quiet","how":"rhod now: resume when captures return","at":33508,"copy":33509,"extra":1,"held":223}
+{"label":"quiet","how":"resume when ready","at":34677,"copy":34678,"extra":1,"held":373}
+{"label":"quiet","how":"control: never held","at":35812,"copy":36282,"extra":470,"held":28}
+{"label":"quiet","how":"rhod now: resume when captures return","at":37542,"copy":37543,"extra":1,"held":225}
+{"label":"quiet","how":"resume when ready","at":38841,"copy":38842,"extra":1,"held":327}
+{"label":"quiet","how":"control: never held","at":39953,"copy":39963,"extra":10,"held":42}
+{"label":"quiet","how":"rhod now: resume when captures return","at":41252,"copy":41253,"extra":1,"held":152}
+{"label":"quiet","how":"resume when ready","at":42412,"copy":42413,"extra":1,"held":357}
+{"label":"quiet","how":"control: never held","at":43645,"copy":43656,"extra":11,"held":41}
+{"label":"quiet","how":"rhod now: resume when captures return","at":45345,"copy":45346,"extra":1,"held":497}
+{"label":"quiet","how":"resume when ready","at":46675,"copy":46676,"extra":1,"held":407}
+{"label":"quiet","how":"control: never held","at":47823,"copy":47832,"extra":9,"held":34}
+{"label":"quiet","how":"rhod now: resume when captures return","at":49073,"copy":49074,"extra":1,"held":248}
+{"label":"quiet","how":"resume when ready","at":50324,"copy":50325,"extra":1,"held":331}
+{"label":"quiet","how":"control: never held","at":51470,"copy":51479,"extra":9,"held":36}
+{"label":"busy","how":"rhod now: resume when captures return","at":52585,"copy":52586,"extra":1,"held":241}
+{"label":"busy","how":"resume when ready","at":53658,"copy":53659,"extra":1,"held":835}
+{"label":"busy","how":"control: never held","at":54480,"copy":54531,"extra":51,"held":49}
+{"label":"busy","how":"rhod now: resume when captures return","at":55261,"copy":55262,"extra":1,"held":245}
+{"label":"busy","how":"resume when ready","at":55983,"copy":55984,"extra":1,"held":423}
+{"label":"busy","how":"control: never held","at":56668,"copy":56678,"extra":10,"held":40}
+{"label":"busy","how":"rhod now: resume when captures return","at":57443,"copy":57444,"extra":1,"held":267}
+{"label":"busy","how":"resume when ready","at":58511,"copy":58512,"extra":1,"held":408}
+{"label":"busy","how":"control: never held","at":59128,"copy":59244,"extra":116,"held":73}
+{"label":"busy","how":"rhod now: resume when captures return","at":62013,"copy":62014,"extra":1,"held":304}
+{"label":"busy","how":"resume when ready","at":63191,"copy":63192,"extra":1,"held":443}
+{"label":"busy","how":"control: never held","at":64023,"copy":64036,"extra":13,"held":43}
+{"label":"busy","how":"rhod now: resume when captures return","at":65415,"copy":65416,"extra":1,"held":280}
+{"label":"busy","how":"resume when ready","at":66296,"copy":66297,"extra":1,"held":419}
+{"label":"busy","how":"control: never held","at":68145,"copy":68167,"extra":22,"held":42}
+{"label":"busy","how":"rhod now: resume when captures return","at":69873,"copy":69874,"extra":1,"held":635}
+{"label":"busy","how":"resume when ready","at":70832,"copy":70833,"extra":1,"held":434}
+{"label":"busy","how":"control: never held","at":71450,"copy":71458,"extra":8,"held":44}
+{"label":"busy","how":"rhod now: resume when captures return","at":72572,"copy":72573,"extra":1,"held":312}
+{"label":"busy","how":"resume when ready","at":73644,"copy":73645,"extra":1,"held":447}
+{"label":"busy","how":"control: never held","at":74707,"copy":74721,"extra":14,"held":52}
+{"label":"busy","how":"rhod now: resume when captures return","at":75526,"copy":75527,"extra":1,"held":288}
+{"label":"busy","how":"resume when ready","at":76122,"copy":76123,"extra":1,"held":826}
+{"label":"busy","how":"control: never held","at":76609,"copy":76620,"extra":11,"held":48}
+{"label":"busy","how":"rhod now: resume when captures return","at":77109,"copy":77110,"extra":1,"held":288}
+{"label":"busy","how":"resume when ready","at":77520,"copy":77521,"extra":1,"held":426}
+{"label":"busy","how":"control: never held","at":78934,"copy":78955,"extra":21,"held":58}
+{"label":"busy","how":"rhod now: resume when captures return","at":81285,"copy":81286,"extra":1,"held":260}
+{"label":"busy","how":"resume when ready","at":82195,"copy":82196,"extra":1,"held":415}
+{"label":"busy","how":"control: never held","at":82806,"copy":83073,"extra":267,"held":94}
+{"label":"busy","how":"rhod now: resume when captures return","at":84077,"copy":84078,"extra":1,"held":293}
+{"label":"busy","how":"resume when ready","at":85622,"copy":85623,"extra":1,"held":514}
+{"label":"busy","how":"control: never held","at":86556,"copy":86568,"extra":12,"held":40}
+{"label":"busy","how":"rhod now: resume when captures return","at":87032,"copy":87033,"extra":1,"held":251}
+{"label":"busy","how":"resume when ready","at":87585,"copy":87586,"extra":1,"held":393}
+{"label":"busy","how":"control: never held","at":88073,"copy":88083,"extra":10,"held":34}
+{"label":"busy","how":"rhod now: resume when captures return","at":89573,"copy":89574,"extra":1,"held":687}
+{"label":"busy","how":"resume when ready","at":91453,"copy":91454,"extra":1,"held":442}
+{"label":"busy","how":"control: never held","at":93766,"copy":93789,"extra":23,"held":40}
+{"label":"busy","how":"rhod now: resume when captures return","at":94909,"copy":94910,"extra":1,"held":252}
+{"label":"busy","how":"resume when ready","at":96640,"copy":96641,"extra":1,"held":387}
+{"label":"busy","how":"control: never held","at":97911,"copy":97945,"extra":34,"held":46}
+{"label":"busy","how":"rhod now: resume when captures return","at":99337,"copy":99338,"extra":1,"held":284}
+{"label":"busy","how":"resume when ready","at":101805,"copy":101806,"extra":1,"held":793}
+{"label":"busy","how":"control: never held","at":102702,"copy":102723,"extra":21,"held":48}
+{"label":"busy","how":"rhod now: resume when captures return","at":103622,"copy":103623,"extra":1,"held":277}
+{"label":"busy","how":"resume when ready","at":105085,"copy":105086,"extra":1,"held":412}
+{"label":"busy","how":"control: never held","at":106871,"copy":106919,"extra":48,"held":46}
+{"label":"busy","how":"rhod now: resume when captures return","at":108208,"copy":108209,"extra":1,"held":323}
+{"label":"busy","how":"resume when ready","at":109219,"copy":109220,"extra":1,"held":422}
+{"label":"busy","how":"control: never held","at":109954,"copy":110028,"extra":74,"held":55}
+{"label":"busy","how":"rhod now: resume when captures return","at":110662,"copy":110663,"extra":1,"held":292}
+{"label":"busy","how":"resume when ready","at":111235,"copy":111236,"extra":1,"held":451}
+{"label":"busy","how":"control: never held","at":111954,"copy":111965,"extra":11,"held":39}
+{"label":"busy","how":"rhod now: resume when captures return","at":113411,"copy":113412,"extra":1,"held":308}
+{"label":"busy","how":"resume when ready","at":114126,"copy":114127,"extra":1,"held":485}
+{"label":"busy","how":"control: never held","at":114676,"copy":114691,"extra":15,"held":39}
+{"label":"busy","how":"rhod now: resume when captures return","at":115483,"copy":115484,"extra":1,"held":682}
+{"label":"busy","how":"resume when ready","at":116043,"copy":116044,"extra":1,"held":420}
+{"label":"busy","how":"control: never held","at":117021,"copy":117036,"extra":15,"held":62}
+{"label":"busy","how":"rhod now: resume when captures return","at":117913,"copy":117914,"extra":1,"held":282}
+{"label":"busy","how":"resume when ready","at":118699,"copy":118700,"extra":1,"held":478}
+{"label":"busy","how":"control: never held","at":119244,"copy":119256,"extra":12,"held":42}
+{"label":"busy","how":"rhod now: resume when captures return","at":119903,"copy":119904,"extra":1,"held":306}
+{"label":"busy","how":"resume when ready","at":120516,"copy":120517,"extra":1,"held":847}
+{"label":"busy","how":"control: never held","at":121305,"copy":121315,"extra":10,"held":61}
+{"label":"busy","how":"rhod now: resume when captures return","at":121792,"copy":121793,"extra":1,"held":315}
+{"label":"busy","how":"resume when ready","at":122551,"copy":122552,"extra":1,"held":412}
+{"label":"busy","how":"control: never held","at":123024,"copy":123039,"extra":15,"held":50}
+{"label":"busy","how":"rhod now: resume when captures return","at":123946,"copy":123947,"extra":1,"held":337}
+{"label":"busy","how":"resume when ready","at":124505,"copy":124506,"extra":1,"held":437}
+{"label":"busy","how":"control: never held","at":125136,"copy":125235,"extra":99,"held":51}
+{"label":"busy","how":"rhod now: resume when captures return","at":126586,"copy":126587,"extra":1,"held":258}
+{"label":"busy","how":"resume when ready","at":127365,"copy":127366,"extra":1,"held":451}
+{"label":"busy","how":"control: never held","at":128064,"copy":128079,"extra":15,"held":38}
+{"label":"busy","how":"rhod now: resume when captures return","at":128678,"copy":128679,"extra":1,"held":320}
+{"label":"busy","how":"resume when ready","at":129186,"copy":129187,"extra":1,"held":463}
+{"label":"busy","how":"control: never held","at":130117,"copy":130137,"extra":20,"held":35}
+{"label":"busy","how":"rhod now: resume when captures return","at":131595,"copy":131596,"extra":1,"held":704}
+{"label":"busy","how":"resume when ready","at":132438,"copy":132439,"extra":1,"held":441}
+{"label":"busy","how":"control: never held","at":132953,"copy":132972,"extra":19,"held":71}
+{"label":"busy","how":"rhod now: resume when captures return","at":133793,"copy":133794,"extra":1,"held":289}
+{"label":"busy","how":"resume when ready","at":134394,"copy":134395,"extra":1,"held":460}
+{"label":"busy","how":"control: never held","at":135043,"copy":135063,"extra":20,"held":47}
+{"label":"busy","how":"rhod now: resume when captures return","at":136101,"copy":136102,"extra":1,"held":300}
+{"label":"busy","how":"resume when ready","at":137679,"copy":137680,"extra":1,"held":898}
+{"label":"busy","how":"control: never held","at":139563,"copy":139619,"extra":56,"held":50}
+{"label":"busy","how":"rhod now: resume when captures return","at":140670,"copy":140671,"extra":1,"held":289}
+{"label":"busy","how":"resume when ready","at":141855,"copy":141856,"extra":1,"held":417}
+{"label":"busy","how":"control: never held","at":142617,"copy":142632,"extra":15,"held":49}
+{"label":"busy","how":"rhod now: resume when captures return","at":143244,"copy":143245,"extra":1,"held":275}
+{"label":"busy","how":"resume when ready","at":143697,"copy":143698,"extra":1,"held":418}
+{"label":"busy","how":"control: never held","at":144194,"copy":144373,"extra":179,"held":61}
+{"label":"busy","how":"rhod now: resume when captures return","at":145036,"copy":145037,"extra":1,"held":262}
+{"label":"busy","how":"resume when ready","at":146377,"copy":146378,"extra":1,"held":434}
+{"label":"busy","how":"control: never held","at":147437,"copy":147485,"extra":48,"held":48}
+{"label":"busy","how":"rhod now: resume when captures return","at":148288,"copy":148289,"extra":1,"held":293}
+{"label":"busy","how":"resume when ready","at":148783,"copy":148784,"extra":1,"held":491}
+{"label":"busy","how":"control: never held","at":149480,"copy":149514,"extra":34,"held":60}
+{"label":"busy","how":"rhod now: resume when captures return","at":150039,"copy":150040,"extra":1,"held":699}
+{"label":"busy","how":"resume when ready","at":151738,"copy":151739,"extra":1,"held":460}
+{"label":"busy","how":"control: never held","at":152584,"copy":152593,"extra":9,"held":40}
+{"label":"busy","how":"rhod now: resume when captures return","at":153265,"copy":153266,"extra":1,"held":306}
+{"label":"busy","how":"resume when ready","at":154141,"copy":154142,"extra":1,"held":494}
+{"label":"busy","how":"control: never held","at":154786,"copy":154798,"extra":12,"held":128}
+{"label":"busy","how":"rhod now: resume when captures return","at":155429,"copy":155430,"extra":1,"held":321}
+{"label":"busy","how":"resume when ready","at":155974,"copy":155975,"extra":1,"held":905}
+{"label":"busy","how":"control: never held","at":156581,"copy":156601,"extra":20,"held":54}
+{"label":"busy","how":"rhod now: resume when captures return","at":157064,"copy":157065,"extra":1,"held":341}
+{"label":"busy","how":"resume when ready","at":158507,"copy":158508,"extra":1,"held":484}
+{"label":"busy","how":"control: never held","at":159420,"copy":159434,"extra":14,"held":46}
+{"label":"busy","how":"rhod now: resume when captures return","at":160172,"copy":160173,"extra":1,"held":332}
+{"label":"busy","how":"resume when ready","at":160845,"copy":160846,"extra":1,"held":474}
+{"label":"busy","how":"control: never held","at":161556,"copy":161661,"extra":105,"held":67}
+{"label":"busy","how":"rhod now: resume when captures return","at":162591,"copy":162592,"extra":1,"held":325}
+{"label":"busy","how":"resume when ready","at":164145,"copy":164146,"extra":1,"held":473}
+{"label":"busy","how":"control: never held","at":165342,"copy":165363,"extra":21,"held":60}
+{"label":"busy","how":"rhod now: resume when captures return","at":166286,"copy":166287,"extra":1,"held":298}
+{"label":"busy","how":"resume when ready","at":166815,"copy":166816,"extra":1,"held":485}
+{"label":"busy","how":"control: never held","at":167360,"copy":167370,"extra":10,"held":45}
+{"label":"busy","how":"rhod now: resume when captures return","at":168519,"copy":168520,"extra":1,"held":686}
+{"label":"busy","how":"resume when ready","at":169156,"copy":169157,"extra":1,"held":502}
+{"label":"busy","how":"control: never held","at":169606,"copy":169623,"extra":17,"held":69}
+{"label":"busy","how":"rhod now: resume when captures return","at":170419,"copy":170420,"extra":1,"held":290}
+{"label":"busy","how":"resume when ready","at":171040,"copy":171041,"extra":1,"held":474}
+{"label":"busy","how":"control: never held","at":171631,"copy":171646,"extra":15,"held":57}
+{"label":"busy","how":"rhod now: resume when captures return","at":173981,"copy":173982,"extra":1,"held":332}
+{"label":"busy","how":"resume when ready","at":175501,"copy":175502,"extra":1,"held":927}
+{"label":"busy","how":"control: never held","at":176318,"copy":176342,"extra":24,"held":36}
+{"label":"busy","how":"rhod now: resume when captures return","at":177058,"copy":177059,"extra":1,"held":336}
+{"label":"busy","how":"resume when ready","at":177993,"copy":177994,"extra":1,"held":428}
+{"label":"busy","how":"control: never held","at":178354,"copy":178361,"extra":7,"held":48}
+{"label":"busy","how":"rhod now: resume when captures return","at":179529,"copy":179530,"extra":1,"held":348}
+{"label":"busy","how":"resume when ready","at":180206,"copy":180207,"extra":1,"held":482}
+{"label":"busy","how":"control: never held","at":180815,"copy":180974,"extra":159,"held":77}
+{"label":"busy","how":"rhod now: resume when captures return","at":181866,"copy":181867,"extra":1,"held":315}
+{"label":"busy","how":"resume when ready","at":182395,"copy":182396,"extra":1,"held":469}

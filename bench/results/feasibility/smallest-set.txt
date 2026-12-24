@@ -1,0 +1,25 @@
+save 7: the trigger alone is enough, so what it needs is in the save already; one save earlier
+save 6: the trigger alone does no harm
+trigger: 18253 ["XTRIM","jobs","MAXLEN","10"]; 123 requests before it since the save
+fails with all and the trigger: 5 of 5
+fails with all but the trigger: 0 of 5
+fails with the trigger alone:   0 of 5   (17 s, 17 copies)
+
+smallest set found, 10 of 123 (130 s, 142 copies):
+  18224 ["XADD","jobs","*","job","214"]
+  18226 ["XADD","jobs","*","job","215"]
+  18230 ["XADD","jobs","*","job","216"]
+  18234 ["XADD","jobs","*","job","217"]
+  18236 ["XADD","jobs","*","job","218"]
+  18240 ["XADD","jobs","*","job","219"]
+  18241 ["XADD","jobs","*","job","220"]
+  18246 ["XADD","jobs","*","job","221"]
+  18247 ["XADD","jobs","*","job","222"]
+  18251 ["XADD","jobs","*","job","223"]
+fails with these and the trigger: 5 of 5
+fails with these but no trigger:  0 of 5
+fails without 18224: 0 of 3
+fails without 18226: 0 of 3
+fails without 18230: 0 of 3
+fails without 18234: 0 of 3
+done: 150 s, 164 copies

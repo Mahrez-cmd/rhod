@@ -1504,3 +1504,45 @@
 {"at":"2026-12-24T11:19:07Z","test":"redis","what":"round 10, Redis 7.2.9","got":"holds   (200)  file=.cache/redis-server-7.2.9:/usr/local/bin/redis-server","ok":true}
 {"at":"2026-12-24T11:19:07Z","test":"redis","what":"copies left","got":"0","ok":true}
 {"at":"2026-12-24T11:19:08Z","test":"redis","batch":1,"exit":0,"seconds":238,"mains":1,"code":"643a794"}
+{"at":"2026-12-24T13:00:41Z","test":"plain","what":"round 1, the request","got":"7483","ok":true}
+{"at":"2026-12-24T13:00:41Z","test":"plain","what":"round 1, visits in save 3","got":"120","ok":true}
+{"at":"2026-12-24T13:00:43Z","test":"plain","what":"round 1, visits in save 6","got":"346","ok":true}
+{"at":"2026-12-24T13:00:44Z","test":"plain","what":"round 1, visits in save 9","got":"554","ok":true}
+{"at":"2026-12-24T13:01:10Z","test":"plain","what":"round 2, the request","got":"8587","ok":true}
+{"at":"2026-12-24T13:01:11Z","test":"plain","what":"round 2, visits in save 3","got":"113","ok":true}
+{"at":"2026-12-24T13:01:12Z","test":"plain","what":"round 2, visits in save 6","got":"327","ok":true}
+{"at":"2026-12-24T13:01:14Z","test":"plain","what":"round 2, visits in save 9","got":"536","ok":true}
+{"at":"2026-12-24T13:01:48Z","test":"plain","what":"round 3, the request","got":"9422","ok":true}
+{"at":"2026-12-24T13:01:49Z","test":"plain","what":"round 3, visits in save 3","got":"103","ok":true}
+{"at":"2026-12-24T13:01:50Z","test":"plain","what":"round 3, visits in save 6","got":"307","ok":true}
+{"at":"2026-12-24T13:01:51Z","test":"plain","what":"round 3, visits in save 9","got":"529","ok":true}
+{"at":"2026-12-24T13:02:21Z","test":"plain","what":"round 4, the request","got":"10734","ok":true}
+{"at":"2026-12-24T13:02:22Z","test":"plain","what":"round 4, visits in save 3","got":"101","ok":true}
+{"at":"2026-12-24T13:02:24Z","test":"plain","what":"round 4, visits in save 6","got":"306","ok":true}
+{"at":"2026-12-24T13:02:25Z","test":"plain","what":"round 4, visits in save 9","got":"506","ok":true}
+{"at":"2026-12-24T13:02:51Z","test":"plain","what":"round 5, the request","got":"11547","ok":true}
+{"at":"2026-12-24T13:02:52Z","test":"plain","what":"round 5, visits in save 3","got":"108","ok":true}
+{"at":"2026-12-24T13:02:53Z","test":"plain","what":"round 5, visits in save 6","got":"311","ok":true}
+{"at":"2026-12-24T13:02:54Z","test":"plain","what":"round 5, visits in save 9","got":"518","ok":true}
+{"at":"2026-12-24T13:03:23Z","test":"plain","what":"round 6, the request","got":"12865","ok":true}
+{"at":"2026-12-24T13:03:24Z","test":"plain","what":"round 6, visits in save 3","got":"98","ok":true}
+{"at":"2026-12-24T13:03:26Z","test":"plain","what":"round 6, visits in save 6","got":"298","ok":true}
+{"at":"2026-12-24T13:03:27Z","test":"plain","what":"round 6, visits in save 9","got":"501","ok":true}
+{"at":"2026-12-24T13:03:58Z","test":"plain","what":"round 7, the request","got":"13762","ok":true}
+{"at":"2026-12-24T13:03:59Z","test":"plain","what":"round 7, visits in save 3","got":"118","ok":true}
+{"at":"2026-12-24T13:04:00Z","test":"plain","what":"round 7, visits in save 6","got":"317","ok":true}
+{"at":"2026-12-24T13:04:01Z","test":"plain","what":"round 7, visits in save 9","got":"517","ok":true}
+{"at":"2026-12-24T13:04:34Z","test":"plain","what":"round 8, the request","got":"14838","ok":true}
+{"at":"2026-12-24T13:04:34Z","test":"plain","what":"round 8, visits in save 3","got":"100","ok":true}
+{"at":"2026-12-24T13:04:36Z","test":"plain","what":"round 8, visits in save 6","got":"309","ok":true}
+{"at":"2026-12-24T13:04:37Z","test":"plain","what":"round 8, visits in save 9","got":"521","ok":true}
+{"at":"2026-12-24T13:05:10Z","test":"plain","what":"round 9, the request","got":"15935","ok":true}
+{"at":"2026-12-24T13:05:10Z","test":"plain","what":"round 9, visits in save 3","got":"100","ok":true}
+{"at":"2026-12-24T13:05:12Z","test":"plain","what":"round 9, visits in save 6","got":"300","ok":true}
+{"at":"2026-12-24T13:05:13Z","test":"plain","what":"round 9, visits in save 9","got":"517","ok":true}
+{"at":"2026-12-24T13:05:39Z","test":"plain","what":"round 10, the request","got":"17200","ok":true}
+{"at":"2026-12-24T13:05:39Z","test":"plain","what":"round 10, visits in save 3","got":"111","ok":true}
+{"at":"2026-12-24T13:05:41Z","test":"plain","what":"round 10, visits in save 6","got":"311","ok":true}
+{"at":"2026-12-24T13:05:42Z","test":"plain","what":"round 10, visits in save 9","got":"517","ok":true}
+{"at":"2026-12-24T13:05:42Z","test":"plain","what":"copies left","got":"0","ok":true}
+{"at":"2026-12-24T13:05:43Z","test":"plain","batch":1,"exit":0,"seconds":327,"mains":0,"code":"08d783c"}
