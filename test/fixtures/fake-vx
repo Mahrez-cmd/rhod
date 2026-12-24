@@ -78,6 +78,7 @@ if (cmd === 'network remove') {
   keep('networks.json', networks.filter((x) => x !== n)); say({});
 }
 if (cmd === 'node list') say({ members: [{ kind: 'worker', name: 'w' }] });
+if (cmd === 'cluster pool') say({ reserve: Number(process.env.FAKE_RESERVE ?? 0) });
 if (cmd === 'node get') say({ poolFree: 20e9, memoryTotal: 9e9, memoryInUse: Number(process.env.FAKE_IN_USE ?? 4e9) });
 if (cmd === 'machine capture') {
   const planFile = path.join(dir, 'plan');

@@ -125,6 +125,15 @@ test('one recorder at a time, clear errors, and a storage warning', async () => 
   await ctrlC(p);
 });
 
+test('it stops by itself before the storage is full, counting what virtax keeps back', () => {
+  // 20 GB is free and the machine has 1 GB.
+  const r = spawnSync(REWIND, ['record', '--machine', 'bank', '--every', '200ms', '--keep', '5'], { env: { ...env, FAKE_RESERVE: '18.5e9' }, encoding: 'utf8', timeout: 20_000 });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /warning: 5 saves can need up to 6 GB of storage and 2 GB is left/);
+  assert.equal(r.stdout.split(' saved rw-').length - 1, 1);
+  assert.match(r.stdout, /stopping: the storage is almost full \(1\.5 GB left\).*\n.*stopped; 1 saves/);
+});
+
 /** An app on this computer, and a free port for the proxy. `broken` holds the paths that answer 500. */
 async function appBehindProxy(t) {
   const broken = new Set();

@@ -158,7 +158,9 @@ first stay in the cluster and are listed again when you record that machine.
 
 A save can take as much pool space as the machine has memory. For a 1 GB machine we saw from 0.3 GB, just
 after it was made, to 1 GB, after hours of use.
-Choose `--keep` to fit; `rewind record` warns when it may not.
+Choose `--keep` to fit; `rewind record` warns when it may not. A removed save leaves part of its storage behind
+until the machine itself is removed, so a long recording fills the pool whatever `--keep` is: see
+[Storage](#storage). The recorder, with its proxy, stops by itself when less is left than twice the machine's memory.
 
 #### Saving on an error
 
@@ -358,7 +360,7 @@ a save, asking again 10 ms after each answer. The raw times are in [bench/result
 `bench/times.ts report` prints this table.
 
 At a save every 5 s, that is 209 GB for an hour of saves of this machine if none were removed, by the pool's own
-count. `--keep 60`, the default, holds the last 5 minutes in about 17 GB.
+count. `--keep 60`, the default, holds the last 5 minutes in about 17 GB, and then grows more slowly.
 
 Other measurements on the same setup, all with the 1 GB machine:
 
@@ -381,6 +383,30 @@ to bisect. These come from one run of `npm run test:live` just before, most like
 | Save on an error | asked for 0.2 s after the bad transfer was sent, with `/verify` asked 5 times a second |
 | Blame, 5 rounds with the bug at a random seq | right 5 times of 5; 1 to 2 s to replay up to 128 requests |
 | 2 minutes of recording under load | 24 saves, 1,604 health checks, none failed, slowest 0.09 s |
+
+### Storage
+
+Three runs of `bench/storage.sh`: 30 saves of the 1 GB tinybank under load, one a second, of which the last 5
+are kept. All three gave the same numbers:
+
+| | Pool used |
+| - | - |
+| Each of the first 5 saves | about 0.3 GB |
+| Each later save, while the oldest is removed | 0.2 GB |
+| After 30 saves, 5 of them kept | 6.6 GB |
+| After removing those 5 too | 4.3 GB |
+
+So removing a save gives back only part of what it took. The rest comes back when the machine is removed;
+restarting it is not enough.
+
+Virtax keeps [a reserve](https://docs.virtax.dev/setup/monitoring.md) of the pool for new disks and saves: half of it for a pool of 64 GB. When no more than that
+is free, the writes of machines wait. It happened to us once, when a test made too many saves: tinybank and a copy stood
+still, and could not be stopped, not even with `--force`, since stopping waited for room as well. Since then the recorder
+counts the reserve and stops before. With 62 GiB of our 64 GiB pool free, these numbers leave room for about 130 saves
+with `--keep 60`, or 11 minutes at one every 5 s; that is worked out, not measured. `scripts/remove-app.sh`, or the
+next `./demo.sh`, makes room again.
+
+The raw numbers are in [bench/results/storage.jsonl](bench/results/storage.jsonl).
 
 ### What the memory is for
 
@@ -458,7 +484,8 @@ normal network are only delayed.
 - The app stands still for a moment at every save; see [Results](#results). That may be too much for some.
 - It has only been tried with tinybank, on one worker, with machines of 256 MB and 1 GB.
 - A copy cannot reach a database or any other machine that the app depends on.
-- Storage limits how far back you can go: up to the machine's memory size per save.
+- Storage limits how far back you can go, and how long you can record at all before the machine has to be made anew: see
+  [Storage](#storage).
 
 ## Layout
 

@@ -6,7 +6,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { hold } from './lock.ts';
 import { startProxy } from './proxy.ts';
 import { readTimeline, writeTimeline, type Save } from './timeline.ts';
-import { findMachine, machineAddress, MISSING, NOT_NOW, vx, VxError, worker } from './vx.ts';
+import { findMachine, machineAddress, MISSING, NOT_NOW, poolRoom, vx, VxError } from './vx.ts';
 
 const LABEL = 'rewind=record'; // marks the points that this recorder made
 const ERRORS_KEPT = 3; // error saves that outlive --keep, each with the save before it
@@ -55,6 +55,7 @@ export async function record({ machine, everyMs, keep, file, stop, proxy }: Reco
     let next = performance.now();
     while (!stop.aborted) {
       await add();
+      if (await tooFull(id)) break;
       next += everyMs;
       // After a slow save, wait for the next regular moment; no burst to catch up.
       while (next < performance.now()) next += everyMs;
@@ -171,12 +172,23 @@ async function reconcile(saves: Save[], id: string): Promise<Save[]> {
 async function warnIfTooBig(id: string, keep: number, have: number) {
   try {
     const memory = (await vx(['machine', 'get', id])).shape.memory;
-    const { poolFree } = await worker();
+    const room = await poolRoom();
     const need = Math.max(0, keep + 1 - have) * memory;
-    if (need > poolFree * 0.9) {
-      say(`warning: ${keep} saves can need up to ${(need / 1e9).toFixed(0)} GB of storage and ${(poolFree / 1e9).toFixed(0)} GB is free; use a lower --keep`);
+    if (need > room * 0.9) {
+      say(`warning: ${keep} saves can need up to ${(need / 1e9).toFixed(0)} GB of storage and ${(Math.max(0, room) / 1e9).toFixed(0)} GB is left for them; use a lower --keep`);
     }
   } catch (e) { say(`could not check the free storage: ${(e as Error).message}`); }
+}
+
+/** Whether to stop before the pool is so full that the recorded machine stands still. Says why.
+ *  The layers of removed saves stay for as long as the machine exists, so a lower --keep alone does not help. */
+async function tooFull(id: string): Promise<boolean> {
+  try {
+    const [room, { shape }] = await Promise.all([poolRoom(), vx(['machine', 'get', id])]);
+    if (room > 2 * shape.memory) return false;
+    say(`stopping: the storage is almost full (${(Math.max(0, room) / 1e9).toFixed(1)} GB left), and the machine would stand still without any`);
+    return true;
+  } catch (e) { say(`could not check the free storage: ${(e as Error).message}`); return false; }
 }
 
 /** One recorder for a timeline. The file is only for telling which process it is. */

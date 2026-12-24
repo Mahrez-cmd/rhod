@@ -93,6 +93,13 @@ export async function machineAddress(id: string): Promise<string> {
   return address;
 }
 
+/** What the pool can still take, in bytes. Virtax keeps a reserve for new disks and points: when no more than
+ *  that is free, the writes of every machine wait, and a machine that waits cannot even be stopped. */
+export async function poolRoom(): Promise<number> {
+  const [{ poolFree }, { reserve }] = await Promise.all([worker(), vx(['cluster', 'pool'])]);
+  return poolFree - reserve;
+}
+
 /** The cluster's worker, with its memory and pool sizes in bytes. */
 export async function worker(): Promise<{ memoryTotal: number; memoryInUse: number; poolFree: number }> {
   const { members } = await vx(['node', 'list']);
