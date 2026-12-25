@@ -80,7 +80,7 @@ and released that in [0.1.20](https://github.com/boxd-sh/virtax/releases/tag/v0.
 ## Try it
 
 **No cluster at hand?** GitHub [runs all of this](https://github.com/Mahrez-cmd/rhod/actions/workflows/live.yml) at every change of `main`, on a computer that has never seen Rhod, with a fresh Virtax 0.1.21.
-Here is [what it printed](docs/results.md#on-virtax-0120) on 0.1.20, and [what 0.1.21 changed](docs/results.md#on-virtax-0121): nothing for Rhod.
+Here is [what it printed on 0.1.20](docs/results.md#on-virtax-0120), and [how it went on 0.1.21](docs/results.md#on-virtax-0121).
 
 **With a cluster,** on the server that runs your Virtax machines, since they cannot be reached from another computer:
 
