@@ -1,0 +1,120 @@
+# Everything for real, on a computer that has never seen Rhod: installs Virtax on GitHub's runner, then does what the README says, from ./setup.sh to
+# ./hunt.sh, and the live tests in which Rhod must not name a request. Nothing is pretended here; the unit tests, with a pretend vx, are in tests.yml.
+name: live on Virtax
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, live-run]
+permissions:
+  contents: read
+concurrency:
+  group: live-${{ github.ref }}
+  cancel-in-progress: true
+defaults:
+  run:
+    shell: bash # with -e and -o pipefail
+env:
+  VIRTAX_VERSION: 0.1.20
+  VIRTAX_INSTALL_SHA256: d0b45e17188c15ac920f48ea863d3401b5ee5c4f237da404413176f9b4aabcaf
+  POOL_GIB: 64 # Virtax keeps half of it back
+jobs:
+  live:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: What this computer is
+        run: |
+          mkdir -p run/live
+          { git log -1 --format='Rhod %H'; . /etc/os-release; echo "$PRETTY_NAME, $(uname -r)"; lscpu | grep -E '^(Model name|CPU\(s\)|Hypervisor)'; free -h | head -2; df -h /; ls -l /dev/kvm; } 2>&1 | tee run/live/computer.txt
+          # The pool is a file on this disk, and Virtax wants 20 GiB free beside it.
+          free=$(df --output=avail -BG / | tail -1 | tr -dc 0-9)
+          [ "$free" -ge $((POOL_GIB + 22)) ] || { echo "::error::$free GiB free on this runner, too little for a pool of $POOL_GIB GiB"; exit 1; }
+
+      - name: Install Virtax, as its guide for one server says
+        run: |
+          # The installer reaches its server over SSH, also when that is this computer: with a key made now, for this runner only.
+          sudo systemctl start ssh
+          mkdir -p -m 700 ~/.ssh
+          ssh-keygen -q -t ed25519 -N '' -f ~/.ssh/id_ed25519
+          cat ~/.ssh/id_ed25519.pub >> ~/.ssh/authorized_keys; chmod 600 ~/.ssh/authorized_keys
+          read -r card address < <(ip route get 1.1.1.1 | sed -nE 's/.* dev ([^ ]+) .*src ([^ ]+).*/\1 \2/p')
+          ssh-keyscan "$address" >> ~/.ssh/known_hosts 2>/dev/null
+
+          mkdir ~/virtax-one && cd ~/virtax-one
+          curl -fsSL --retry 3 -o virtax-install "https://storage.googleapis.com/virtax-releases/releases/$VIRTAX_VERSION/virtax-install-linux-x86_64"
+          echo "$VIRTAX_INSTALL_SHA256  virtax-install" | sha256sum -c
+          chmod +x virtax-install
+          ./virtax-install init --example single-node
+          sed -i -E "s/ubuntu@192\.0\.2\.10/$USER@$address/; s/192\.0\.2\.10/$address/g; s/^outside = .*/outside = \"$card\"/; s/^version = .*/version = \"$VIRTAX_VERSION\"/; s/^size = .*/size = \"${POOL_GIB}GiB\"/" cluster.toml
+          grep -vE '^ *(#|$)' cluster.toml
+          # Docker is on this runner and forwards for nobody else.
+          if sudo iptables -nL DOCKER-USER >/dev/null 2>&1; then
+            sudo iptables -I DOCKER-USER -s 10.64.0.0/10 -j ACCEPT
+            sudo iptables -I DOCKER-USER -d 10.64.0.0/10 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+          fi
+          "$GITHUB_WORKSPACE/scripts/clock.sh" "$GITHUB_WORKSPACE/run/live/install.txt" ./virtax-install up cluster.toml
+          echo "::add-mask::$(cat .virtax-state/api-key)" # setup.sh finds the key in this file
+          curl -fsSL https://storage.googleapis.com/virtax-releases/install-vx.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          echo "VIRTAX_API=$address" >> "$GITHUB_ENV"
+
+      - name: ./setup.sh
+        run: scripts/clock.sh run/live/setup.txt ./setup.sh
+
+      - name: Is there room above what Virtax keeps back?
+        run: |
+          . scripts/env.sh
+          vx cluster pool | tee run/live/pool.txt
+          room=$(( ($(vx --json node get worker-0 | jq .poolFree) - $(vx --json cluster pool | jq .reserve)) / 1024 ** 3 ))
+          echo "$room GiB above the reserve; $(df -h --output=avail / | tail -1) free on the disk" | tee -a run/live/pool.txt
+          [ "$room" -ge 15 ]
+
+      - name: ./hunt.sh, a real bug in Dragonfly
+        run: scripts/clock.sh run/live/hunt.txt ./hunt.sh
+
+      - name: Requests that Rhod did not see have to end in NOT PROVEN
+        run: scripts/clock.sh run/live/matched.txt test/live/matched.sh; cp run/matched-test/beside-1.txt run/live/not-proven.txt; cat run/live/not-proven.txt
+
+      - name: A check that comes and goes must not lead to a name
+        run: scripts/clock.sh run/live/verified.txt test/live/verified.sh; cp run/verified-test/flaky-1.txt run/live/unreliable-check.txt; cat run/live/unreliable-check.txt
+
+      - name: Nothing is left behind
+        run: |
+          . scripts/env.sh
+          bin/rhod.ts page --save run/live/page.html
+          scripts/redis-queue.sh remove --all
+          for kind in machine disk network point; do echo "$kind: $(vx --json $kind list | jq -c "[.${kind}s[].name]")"; done | tee run/live/left.txt
+          [ "$(grep -c ': \[\]$' run/live/left.txt)" = 4 ]
+
+      - name: What it said, on the page of this run
+        if: always()
+        run: |
+          show() { [ ! -s "$2" ] || { echo "### $1"; echo '```'; tail -n 70 "$2" | cut -c1-300; echo '```'; }; }
+          { show "This computer" run/live/computer.txt; show "Storage" run/live/pool.txt; show "./hunt.sh, with the seconds since its start" run/live/hunt.txt
+            show "Requests that Rhod did not see" run/live/not-proven.txt; show "A check that comes and goes" run/live/unreliable-check.txt
+            show "Left behind" run/live/left.txt; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: What Virtax said
+        if: failure()
+        run: sudo journalctl --no-pager -u 'virtax*' -n 300 > run/live/virtax.txt; tail -n 60 run/live/virtax.txt; df -h /; free -h
+
+      - name: The key is in none of the files
+        if: always()
+        run: |
+          key=~/virtax-one/.virtax-state/api-key
+          if [ -s "$key" ] && grep -rlFf "$key" run; then echo "::error::the API key is in these files"; rm -rf run; exit 1; fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-on-virtax-${{ env.VIRTAX_VERSION }}
+          path: |
+            run/live
+            run/hunt
+            run/matched-test
+            run/verified-test
+          if-no-files-found: error
