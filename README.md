@@ -723,11 +723,25 @@ Ten rounds of three lengths, each with a new tinybank, 100 transfers a second, a
 | 6,400 | 0 of 10 | 8.2 s | 6.5 s |
 
 A reboot takes the bug away, and the evidence with it. Replaying the whole log found the right request in 30 of 30, and so did Rhod.
-These are from before bisect and blame tried their answers again on new copies, which now adds about 5 s. So **for all three of these logs the plain way is faster
+These are from before bisect and blame tried their answers again on new copies, which now adds about 5 s. So **for all three of these logs of tinybank the plain way is faster
 today**, though it does not test its answer. Its time grows with the log, and Rhod's mostly with the seconds between two saves and
 a little with the number of saves. The plain way also needs every request since the machine
 started, and an app that begins the same way each time. Rhod needs only the requests since the last healthy save. The raw times are in
 [bench/results/reboot.jsonl](bench/results/reboot.jsonl).
+
+**On the bug in Dragonfly**, with today's Rhod and its tests on new copies included, it is the other way round. Five rounds of two lengths, each with a new
+Dragonfly, the clients of `hunt.sh` and the bug in the last tenth, all on mains power (`bench/reboot.ts dragonfly 5`). Here the plain way comes in two kinds:
+a check after every request, and halving the log, with a reboot for every try and one check at its end:
+
+| Requests in the log, median | Bug still there after a reboot | Reboot, a check after each, median | Reboot and halve, median | `rhod blame`, median |
+| - | - | - | - | - |
+| 1,008 | 0 of 5 | 29.3 s | 13.6 s | 8.1 s |
+| 3,680 | 0 of 5 | 107.0 s | 20.9 s | 9.8 s |
+
+All three named the right request in 10 of 10. So a careful halving finds it too, in about twice the time. It does not try its answer again, as Rhod does,
+and it too needs the whole log. The reboots start from copies of a save, which is quicker than a real one. The check takes a few requests of its own here, so one after every request is slow; that of
+tinybank is a single request. `--verify`, which finds what else the bug needs, is not in these times. The raw times are in
+[bench/results/reboot-dragonfly.jsonl](bench/results/reboot-dragonfly.jsonl).
 
 ### The bug in Redis
 
