@@ -4,6 +4,7 @@ Everything that was measured, how, and what went wrong on the way. The short tab
 
 - [On Virtax 0.1.20](#on-virtax-0120)
 - [On Virtax 0.1.21](#on-virtax-0121)
+- [Far more than 63 saves](#far-more-than-63-saves)
 - [Compared with a reboot](#compared-with-a-reboot)
 - [The bug in Redis](#the-bug-in-redis)
 - [The bug in Dragonfly](#the-bug-in-dragonfly)
@@ -99,6 +100,27 @@ It is one round of each, so it shows that Rhod works there, not how often. The w
 
 The same workflow on 25 December 2026, with a fresh Virtax 0.1.21 and nothing else changed: [the run](https://github.com/Mahrez-cmd/rhod/actions/runs/51786176580), of commit `2978d29`. Every check held, again in one round of each.
 `./hunt.sh` took 71 s and `./demo.sh 600` 54 s, both named the right request, and 30 of 30 replays ended as the real machine did. Upgrading a cluster that is already there, with the raise of its rules, was not tried.
+
+## Far more than 63 saves
+
+Virtax 0.1.19 takes no more than 63 saves of a running machine, so there the recorder starts over after 60. On 0.1.21 it goes on. `test/live/long.sh` records the 1 GB
+tinybank there, 20 transfers and one save a second, on one of GitHub's computers with a pool of 64 GiB, of which Virtax keeps half back. Two rounds on 25 December 2026,
+[the first](https://github.com/Mahrez-cmd/rhod/actions/runs/51800541317) and [the second](https://github.com/Mahrez-cmd/rhod/actions/runs/51801797147), with the same outcome:
+
+| | Every save kept | The newest 10 kept, and an early error |
+| - | - | - |
+| Saves until the recorder stopped, since storage ran low | 115 | 206 |
+| Room left above Virtax's reserve a few seconds later | 1.8 GiB | 1.9 GiB |
+| The app after that | went on | went on |
+| Saves lost to starting over | none | none, and the save of the error was still there |
+| Blame named the planted transfer | yes, sent after save 71 | yes |
+
+A save was ready in 0.13 s to 0.17 s after the 60th, median of each recording, and in 0.56 s at the slowest; the slowest of the first 60 took 1.5 s. Copies of saves 3, 30, 62, 88 and 115,
+five of each in each round, held exactly the transfers sent until then, 50 of 50. They answered after 0.50 s to 0.62 s in the first round and 0.62 s to 0.77 s in the second, median of
+each save, and save 115 was as quick as save 3.
+
+Starting over did not make a recording longer. In the second run a recorder that did as on 0.1.19 stopped after 211 saves, one that went on after 213, both with
+`--keep 10` and one round each. The first had thrown away its history three times. Not tested: 0.1.20, a cluster that is upgraded while it is recorded, and saves over hours.
 
 ## Compared with a reboot
 

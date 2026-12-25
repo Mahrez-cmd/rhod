@@ -148,7 +148,7 @@ test('before virtax takes no more saves it removes all and starts over, but not 
   const q = start('--keep', '3', ...args);
   await until(() => saved(q) >= 1);
   await get('/verify');
-  await until(() => /stopping: virtax takes no more[^]*still passed on/.test(q.text));
+  await until(() => /stopping: .*virtax takes no more[^]*still passed on/.test(q.text));
   const had = saved(q);
   broken.add('/other');
   assert.equal((await get('/other')).status, 500);
@@ -174,7 +174,7 @@ for (const [version, node, on] of [
   await until(() => saved(p) >= 1);
   broken.add('/verify');
   await get('/verify');
-  await until(() => on ? saved(p) >= 9 : /stopping: virtax takes no more/.test(p.text));
+  await until(() => on ? saved(p) >= 9 : /stopping: .*virtax takes no more/.test(p.text));
   await ctrlC(p);
   assert.doesNotMatch(p.text, on ? /stopping: |starting over/ : /starting over/);
   assert.equal(errors().length, 1);

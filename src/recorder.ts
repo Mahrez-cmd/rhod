@@ -92,11 +92,11 @@ export async function record({ machines, everyMs, keep, file, stop, proxy }: Rec
       await last;
       if (layersOf(saves) >= MOST_SAVES && !(unlimited ||= await hasNoLimit())) {
         if (saves.some((s) => s.error && s.askedAt >= began)) {
-          say('stopping: virtax takes no more saves of this machine until all are gone, and there are saves of an error among them');
+          say('stopping: as far as Rhod can tell, this virtax takes no more saves of this machine until all are gone, and there are saves of an error among them');
           break;
         }
         await (last = startOver(saves, store));
-        say(`starting over: virtax takes no more than 63 saves of a running machine, so the ${MOST_SAVES} before are gone`);
+        say(`starting over: as far as Rhod can tell, this virtax takes no more than 63 saves of a running machine, so the ${MOST_SAVES} before are gone`);
       }
       await add();
       tell();

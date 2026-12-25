@@ -494,7 +494,7 @@ and filed [mine](https://github.com/dragonflydb/dragonfly/issues/9022) on 24 Dec
     npm run test:helper  # the helper, needs Go 1.24; one test needs a pid namespace and is skipped where Linux forbids that
     npm run test:live    # against the running tinybank, about 15 minutes; resets it
 
-GitHub also runs `setup.sh`, `hunt.sh`, `demo.sh` and four of the live tests on a real Virtax 0.1.21, installed for that run: see [On Virtax 0.1.21](results.md#on-virtax-0121).
+GitHub also runs `setup.sh`, `hunt.sh`, `demo.sh` and five of the live tests on a real Virtax 0.1.21, installed for that run: see [On Virtax 0.1.21](results.md#on-virtax-0121).
 
 ## Limits
 
@@ -516,9 +516,10 @@ GitHub also runs `setup.sh`, `hunt.sh`, `demo.sh` and four of the live tests on 
   the memory, so `bisect` and `blame` are not touched by this. What starts a copy again from its disk is: `--disk-only`, "crash and restart" in `rhod whatif`, and fixes that restart the
   machine. Data missing there can be Virtax's doing, not the app's. 0.1.20 repairs it.
 - Virtax 0.1.19 takes [no more than 63 saves](https://github.com/boxd-sh/virtax/issues/1935) of a running machine, until all of them are gone,
-  and the 64th waits forever. So after 60 saves, 5 minutes at one every 5 s, the recorder removes them all and starts over. The
+  and the 64th waits forever. So there, after 60 saves, 5 minutes at one every 5 s, the recorder removes them all and starts over. The
   machine runs on, and the next save came at its usual time in my test of 122 saves. But a bug from just before that moment can no longer be found.
   When one of the saves is of an error, the recorder stops instead and keeps them. A longer `--every` makes this rarer.
-  Virtax 0.1.20 and later have no such limit, but the recorder starts over all the same.
+  From 0.1.20 on Virtax has no such limit, and the recorder goes on: then `--keep` and the storage decide. That was
+  [tested on 0.1.21](results.md#far-more-than-63-saves); 0.1.20 is only recognised by the name of its build. When Rhod cannot tell which Virtax it is, it does as on 0.1.19.
 - Storage limits how far back you can go, and how long you can record at all before the machine has to be made anew: see
   [Storage](results.md#storage).

@@ -185,7 +185,7 @@ With tinybank, whose check is a single request, [the plain way is still faster](
 - Rhod names the request that triggers the failure, not the fault in the code.
 - It records plain HTTP. HTTPS, WebSockets and other protocols are not recorded.
 - It has only been tried on clusters of one worker, with machines of 256 MB to 1 GB.
-- Saves take storage, so that limits how far back you can go. Virtax 0.1.19 also takes no more than 63 saves of a running machine, so the recorder starts over after 60. It still does on newer versions, which no longer need it.
+- Saves take storage, so that limits how far back you can go. On Virtax 0.1.19, which takes no more than 63 saves of a running machine, the recorder also starts over after 60. On 0.1.21 it goes on: [115 saves in a row, all kept](docs/results.md#far-more-than-63-saves), until the storage ran low.
 
 [All limits](docs/usage.md#limits), with the details.
 
