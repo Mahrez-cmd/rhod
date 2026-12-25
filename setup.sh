@@ -35,8 +35,13 @@ if [ -z "${VIRTAX_API:-}" ]; then
   bad "the address of your cluster" "export VIRTAX_API=ADDRESS, where its API answers; vx node list then shows its nodes"
 elif [ -z "${VIRTAX_API_KEY:-}" ] && [ ! -r "$HOME/virtax-one/.virtax-state/api-key" ]; then
   bad "the Virtax API key" "set VIRTAX_API_KEY, or put the key in ~/virtax-one/.virtax-state/api-key"
-elif . scripts/env.sh && worker=$(timeout 20 vx --json node list | jq -er '.members[] | select(.kind == "worker" and .health == "alive") | .name'); then
-  ok "cluster at $VIRTAX_API, worker $worker"
+elif . scripts/env.sh && workers=$(timeout 20 vx --json node list | jq -er '.members[] | select(.kind == "worker" and .health == "alive") | "\(.name) \(.at)"'); then
+  ok "cluster at $VIRTAX_API, worker $(cut -d' ' -f1 <<< "$workers" | paste -sd' ')"
+  # Virtax gives machines addresses that only their own worker has a route to, and Rhod talks to its copies at them.
+  here=$(ip -o addr | awk '{ sub("/.*", "", $4); print $4 }')
+  if elsewhere=$(cut -d' ' -f2 <<< "$workers" | grep -vxFf <(echo "$here")); then
+    bad "a way to the machines: they run on $(grep -F "$(head -1 <<< "$elsewhere")" <<< "$workers" | head -1 | cut -d' ' -f1), which is another computer" "run Rhod on that server; its machines cannot be reached from here"
+  fi
 else
   bad "a working cluster at $VIRTAX_API" "vx node list shows no worker that is alive"
 fi

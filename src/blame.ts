@@ -2,7 +2,7 @@
 // last healthy save, one at a time, and checks the copy after each.
 import type { Said } from './answers.ts';
 import type { Answer } from './probe.ts';
-import { inTurns, withCopy } from './probe.ts';
+import { gotLost, inTurns, withCopy } from './probe.ts';
 import type { LoggedRequest } from './requests.ts';
 import type { Save } from './timeline.ts';
 import type { Count } from './verify.ts';
@@ -41,15 +41,18 @@ export function blame({ good, requests, path, sendTo, port, stop, diskOnly = fal
   });
 }
 
-/** Whether the check fails after these requests, on a copy of `save`. */
-export function replayFails(save: Save, requests: LoggedRequest[], { path, sendTo, port, stop }: Pick<BlameOptions, 'path' | 'sendTo' | 'port' | 'stop'>): Promise<boolean> {
+/** Whether the check fails after these requests, on a copy of `save`. Null when one of them got no answer though the real app had answered it. */
+export function replayFails(save: Save, requests: LoggedRequest[], { path, sendTo, port, stop }: Pick<BlameOptions, 'path' | 'sendTo' | 'port' | 'stop'>): Promise<boolean | null> {
   return withCopy(save, port, stop, false, async (ask, _, send) => {
-    for (const r of requests) await send(r, sendTo);
-    return (await ask(path)).status !== 200;
+    let lost = false;
+    for (const r of requests) if (gotLost(r, await send(r, sendTo))) lost = true;
+    const failed = (await ask(path)).status !== 200;
+    return lost ? null : failed;
   });
 }
 
 export type Recheck = { verdict: 'confirmed' | 'NOT REPRODUCED' | 'NOT THIS REQUEST' | 'INCONCLUSIVE'; copies: number; with: Count; without: Count; // answers, not copies
+  lost: number;     // copies that gave no answer to a request which the real app had answered
   said: Said[][] }; // to the requests, by each copy
 
 /** Whether the check fails after these requests and not before the last of them, every time that it is asked, on new copies. A check that
@@ -58,13 +61,13 @@ export async function recheck(upTo: LoggedRequest[], { good, path, sendTo, port,
   const before = upTo.slice(0, -1);
   const broken = (requests: LoggedRequest[]) => withCopy(good, port, stop, diskOnly, async (ask, _, send) => {
     const said: Said[] = [];
-    for (const r of requests) said.push((await send(r, sendTo)).said ?? null);
-    let n = 0;
+    let n = 0, lost = false;
+    for (const r of requests) { const a = await send(r, sendTo); if (gotLost(r, a)) lost = true; said.push(a.said ?? null); }
     for (let i = 0; i < ASKS; i++) if ((await ask(path)).status !== 200) n++;
-    return { n, said };
+    return { n, said, lost };
   });
   const each = await inTurns(Array.from({ length: 2 * COPIES }, (_, i) => i % 2 ? before : upTo), room, broken);
   const count = (which: number): Count => ({ failed: each.filter((_, i) => i % 2 === which).reduce((sum, e) => sum + e.n, 0), of: COPIES * ASKS });
-  const [w, wo] = [count(0), count(1)];
-  return { copies: each.length, said: each.map((e) => e.said), with: w, without: wo, verdict: !w.failed ? 'NOT REPRODUCED' : w.failed < w.of || (wo.failed && wo.failed < wo.of) ? 'INCONCLUSIVE' : wo.failed ? 'NOT THIS REQUEST' : 'confirmed' };
+  const [w, wo] = [count(0), count(1)], lost = each.filter((e) => e.lost).length;
+  return { copies: each.length, said: each.map((e) => e.said), lost, with: w, without: wo, verdict: lost ? 'INCONCLUSIVE' : !w.failed ? 'NOT REPRODUCED' : w.failed < w.of || (wo.failed && wo.failed < wo.of) ? 'INCONCLUSIVE' : wo.failed ? 'NOT THIS REQUEST' : 'confirmed' };
 }

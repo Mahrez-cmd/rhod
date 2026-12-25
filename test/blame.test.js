@@ -260,3 +260,44 @@ test('tries its answer again on four copies at once when there is room, and one 
     }
   } finally { server.closeAllConnections(); await new Promise((ok) => server.close(ok)); }
 });
+
+test('names no request when one that the app had answered gets no answer from the copies', async () => {
+  recorded();
+  const log = path.join(dir, 'recorded.jsonl');
+  fs.appendFileSync(log, Array.from({ length: 30 }, (_, i) => JSON.stringify({ seq: 101 + i, status: 200 }) + '\n').join(''));
+  let dropped = false, copy = 0;
+  app.removeAllListeners('request');
+  app.on('request', async (req, res) => {
+    const m = copyNow();
+    if (current?.id !== m.id) { current = { id: m.id, bad: false }; copy++; }
+    for await (const _ of req);
+    if (req.url === '/plain?n=12' && copy > 1) { dropped = true; return req.socket.destroy(); } // it answered in the recording, and on the first copy
+    if (req.url === '/plain?n=13') current.bad = true;
+    res.writeHead(req.url === '/verify' && current.bad ? 500 : 200).end();
+  });
+  const { text } = await plain('blame', '--good', '3', '--bad', '4');
+  assert.ok(dropped);
+  assert.doesNotMatch(text, /triggers the failure/);
+  assert.match(text, /INCONCLUSIVE: .*request 114.* no request is named/);
+  assert.match(text, /On 6 of 6 copies a request got no answer, though the real app had answered it/);
+  assert.equal(read('blame.json').request, null);
+  // One that never had an answer, in the recording neither, is no reason.
+  fs.writeFileSync(log, fs.readFileSync(log, 'utf8').replace('{"seq":113,"status":200}', '{"seq":113,"status":null}'));
+  copy = 0;
+  assert.match((await plain('blame', '--good', '3', '--bad', '4')).text, /Request 114 triggers the failure/);
+});
+
+test('an answer that begins and does not end is an answer', async () => {
+  recorded();
+  fs.appendFileSync(path.join(dir, 'recorded.jsonl'), Array.from({ length: 30 }, (_, i) => JSON.stringify({ seq: 101 + i, status: 200 }) + '\n').join(''));
+  app.removeAllListeners('request');
+  app.on('request', async (req, res) => {
+    const m = copyNow();
+    if (current?.id !== m.id) current = { id: m.id, bad: false };
+    for await (const _ of req);
+    if (req.url === '/plain?n=12') { res.writeHead(200).write('first'); return setTimeout(() => res.destroy(), 50); }
+    if (req.url === '/plain?n=13') current.bad = true;
+    res.writeHead(req.url === '/verify' && current.bad ? 500 : 200).end();
+  });
+  assert.match((await plain('blame', '--good', '3', '--bad', '4')).text, /Request 114 triggers the failure/);
+});

@@ -10,11 +10,13 @@ const RUNS_EACH = 3;     // and for leaving out one of the requests that are nee
 const STEPS_BACK = 5;    // saves
 const MOST_COPIES = 400; // for the search of the smallest set, which is then left as small as it got
 
-export type Count = { failed: number; of: number };
+/** unanswered: of these, the copies on which a request got no answer though the real app had answered it. They count neither way. */
+export type Count = { failed: number; of: number; unanswered?: number };
 export type Verified = {
   verdict: 'reproducible' | 'not reproduced' | 'fails without it' | 'inconclusive';
   why?: string;                 // for inconclusive
-  with: Count; without: Count;  // all of the requests since the save, with the trigger and without
+  with: Count; without: Count;  // all of the requests from the save to the trigger, with it and without it
+  rest?: Count;                 // the whole recording from that save on, but for the trigger; not there when nothing came after it
   from: Save;                   // the save that the rest is about
   before: number;               // requests between that save and the trigger
   alone?: Count;                // the trigger and nothing else
@@ -27,30 +29,43 @@ export type VerifyOptions = {
   saves: Save[]; // ready ones up to the last healthy one, oldest first
   trigger: LoggedRequest;
   requestsFrom: (save: Save) => LoggedRequest[]; // up to the trigger and beyond, in order
-  fails: (from: Save, requests: LoggedRequest[]) => Promise<boolean>; // on a copy of its own: does the check fail after them?
+  fails: (from: Save, requests: LoggedRequest[]) => Promise<boolean | null>; // on a copy of its own: does the check fail after them? null: a request got no answer
   room: (from: Save) => Promise<number>;                            // copies at once
   onStep: (text: string) => void;
 };
 
-const all = (c: Count) => c.failed === c.of, none = (c: Count) => c.failed === 0;
-export const say = (c: Count) => `${c.failed} of ${c.of}`;
+const all = (c: Count) => c.failed === c.of, none = (c: Count) => c.failed === 0 && !c.unanswered;
+export const say = (c: Count) => `${c.failed} of ${c.of}${c.unanswered ? ` (${c.unanswered} unclear)` : ''}`;
 
 export async function verify({ saves, trigger, requestsFrom, fails, room, onStep }: VerifyOptions): Promise<Verified> {
   let copies = 0;
   /** Every set on a copy of its own, some at once. */
-  const each = (from: Save, sets: LoggedRequest[][]): Promise<boolean[]> =>
+  const each = (from: Save, sets: LoggedRequest[][]): Promise<(boolean | null)[]> =>
     inTurns(sets, () => room(from), (s) => { copies++; return fails(from, s); });
-  const count = async (from: Save, requests: LoggedRequest[], of = RUNS): Promise<Count> =>
-    ({ failed: (await each(from, Array(of).fill(requests))).filter(Boolean).length, of });
+  let unanswered = 0;
+  const count = async (from: Save, requests: LoggedRequest[], of = RUNS): Promise<Count> => {
+    const got = await each(from, Array(of).fill(requests)), lost = got.filter((x) => x === null).length;
+    unanswered += lost;
+    return { failed: got.filter(Boolean).length, of, ...(lost && { unanswered: lost }) };
+  };
   const since = (save: Save) => { const r = requestsFrom(save); return r.slice(0, r.findIndex((x) => x.seq === trigger.seq)); };
 
   let from = saves.at(-1)!, before = since(from);
   const result: Verified = { verdict: 'inconclusive', with: await count(from, [...before, trigger]), without: await count(from, before), from, before: before.length, needs: [], copies };
-  const end = (verdict: Verified['verdict'], why?: string): Verified => Object.assign(result, { verdict, why, copies });
+  const end = (verdict: Verified['verdict'], why?: string): Verified => Object.assign(result, { verdict, copies,
+    why: verdict === 'inconclusive' && unanswered ? `on ${unanswered} of the copies a request got no answer, though the real app had answered it` : why });
   onStep(`all since the save: fails ${say(result.with)} with it, ${say(result.without)} without`);
   if (none(result.with)) return end('not reproduced');
   if (all(result.with) && all(result.without)) return end('fails without it');
   if (!all(result.with) || !none(result.without)) return end('inconclusive', 'the same requests do not always lead to the same answer');
+
+  // Up to the trigger is not all that happened. What came later may lead to the failure too, and then the trigger was only the first to do so.
+  const whole = requestsFrom(from).filter((r) => r.seq !== trigger.seq);
+  if (whole.length > before.length) {
+    result.rest = await count(from, whole);
+    unanswered -= result.rest.unanswered ?? 0; // it says nothing about the trigger, so it does not make that less sure
+    onStep(`the whole recording without it: fails ${say(result.rest)}`);
+  }
 
   // When the trigger is enough by itself, what it needs may be in the save already, so from an earlier one.
   let alone = await count(from, [trigger]);

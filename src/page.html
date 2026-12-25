@@ -48,7 +48,7 @@
   .copies .mark { width: 18px; height: 18px; }
   .count { font-size: 14px; color: var(--soft); font-variant-numeric: tabular-nums; }
   .facts { margin: 0; padding: 0; list-style: none; } .facts li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 10px; padding: 8px 0; } .facts .mark { margin-top: 3px; }
-  .facts .mark.unsure { width: 18px; height: 18px; } .mark.unsure::before { content: "?"; }
+  .mark.unsure { width: 18px; height: 18px; } .mark.unsure::before { content: "?"; }
   pre { margin: 6px 0 0; font: 13px/1.5 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--soft); }
   @media (max-width: 640px) { .test { grid-template-columns: minmax(0, 1fr) auto; } .test > :first-child { grid-column: 1 / -1; } }
   details { margin-top: 28px; } summary { cursor: pointer; color: var(--soft); }
@@ -99,6 +99,7 @@ function tests({ request, suspect, again, verified: v }) {
   return [
     { ask: `All requests up to ${the}`, count: v.with },
     { ask: `The same without ${the}`, count: v.without },
+    v.rest && { ask: `The whole recording but ${the}, with all that came later`, count: v.rest },
     v.alone && { ask: `Only ${the}`, count: v.alone },
     v.theseWithout && { ask: `Only ${others}, without ${the}`, count: v.theseWithout },
     v.these && { ask: `Only ${the} and ${others}`, count: v.these },
@@ -142,9 +143,9 @@ function proof(blame, rows) {
     asked.slice(0, rows).forEach(({ ask, code, count, part }) => {
       const row = el('div', part ? 'test part' : 'test'), what = el('div', '', ask), marks = el('div', 'copies');
       if (code) what.append(' ', el('code', '', code));
-      for (let i = 0; i < count.of; i++) marks.append(el('i', 'mark ' + (i < count.failed ? 'broken' : 'healthy')));
+      for (let i = 0; i < count.of; i++) marks.append(el('i', 'mark ' + (i < count.failed ? 'broken' : i < count.failed + (count.unanswered ?? 0) ? 'unsure' : 'healthy')));
       marks.setAttribute('aria-hidden', 'true');
-      row.append(what, marks, el('div', 'count', count.of ? `broken ${of(count)}` : 'not tried'));
+      row.append(what, marks, el('div', 'count', count.of ? `broken ${of(count)}${count.unanswered ? `, ${count.unanswered} unclear` : ''}` : 'not tried'));
       list.append(row);
     });
     box.append(list);

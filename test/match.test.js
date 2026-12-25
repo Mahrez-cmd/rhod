@@ -53,7 +53,7 @@ test('names the request when the replays end in what the broken save holds', asy
   const { matched, span, again } = read('blame.json');
   assert.deepEqual(matched, { same: 3, of: 3, lines: 15 });
   assert.deepEqual(span, { of: 5, at: 2, needs: [] });
-  assert.deepEqual(again, { copies: 6, with: { failed: 15, of: 15 }, without: { failed: 0, of: 15 } });
+  assert.deepEqual(again, { copies: 6, lost: 0, with: { failed: 15, of: 15 }, without: { failed: 0, of: 15 } });
 });
 
 test('names none when the real machine holds something that the replays do not lead to, and shows where', async () => {

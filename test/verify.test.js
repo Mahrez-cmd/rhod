@@ -58,3 +58,23 @@ test('ends after a while, and says so, when there is too much to leave out', asy
   assert.equal(v.smallest, false);
   assert.ok(v.copies < 450, `${v.copies}`);
 });
+
+test('replays that lost a request count neither for nor against', async () => {
+  // Without the trigger they look healthy, but only because a request got no answer.
+  const v = await run((got) => got.includes(47) ? true : null);
+  assert.equal(v.verdict, 'inconclusive');
+  assert.deepEqual(v.without, { failed: 0, of: 5, unanswered: 5 });
+  assert.match(v.why, /no answer/);
+  assert.equal((await run(() => null)).verdict, 'inconclusive'); // and not 'not reproduced'
+  // While it searches, a smaller set that does not get through is no smaller set.
+  const s = await run((got) => !got.includes(44) ? null : has(43, 47)(got));
+  assert.notDeepEqual(s.needed, [43]);
+});
+
+test('says whether the whole recording without the request leads to the failure as well', async () => {
+  const once = await run(has(43, 47));
+  assert.deepEqual([once.verdict, once.rest], ['reproducible', { failed: 0, of: 5 }]);
+  const again = await run((got) => got.includes(43) && (got.includes(47) || got.includes(55))); // 55 does the same, later
+  assert.deepEqual([again.verdict, again.rest], ['reproducible', { failed: 5, of: 5 }]);
+  assert.equal((await run(has(60), { trigger: 60 })).rest, undefined); // nothing came after it
+});

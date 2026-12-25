@@ -184,3 +184,21 @@ test('without --all, says so when the saves that it checked were broken more tha
   assert.match(text, /^It was broken 2 times, as far as these saves show; --all checks every one:/m);
   clean();
 });
+
+test('a page that sends the asker elsewhere is not healthy because that other page is', async () => {
+  saves(6);
+  brokenFrom = 4;
+  app.removeAllListeners('request');
+  app.on('request', (req, res) => {
+    const copy = copies().find((m) => m.address === req.socket.localAddress);
+    if (!copy) return req.socket.destroy();
+    const n = Number(copy.args[copy.args.indexOf('--point') + 1].slice(4));
+    if (req.url === '/verify' && n >= brokenFrom) return res.writeHead(302, { location: '/login' }).end();
+    res.writeHead(200).end('please log in');
+  });
+  const { code, text } = await bisect().done;
+  assert.equal(code, 0, text);
+  assert.match(text, /It broke between save 3 .* and save 4/);
+  assert.match(text, /broken +\(302\)/);
+  clean();
+});

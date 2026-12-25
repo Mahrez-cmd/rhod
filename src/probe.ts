@@ -40,6 +40,10 @@ export async function withCopy<T>(save: Save, port: number, stop: AbortSignal, d
   }
 }
 
+/** The app had answered it when it was recorded, and the copy did not. So the copy may have gone another way, and what it shows afterwards counts
+ *  neither for nor against a request. */
+export const gotLost = (r: LoggedRequest, a: Answer): boolean => !!r.sent && r.status != null && a.status === 0;
+
 /** Does the work for every item, `room` at a time. All that were begun have ended before a failure is passed on, so that no copy is left. */
 export async function inTurns<T, R>(items: T[], room: () => Promise<number>, work: (item: T) => Promise<R>): Promise<R[]> {
   const results: R[] = [];
@@ -57,7 +61,8 @@ async function ask(url: string, init: RequestInit | undefined, stop: AbortSignal
   for (;;) {
     if (stop.aborted) throw new Error('stopped');
     try {
-      const r = await fetch(url, { ...init, signal: AbortSignal.any([stop, AbortSignal.timeout(Math.max(1, Math.min(tryMs, until - Date.now())))]) });
+      // A redirect is an answer like any other: the page that it leads to, such as one to log in, says nothing about what was asked.
+      const r = await fetch(url, { ...init, redirect: 'manual', signal: AbortSignal.any([stop, AbortSignal.timeout(Math.max(1, Math.min(tryMs, until - Date.now())))]) });
       return { status: r.status, text: (await r.text()).trim() };
     } catch (e) {
       if (!stop.aborted && Date.now() >= until) throw new Error(`the copy did not answer ${url}: ${(e as Error).message}`);
@@ -76,11 +81,12 @@ async function sendAgain(r: Recorded, host: string, port: number, stop: AbortSig
   for (;;) {
     if (stop.aborted) throw new Error('stopped');
     const answer = await new Promise<Answer | NodeJS.ErrnoException>((ok) => {
+      let begun: number | undefined; // the status, which the recorder too writes down before the rest has come
       const req = http.request({ host, port, method: r.method, path: r.url, headers: { ...headers, connection: 'close' }, agent: false, signal: AbortSignal.any([stop, AbortSignal.timeout(REPLAY_LIMIT)]) }, (res) => {
-        const body = keeper(res.headers['content-encoding']), status = res.statusCode!;
-        res.on('data', body.add).on('end', () => { const kept = body.done(); ok({ status, text: 'text' in kept ? kept.text.trim() : '', said: { at: Date.now(), status, kept } }); }).on('error', () => ok({ status: 0, text: '' }));
+        const body = keeper(res.headers['content-encoding']), status = begun = res.statusCode!;
+        res.on('data', body.add).on('end', () => { const kept = body.done(); ok({ status, text: 'text' in kept ? kept.text.trim() : '', said: { at: Date.now(), status, kept } }); }).on('error', () => ok({ status, text: '' }));
       });
-      req.on('error', ok).end(body);
+      req.on('error', (e) => ok(begun ? { status: begun, text: '' } : e)).end(body);
     });
     if ('status' in answer) return answer;
     if (!['ECONNREFUSED', 'EHOSTUNREACH', 'ENETUNREACH'].includes(answer.code ?? '') || Date.now() >= until) return { status: 0, text: '' };

@@ -189,12 +189,12 @@ async function runBlame(good: string | undefined, bad: string | undefined, sendT
   const again = culprit && await recheck(requests.slice(0, replayed), { good: pair.good, sendTo, ...where }, () => copiesThatFit(pair.good, where.again));
   // The copies that had no health checks in between, as the real machine had none, if there are such.
   const { text: compared, answers } = answersSaid(requests.slice(0, replayed), again ? again.said : said);
-  const tested = again ? { copies: again.copies, with: again.with, without: again.without } : undefined;
+  const tested = again ? { copies: again.copies, lost: again.lost, with: again.with, without: again.without } : undefined;
   if (again && again.verdict !== 'confirmed') {
     const counts = `on ${again.copies} new copies the check said broken ${say(again.with)} times with it and ${say(again.without)} without`;
     const unsure = `${again.verdict}: it failed after ${word.toLowerCase()} ${culprit.seq}, but ${counts}. So no request is named.`;
     writeJson(blameFile(FILE), { good: pair.good.point, bad: pair.bad.point, request: null, suspect: { seq: culprit.seq, body: culprit.body }, span: { of: requests.length, at: replayed - 1, needs: [] }, again: tested, matched, answers, unsure } as Blamed);
-    return console.log(`\n${unsure}\n${{
+    return console.log(`\n${unsure}\n${again.lost ? `On ${again.lost} of ${again.copies} copies a request got no answer, though the real app had answered it, so they did not do what it did.` : {
       'NOT REPRODUCED': 'It failed once and not again.',
       'NOT THIS REQUEST': 'It fails without that request too, so something else leads to it, such as time that passes.',
       INCONCLUSIVE: 'The check or the failure comes and goes. A check that sees the failure every time would help.',
@@ -222,7 +222,7 @@ async function runBlame(good: string | undefined, bad: string | undefined, sendT
   // Those that it needs may be from before the last healthy save.
   const seqs = (v.from === pair.good ? requests : requestsBetween(log, v.from, pair.bad, 2000)).map((r) => r.seq);
   writeJson(blameFile(FILE), { ...blamed, span: { of: seqs.length, at: seqs.indexOf(culprit.seq), needs: v.needs.map((n) => seqs.indexOf(n.request.seq)) },
-    verified: { verdict: v.verdict, why: v.why, from: v.from.point, before: v.before, copies: v.copies, with: v.with, without: v.without, alone: v.alone, these: v.these, theseWithout: v.theseWithout, smallest: v.smallest,
+    verified: { verdict: v.verdict, why: v.why, from: v.from.point, before: v.before, copies: v.copies, with: v.with, without: v.without, rest: v.rest, alone: v.alone, these: v.these, theseWithout: v.theseWithout, smallest: v.smallest,
       needs: v.needs.map(({ request: r, without }) => ({ seq: r.seq, body: r.body, without })) } } as Blamed);
   console.log(`\n${verdict(v, all, `${word} ${culprit.seq}`)}\n${v.copies} copies in ${secondsSince(from)}.`);
 }
@@ -250,7 +250,8 @@ function verdict(v: Verified, all: Save[], name: string): string {
   if (v.verdict === 'not reproduced') return `NOT REPRODUCED: ${counts}. It failed once and not again, so nothing is shown about ${name.toLowerCase()}.`;
   if (v.verdict === 'fails without it') return `NOT THIS REQUEST: ${counts}. Something else since save ${row(all, v.from)} leads to it, such as time that passes.`;
   if (v.verdict === 'inconclusive') return `INCONCLUSIVE: ${counts}${v.alone ? `, ${say(v.alone)} alone` : ''}${v.these ? `, ${say(v.these)} with only the ${v.needs.length} below` : ''}; ${v.why}.${needs(v)}`;
-  const first = `REPRODUCIBLE: ${counts}.`, last = '\nThis is what reproduces the failure on copies. Where the fault is in the code, it does not show.';
+  const { rest } = v, later = !rest ? '' : `\nThe whole recording without it, with all that came later, fails ${say(rest)}${rest.failed ? ': something later leads to the failure too, so without this request it would still have come' : ''}.`;
+  const first = `REPRODUCIBLE: ${counts}.${later}`, last = '\nThis is what reproduces the failure on copies. Where the fault is in the code, it does not show.';
   if (!v.needs.length) return `${first}\nIt needs no request before it that we know of: alone it fails ${say(v.alone!)}, on copies of save ${row(all, v.from)} and later ones.${last}`;
   return `${first}\nAlone it fails ${say(v.alone!)}, from save ${row(all, v.from)}. It also needs ${v.smallest ? '' : 'some of '}these ${v.needs.length} of the ${v.before} requests before it: with only them it fails ${say(v.these!)}, and ${say(v.theseWithout!)} without ${name.toLowerCase()}. Others in their place may do as well.${needs(v)}${last}`;
 }
