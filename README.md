@@ -3,7 +3,7 @@
 **A dashcam for virtual machines.** Rhod saves a running [Virtax](https://docs.virtax.dev) machine every few seconds, memory and disk together.
 When something turns out to be wrong, it goes back, finds the moment it broke, and names the request that did it. It does this on copies, while the real machine runs on.
 
-[**Try it**](#try-it) · [**See it run on GitHub**](https://github.com/Mahrez-cmd/rhod/actions/workflows/live.yml) · [Real bugs](#real-bugs) · [How it works](#how-it-works) · [Results](#results) · [Limits](#limits) · [Manual](docs/usage.md)
+[**Watch the video**](https://youtu.be/1sXhOJmk_zo) · [**Try it**](#try-it) · [**See it run on GitHub**](https://github.com/Mahrez-cmd/rhod/actions/workflows/live.yml) · [Real bugs](#real-bugs) · [How it works](#how-it-works) · [Results](#results) · [Limits](#limits) · [Manual](docs/usage.md)
 
 ![The page of Rhod: the search narrowing down to two saves, the request that triggers the failure among the others, and the tests on copies that show it](docs/timeline.png)
 
