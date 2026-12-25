@@ -161,6 +161,27 @@ test('before virtax takes no more saves it removes all and starts over, but not 
   assert.ok(timeline().some((s) => s.error));
 });
 
+for (const [version, node, on] of [
+  ['0.1.19', { build: 'f4b34be023851dd2', applies: { from: 5, to: 9 } }, false],
+  ['0.1.20', { build: 'd9ad17fef3331ffd', applies: { from: 5, to: 9 } }, true],
+  ['0.1.21', { build: '8c7846ee18fee6db', applies: { from: 5, to: 10 } }, true],
+  ['a later one', { build: 'ffff', applies: { from: 7, to: 12 } }, true],
+  ['one that cannot be read', { build: 'ffff' }, false],
+]) test(`virtax ${version}: ${on ? 'goes on past' : 'stops at'} the limit of 0.1.19 when one of the saves is of an error`, async (t) => {
+  Object.assign(env, { RHOD_MOST_SAVES: '4', FAKE_NODE: JSON.stringify(node) });
+  const { broken, args, get } = await appBehindProxy(t);
+  const p = start('--keep', '3', ...args);
+  await until(() => saved(p) >= 1);
+  broken.add('/verify');
+  await get('/verify');
+  await until(() => on ? saved(p) >= 9 : /stopping: virtax takes no more/.test(p.text));
+  await ctrlC(p);
+  assert.doesNotMatch(p.text, on ? /stopping: |starting over/ : /starting over/);
+  assert.equal(errors().length, 1);
+  assert.ok(on ? timeline().at(-1).layers >= 9 : saved(p) <= 5, p.text);
+  assert.deepEqual(points().map((x) => x.id), timeline().map((s) => s.point));
+});
+
 test('several machines: all stand still while each is captured, and their points stay and go together', async () => {
   put('plan', 'ok\nok\nok\nnot-now\nok\nok'); // the second save: one machine cannot, so both are asked again
   const p = start('--machine', 'web-1', '--keep', '2');

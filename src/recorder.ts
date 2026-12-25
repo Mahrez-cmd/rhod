@@ -8,13 +8,13 @@ import { hold } from './lock.ts';
 import { Journal, journalFile } from './journal.ts';
 import { startProxy, type Proxy } from './proxy.ts';
 import { pointsOf, readTimeline, writeTimeline, type Save } from './timeline.ts';
-import { findMachine, machineAddress, MISSING, NOT_NOW, poolRoom, vx, VxError } from './vx.ts';
+import { anyNumberOfPoints, findMachine, machineAddress, MISSING, NOT_NOW, poolRoom, vx, VxError } from './vx.ts';
 
 const LABEL = 'rhod=record'; // marks the points that this recorder made
 const ERRORS_KEPT = 3; // error saves that outlive --keep, each with the save before it
 // Virtax 0.1.19 takes no more than 63 points of a running machine, until all of them are gone: each names the layers of
 // memory below it, 64 at most, and layers with a name are not merged (github.com/boxd-sh/virtax/issues/1935).
-// The last three are for saves on an error.
+// The last three are for saves on an error. From 0.1.20 on there is no such limit: see anyNumberOfPoints.
 const MOST_SAVES = Number(process.env.RHOD_MOST_SAVES ?? 60);
 const ROOM_FOR_COPIES = 2 * 1024 ** 3; // of storage, left when recording stops, so that what is recorded can still be searched
 const READY_LIMIT = Number(process.env.RHOD_READY_LIMIT_MS ?? 30_000);
@@ -56,6 +56,7 @@ export async function record({ machines, everyMs, keep, file, stop, proxy }: Rec
     await warnIfTooBig(ids, keep + (proxy ? 2 * ERRORS_KEPT : 0), saves.length);
     say(`saving ${machines.join(' and ')} every ${everyMs / 1000} s, keeping ${keep}; Ctrl-C to stop`);
 
+    let unlimited = await hasNoLimit();
     if (ids.length > 1) guard = await startGuard();
     const began = Date.now();
     let last: Promise<unknown> = Promise.resolve();
@@ -89,7 +90,7 @@ export async function record({ machines, everyMs, keep, file, stop, proxy }: Rec
     let next = performance.now(), failure: unknown;
     try { while (!stop.aborted) {
       await last;
-      if (layersOf(saves) >= MOST_SAVES) {
+      if (layersOf(saves) >= MOST_SAVES && !(unlimited ||= await hasNoLimit())) {
         if (saves.some((s) => s.error && s.askedAt >= began)) {
           say('stopping: virtax takes no more saves of this machine until all are gone, and there are saves of an error among them');
           break;
@@ -260,6 +261,16 @@ async function prune(saves: Save[], keep: number, began: number, store: () => vo
   saves.splice(0, saves.length, ...left);
   store();
   return saves;
+}
+
+/** Asked a few times: a wrong no costs every save. When nobody can tell, it is a no, since a save too many waits forever. */
+async function hasNoLimit(): Promise<boolean> {
+  for (let tries = 1; ; tries++) {
+    try { return await anyNumberOfPoints(); } catch (e) {
+      if (tries === 3) { say(`could not ask which virtax this is, so taking it for one with a limit of 63 saves: ${(e as Error).message}`); return false; }
+    }
+    await sleep(500);
+  }
 }
 
 const layersOf = (saves: Save[]) => saves.at(-1)?.layers ?? saves.length;

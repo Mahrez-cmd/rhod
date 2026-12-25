@@ -14,7 +14,7 @@ export type Save = {
   status: 'ready' | 'failed';
   holds?: number;         // with --proxy: the number of the last recorded request that the machine had got
   open?: number[];        // and of those before it that were still being answered
-  layers?: number;        // how many saves the machine has had since it last had none; virtax has a limit
+  layers?: number;        // how many saves the machine has had since it last had none; virtax 0.1.19 has a limit
   error?: string;         // "500 on GET /verify" or "no answer on GET /verify", when it was taken because of that
 };
 

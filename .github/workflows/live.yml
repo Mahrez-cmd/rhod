@@ -21,6 +21,10 @@ jobs:
   live:
     runs-on: ubuntu-26.04
     timeout-minutes: 40
+    strategy: # two computers side by side
+      fail-fast: false
+      matrix:
+        part: [everything, many saves]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -76,19 +80,28 @@ jobs:
           echo "$room GiB above the reserve; $(df -h --output=avail / | tail -1) free on the disk" | tee -a run/live/pool.txt
           [ "$room" -ge 15 ]
 
+      - name: Far more than 63 saves, until the storage runs low
+        if: matrix.part == 'many saves'
+        run: scripts/clock.sh run/live/long.txt test/live/long.sh
+
       - name: ./hunt.sh, a real bug in Dragonfly
+        if: matrix.part == 'everything'
         run: scripts/clock.sh run/live/hunt.txt ./hunt.sh
 
       - name: The page of that hunt
+        if: matrix.part == 'everything'
         run: bin/rhod.ts page --save run/live/page.html
 
       - name: Requests that Rhod did not see have to end in NOT PROVEN
+        if: matrix.part == 'everything'
         run: scripts/clock.sh run/live/matched.txt test/live/matched.sh; cp run/matched-test/beside-seconds.txt run/live/not-proven.txt; cat run/live/not-proven.txt
 
       - name: A check that comes and goes must not lead to a name
+        if: matrix.part == 'everything'
         run: scripts/clock.sh run/live/verified.txt test/live/verified.sh; cp run/verified-test/flaky-seconds.txt run/live/unreliable-check.txt; cat run/live/unreliable-check.txt
 
       - name: ./demo.sh, a small bank with a planted bug and the helper inside
+        if: matrix.part == 'everything'
         run: |
           scripts/clock.sh run/live/demo.txt ./demo.sh 600
           . scripts/env.sh
@@ -96,6 +109,7 @@ jobs:
           if grep -E 'without the helper|helper in the copy' run/live/demo.txt; then exit 1; fi
 
       - name: Copies reach nothing real, and two machines are saved at one moment
+        if: matrix.part == 'everything'
         run: |
           scripts/clock.sh run/live/open.txt test/live/open.sh
           if grep -E 'without the helper|helper in the copy' run/live/open.txt; then exit 1; fi # a "!" would not end the step here
@@ -114,7 +128,7 @@ jobs:
           show() { [ ! -s "$2" ] || { echo "### $1"; echo '```'; tail -n 70 "$2" | cut -c1-300; echo '```'; }; }
           { show "This computer" run/live/computer.txt; show "Storage" run/live/pool.txt; show "./hunt.sh, with the seconds since its start" run/live/hunt.txt
             show "Requests that Rhod did not see" run/live/not-proven.txt; show "A check that comes and goes" run/live/unreliable-check.txt
-            show "./demo.sh 600" run/live/demo.txt; show "Left behind" run/live/left.txt; } >> "$GITHUB_STEP_SUMMARY"
+            show "./demo.sh 600" run/live/demo.txt; show "Far more than 63 saves" run/live/long.txt; show "Left behind" run/live/left.txt; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: What Virtax said
         if: failure()
@@ -129,11 +143,12 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: live-on-virtax-${{ env.VIRTAX_VERSION }}
+          name: live-on-virtax-${{ env.VIRTAX_VERSION }}${{ matrix.part == 'many saves' && '-many-saves' || '' }}
           path: |
             run/live
             run/hunt
             run/matched-test
             run/verified-test
             run/demo
+            run/long-test
           if-no-files-found: error

@@ -100,6 +100,17 @@ export async function poolRoom(): Promise<number> {
   return poolFree - reserve;
 }
 
+/** Whether every worker runs a Virtax that takes any number of points of a running machine, as from 0.1.20 on. Virtax does not say
+ *  its version, but each worker says which rules it can apply: up to 9 in 0.1.19 and 0.1.20, up to 10 in 0.1.21. 0.1.20 is known by
+ *  the name of its build. Anything else is taken for an older one. */
+export async function anyNumberOfPoints(): Promise<boolean> {
+  const { members } = await vx(['node', 'list']);
+  const workers = members.filter((m: any) => m.kind === 'worker');
+  const all = await Promise.all(workers.map((m: any) => vx(['node', 'get', m.name])));
+  return all.length > 0 && all.every((w) => w.applies?.to >= 10 || w.build === BUILD_0_1_20);
+}
+const BUILD_0_1_20 = 'd9ad17fef3331ffd'; // "cluster" in the manifest.json of that release
+
 /** The cluster's worker, with its memory and pool sizes in bytes. */
 export async function worker(): Promise<{ memoryTotal: number; memoryInUse: number; poolFree: number }> {
   const { members } = await vx(['node', 'list']);

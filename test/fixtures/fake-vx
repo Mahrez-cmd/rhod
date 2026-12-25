@@ -80,7 +80,8 @@ if (cmd === 'network remove') {
 }
 if (cmd === 'node list') say({ members: [{ kind: 'worker', name: 'w' }] });
 if (cmd === 'cluster pool') say({ reserve: Number(process.env.FAKE_RESERVE ?? 0) });
-if (cmd === 'node get') say({ poolFree: 20e9, memoryTotal: 9e9, memoryInUse: Number(process.env.FAKE_IN_USE ?? 4e9) });
+// $FAKE_NODE: what the worker says of its build, as JSON.
+if (cmd === 'node get') say({ ...JSON.parse(process.env.FAKE_NODE ?? '{}'), poolFree: 20e9, memoryTotal: 9e9, memoryInUse: Number(process.env.FAKE_IN_USE ?? 4e9) });
 if (cmd === 'machine capture') {
   const planFile = path.join(dir, 'plan');
   const plan = fs.existsSync(planFile) ? fs.readFileSync(planFile, 'utf8').split('\n').filter(Boolean) : [];
