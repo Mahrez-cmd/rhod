@@ -9,7 +9,7 @@ When something turns out to be wrong, it goes back, finds the moment it broke, a
 
 ## Why
 
-A small bank has 10 accounts with 10,000 in all. Transfers only move money around, so the total must never change. One afternoon it is 10,137.
+A small bank has 10 accounts with 10,000 in all. Transfers only move money around, so the total must never change. One night it is 10,137.
 
 Nothing crashed. Every request was answered with 200. Thousands of transfers have gone in since. Which one did it?
 
