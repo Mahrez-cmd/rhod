@@ -12,6 +12,8 @@ const say = (o, code = 0) => { console.log(JSON.stringify(o)); process.exit(code
 // Written whole and then moved into place: a test may read these files while a fake vx writes them.
 const put = (f, text) => { fs.writeFileSync(f + '.tmp', text); fs.renameSync(f + '.tmp', f); };
 const write = () => put(file, JSON.stringify(points));
+// The test is over and is removing this directory, while a process of rhod still asks: write nothing into it.
+if (!fs.existsSync(file)) process.exit(3);
 // One at a time, as several copies may be opened side by side.
 const lock = path.join(dir, 'lock');
 for (;;) {

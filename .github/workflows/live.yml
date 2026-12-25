@@ -24,7 +24,7 @@ jobs:
     strategy: # two computers side by side
       fail-fast: false
       matrix:
-        part: [everything, many saves]
+        part: [everything, many saves, starting over]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -83,6 +83,27 @@ jobs:
       - name: Far more than 63 saves, until the storage runs low
         if: matrix.part == 'many saves'
         run: scripts/clock.sh run/live/long.txt test/live/long.sh
+
+      - name: Not to be merged, the same recording as before the change
+        if: matrix.part == 'starting over'
+        run: |
+          mkdir -p run/long-test; real=~/.local/bin/vx
+          printf '#!/usr/bin/env bash\nif [[ " $* " == *" node get "* ]]; then %s "$@" | jq "del(.applies, .build)"; else exec %s "$@"; fi\n' "$real" "$real" > run/vx-old; chmod +x run/vx-old
+          . scripts/env.sh
+          room() { echo $(( ($(vx --json node get worker-0 | jq .poolFree) - $(vx --json cluster pool | jq .reserve)) / 1048576 )); }
+          one() { # NAME VX
+            (unset MACHINE DISK NET; scripts/start-app.sh) >/dev/null 2>&1; . run/tinybank.env
+            echo "== $1: room at the start $(room) MiB"
+            RHOD_VX=$2 bin/rhod.ts record --machine "$MACHINE" --every 1s --keep 10 --proxy 8081 > run/long-test/$1.txt 2>&1 & rec=$!
+            sleep 2; demo/load.ts --url http://127.0.0.1:8081 --count 100000 --bug-at 0 > run/long-test/$1-load.txt 2>&1 & load=$!
+            for ((t = 0; t < 420; t += 5)); do sleep 5; n=$(grep -c ' saved rhod-' run/long-test/$1.txt || true); echo "$n saves, room $(room) MiB"; grep -q stopping: run/long-test/$1.txt && break; done
+            kill $load; kill -INT $rec; wait $rec || true
+            grep -vE ' saved rhod-' run/long-test/$1.txt; grep -c 'starting over' run/long-test/$1.txt || true
+            for p in $(vx --json point list --label rhod=record | jq -r '.points[].id'); do vx point remove $p >/dev/null; done
+            for t in 5 20 70; do sleep $t; echo "all saves removed, room $(room) MiB"; done
+            scripts/remove-app.sh >/dev/null 2>&1; unset MACHINE DISK NET
+          }
+          one before "$PWD/run/vx-old" 2>&1 | tee run/live/before.txt; one after "$real" 2>&1 | tee run/live/after.txt
 
       - name: ./hunt.sh, a real bug in Dragonfly
         if: matrix.part == 'everything'
@@ -143,7 +164,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: live-on-virtax-${{ env.VIRTAX_VERSION }}${{ matrix.part == 'many saves' && '-many-saves' || '' }}
+          name: live-on-virtax-${{ env.VIRTAX_VERSION }}${{ matrix.part == 'many saves' && '-many-saves' || matrix.part == 'starting over' && '-starting-over' || '' }}
           path: |
             run/live
             run/hunt
