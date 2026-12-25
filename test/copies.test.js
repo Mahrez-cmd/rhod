@@ -16,7 +16,7 @@ beforeEach(() => {
   const save = (n, askedAt, status = 'ready') => ({ point: `pnt_${n}`, name: `rhod-bank-${askedAt}`, machine: 'mch_1', askedAt, readyAt: askedAt + 300, status });
   fs.writeFileSync(env.RHOD_TIMELINE, JSON.stringify([save(1, at(14, 2, 0)), save(2, at(14, 2, 5, 250)), save(3, at(14, 2, 10), 'failed'), save(4, at(14, 2, 15))]));
 });
-afterEach(() => fs.rmSync(dir, { recursive: true }));
+afterEach(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }));
 
 const rhod = (args, more = {}) => spawnSync(RHOD, args, { env: { ...env, ...more }, encoding: 'utf8' });
 const read = (f) => { try { return JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch { return []; } };

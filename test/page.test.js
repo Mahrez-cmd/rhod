@@ -20,7 +20,7 @@ beforeEach(() => {
   put('bisect.json', { good: 'pnt_2', bad: 'pnt_4', checks: [{ point: 'pnt_4', healthy: false }, { point: 'pnt_1', healthy: true }, { point: 'pnt_2', healthy: true }] });
   put('blame.json', { good: 'pnt_2', bad: 'pnt_4', request: { seq: 9, sentAt: T0 + 3, body: { text: '</script>' } } });
 });
-afterEach(() => { page?.kill('SIGKILL'); page = undefined; fs.rmSync(dir, { recursive: true }); });
+afterEach(() => { page?.kill('SIGKILL'); page = undefined; fs.rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }); });
 
 async function serve() {
   const spare = http.createServer().listen(0, '127.0.0.1');

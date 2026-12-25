@@ -17,7 +17,7 @@ beforeEach(async () => {
 afterEach(async () => {
   server.closeAllConnections();
   await new Promise((ok) => server.close(ok));
-  fs.rmSync(dir, { recursive: true });
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
 });
 
 const get = async (p) => { const r = await fetch(base + p); return { status: r.status, body: await r.json() }; };

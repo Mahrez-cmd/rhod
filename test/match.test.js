@@ -31,7 +31,7 @@ beforeEach(async () => {
   fs.writeFileSync(path.join(dir, 'recorded.jsonl'), Array.from({ length: 20 }, (_, i) =>
     `${JSON.stringify({ seq: i + 1, sentAt: T0 + i * 1000, method: 'POST', url: `/add/${i + 1}`, headers: {}, raw: '' })}\n${JSON.stringify({ seq: i + 1, status: 200 })}\n`).join(''));
 });
-afterEach(async () => { app.closeAllConnections(); await new Promise((ok) => app.close(ok)); fs.rmSync(dir, { recursive: true }); });
+afterEach(async () => { app.closeAllConnections(); await new Promise((ok) => app.close(ok)); fs.rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }); });
 const saves = (more) => fs.writeFileSync(env.RHOD_TIMELINE, JSON.stringify([1, 2, 3, 4].map((n) => {
   const askedAt = T0 + n * 5000 - 500;
   return { point: `pnt_${n}`, name: `rhod-app-${askedAt}`, machine: 'mch_1', askedAt, readyAt: askedAt + 300, status: 'ready', ...more(n) };

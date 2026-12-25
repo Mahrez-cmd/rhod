@@ -11,7 +11,7 @@ const RHOD = path.join(__dirname, '../bin/rhod.ts');
 
 test('whatif gives each copy one fault, says which broke, and leaves nothing behind', async (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'whatif-'));
-  t.after(() => fs.rmSync(dir, { recursive: true }));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }));
   const put = (f, v) => fs.writeFileSync(path.join(dir, f), v);
   put('points.json', '[]');
   put('calls', '');

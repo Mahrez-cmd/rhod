@@ -18,7 +18,7 @@ beforeEach(async () => {
 afterEach(async () => {
   server.closeAllConnections();
   await new Promise((ok) => server.close(ok));
-  fs.rmSync(dir, { recursive: true });
+  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
 });
 
 const load = (...args) => new Promise((ok) => {

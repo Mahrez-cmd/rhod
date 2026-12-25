@@ -14,7 +14,7 @@ beforeEach(() => {
   env = { ...process.env, RHOD_VX: path.join(__dirname, 'fixtures/fake-vx'), FAKE_DIR: dir, FAKE_ADDRESS: '127.0.0.1', RHOD_TIMELINE: path.join(dir, 'timeline.json') };
   put('points.json', '[]'); put('calls', ''); put('new.js', 'new line\n');
 });
-afterEach(() => fs.rmSync(dir, { recursive: true }));
+afterEach(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }));
 const put = (f, v) => fs.writeFileSync(path.join(dir, f), v);
 const calls = () => fs.readFileSync(path.join(dir, 'calls'), 'utf8');
 

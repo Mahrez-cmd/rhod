@@ -48,7 +48,7 @@ beforeEach(async () => {
   fs.writeFileSync(path.join(dir, 'requests.jsonl'), Array.from({ length: 30 }, (_, i) =>
     JSON.stringify({ seq: i + 1, sentAt: T0 + i * 1000, body: { seq: i + 1, from: 4, to: 2, amount: 100 + i % 25 }, status: 200 })).join('\n') + '\n');
 });
-afterEach(async () => { app.closeAllConnections(); await new Promise((ok) => app.close(ok)); fs.rmSync(dir, { recursive: true }); });
+afterEach(async () => { app.closeAllConnections(); await new Promise((ok) => app.close(ok)); fs.rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }); });
 
 async function rhod(command, ...args) {
   const p = spawn(RHOD, [command, '--port', String(app.address().port), '--log', path.join(dir, 'requests.jsonl'), ...args], { env });
