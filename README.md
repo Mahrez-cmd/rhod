@@ -73,7 +73,7 @@ It did so in 50 of 50 rounds with a small server in front of Dragonfly, and in 6
 **In Redis 7.2.8, a known one: [redis/redis#13957](https://github.com/redis/redis/issues/13957).** Rhod named the command in 60 of 60 rounds, and showed on a copy that Redis 7.2.9 repairs it.
 [More about it](docs/usage.md#a-real-bug-in-redis).
 
-**In Virtax itself, three, which I ran into while building Rhod:** [#1983](https://github.com/boxd-sh/virtax/issues/1983), [#1984](https://github.com/boxd-sh/virtax/issues/1984) and
+**In Virtax itself, three, which I found while building Rhod:** [#1983](https://github.com/boxd-sh/virtax/issues/1983), [#1984](https://github.com/boxd-sh/virtax/issues/1984) and
 [#1985](https://github.com/boxd-sh/virtax/issues/1985), all in how `vx machine call` passes messages to a program inside a machine. Virtax changed all three on its main branch the day I filed them,
 and released that in [0.1.20](https://github.com/boxd-sh/virtax/releases/tag/v0.1.20). [More about them](docs/upstream-issues.md).
 
@@ -95,7 +95,7 @@ Here is [what it printed](docs/results.md#on-virtax-0120).
 From [the run on GitHub](docs/live/hunt.txt), shortened:
 
     It broke between save 6 (2026-12-25 00:48:32.707) and save 7 (2026-12-25 00:48:33.708).
-    The replay is true to what happened: 3 of 3 replays of all 132 ended in just what save 7 of the real machine holds
+    The replay is true to what happened: 3 of 3 replays of all 132 ended in just what save 7 [...] holds
     Request 582 triggers the failure, sent at 2026-12-25 00:48:33.266:
       {"request":"POST /api","body":["XTRIM","jobs","MAXLEN","10"]}
     After it, the check said: lag 15, really waiting 10
@@ -195,9 +195,9 @@ With tinybank, whose check is a single request, [the plain way is still faster](
     hunt.sh      the bug in Dragonfly in one command
     demo.sh      the whole story of tinybank in one command
     bin/         the rhod command
-    src/         recorder, its proxy and its watcher, copies, bisect, blame, its comparison and its test, timeline, page, Virtax client
+    src/         recorder, proxy, copies, bisect, blame and its tests, timeline, page, Virtax client
     demo/        tinybank, the same on two machines, the queue in Redis, and their load generators
-    docs/        the manual, the results, the picture above, the issues I filed with Virtax, the bug in Dragonfly, and what the live run printed
+    docs/        the manual, the results, the bugs I filed, and what the live run printed
     helper/      the program inside the machine
     scripts/     create, reset and remove the machines of the demo
     test/        unit tests; test/live needs a cluster
