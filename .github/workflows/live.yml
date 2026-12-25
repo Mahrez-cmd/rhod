@@ -93,12 +93,12 @@ jobs:
           scripts/clock.sh run/live/demo.txt ./demo.sh 600
           . scripts/env.sh
           vx --json machine get "$MACHINE" | jq -e '.inside.services | map(.service) == ["rhod-helper"]'
-          ! grep -E 'without the helper|helper in the copy' run/live/demo.txt
+          if grep -E 'without the helper|helper in the copy' run/live/demo.txt; then exit 1; fi
 
       - name: Copies reach nothing real, and two machines are saved at one moment
         run: |
           scripts/clock.sh run/live/open.txt test/live/open.sh
-          ! grep -E 'without the helper|helper in the copy' run/live/open.txt
+          if grep -E 'without the helper|helper in the copy' run/live/open.txt; then exit 1; fi # a "!" would not end the step here
           scripts/clock.sh run/live/group.txt test/live/group.sh 1
 
       - name: Nothing is left behind

@@ -11,7 +11,7 @@ On the server that runs your Virtax machines, since they cannot be reached from 
     export VIRTAX_API=192.168.1.20                    # where your Virtax cluster's API answers
     export VIRTAX_API_KEY=$(cat /path/to/api-key)     # not needed when it is in ~/virtax-one/.virtax-state
     ./setup.sh                                        # says what is missing, or Ready; see Setup
-    ./hunt.sh                                         # a real bug in Dragonfly, from start to end, in 1 to 2 minutes
+    ./hunt.sh                                         # a real bug in Dragonfly, from start to end, in 1 to 3 minutes
 
 `hunt.sh` starts the official release of Dragonfly in a new machine, sends it ordinary requests from five clients, and lets Rhod find the one that makes it count wrong.
 Then it [checks its replay against the real machine](#did-the-replay-do-what-really-happened), [puts the answer to the test](#is-it-really-that-request) on copies, and removes the machine. The first time it also downloads Dragonfly and a small Debian image, which can take longer than the hunt.
