@@ -197,7 +197,7 @@ With tinybank, whose check is a single request, [the plain way is still faster](
     bin/         the rhod command
     src/         recorder, its proxy and its watcher, copies, bisect, blame, its comparison and its test, timeline, page, Virtax client
     demo/        tinybank, the same on two machines, the queue in Redis, and their load generators
-    docs/        the picture above, the issues I filed with Virtax, the bug in Dragonfly, and what the live run printed
+    docs/        the manual, the results, the picture above, the issues I filed with Virtax, the bug in Dragonfly, and what the live run printed
     helper/      the program inside the machine
     scripts/     create, reset and remove the machines of the demo
     test/        unit tests; test/live needs a cluster
