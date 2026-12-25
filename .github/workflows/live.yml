@@ -14,8 +14,8 @@ defaults:
   run:
     shell: bash # with -e and -o pipefail
 env:
-  VIRTAX_VERSION: 0.1.20
-  VIRTAX_INSTALL_SHA256: d0b45e17188c15ac920f48ea863d3401b5ee5c4f237da404413176f9b4aabcaf
+  VIRTAX_VERSION: 0.1.21
+  VIRTAX_INSTALL_SHA256: dbb0571fd39cd406c2f942604082dab9ca03817319a75e8f544c7a84ae52b7fb
   POOL_GIB: 64 # Virtax keeps half of it back
 jobs:
   live:
