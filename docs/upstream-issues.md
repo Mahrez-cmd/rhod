@@ -71,7 +71,7 @@ vx machine call "$M" SERVICE METHOD < /dev/null
 
 **Expected:** the service gets one empty message, which is how gRPC sends a message whose fields are all left out.
 
-**What happened:** the service gets a request without a message and refuses it. Ours answers:
+**What happened:** the service gets a request without a message and refuses it. Mine answers:
 
 ```
 error: the request has no message
@@ -115,7 +115,7 @@ do instead.
 
 **Release:** 0.1.19
 
-**From the source, not seen on a cluster:** our service reads only the first message, so it can't show this.
+**From the source, not seen on a cluster:** my service reads only the first message, so it can't show this.
 
 `stdin()` in `cli/src/inside.rs` reads at most 64 KiB at a time (`CHUNK`), and `Call::run` sends each read as a message
 of its own. One request over 64 KiB therefore reaches the service as several gRPC messages, none of them whole. So can
