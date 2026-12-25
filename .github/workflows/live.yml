@@ -85,11 +85,12 @@ jobs:
             sleep 2; demo/load.ts --count 1560 --rate 20 --bug-at 1480 > run/live/load-$1.txt 2>&1 || true
             sleep 1; kill -INT $rec; wait $rec || true
             echo "== $1, most saves $2"; grep -vE '^[0-9:]+ +(saved|save )' run/live/record-$1.txt | tail -n 12
-            jq -c '[.saves // .][0] | {saves: length, layers: [.[].layers], status: ([.[].status] | unique)}' run/timeline.json
+            jq -c '{saves: length, layers: [.[].layers], status: ([.[].status] | unique)}' run/timeline.json
             bin/rhod.ts blame 2>&1 | tail -n 14 || true
             scripts/remove-app.sh >/dev/null
           }
-          one as-it-is 60 2>&1 | tee run/live/saves.txt; one no-start-over 100000 2>&1 | tee -a run/live/saves.txt
+          vx cluster version | tee run/live/saves.txt
+          one as-it-is 60 2>&1 | tee -a run/live/saves.txt; one no-start-over 100000 2>&1 | tee -a run/live/saves.txt
 
       - name: Nothing is left behind
         run: |
