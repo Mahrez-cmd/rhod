@@ -79,8 +79,8 @@ and released that in [0.1.20](https://github.com/boxd-sh/virtax/releases/tag/v0.
 
 ## Try it
 
-**No cluster at hand?** GitHub [runs all of this](https://github.com/Mahrez-cmd/rhod/actions/workflows/live.yml) at every change of `main`, on a computer that has never seen Rhod, with a fresh Virtax 0.1.20.
-Here is [what it printed](docs/results.md#on-virtax-0120).
+**No cluster at hand?** GitHub [runs all of this](https://github.com/Mahrez-cmd/rhod/actions/workflows/live.yml) at every change of `main`, on a computer that has never seen Rhod, with a fresh Virtax 0.1.21.
+Here is [what it printed](docs/results.md#on-virtax-0120) on 0.1.20, and [what 0.1.21 changed](docs/results.md#on-virtax-0121): nothing for Rhod.
 
 **With a cluster,** on the server that runs your Virtax machines, since they cannot be reached from another computer:
 
@@ -92,7 +92,7 @@ Here is [what it printed](docs/results.md#on-virtax-0120).
 
 `hunt.sh` starts Dragonfly in a new machine, sends it ordinary requests from five clients, and lets Rhod find the one that makes it count wrong. Then it
 [checks its replay against the real machine](docs/usage.md#did-the-replay-do-what-really-happened), [puts the answer to the test](docs/usage.md#is-it-really-that-request), and removes the machine.
-From [the run on GitHub](docs/live/hunt.txt), shortened:
+From [the run on GitHub](docs/live/hunt.txt), with Virtax 0.1.20, shortened:
 
     It broke between save 6 (2026-12-25 00:48:32.707) and save 7 (2026-12-25 00:48:33.708).
     The replay is true to what happened: 3 of 3 replays of all 132 ended in just what save 7 [...] holds
@@ -108,7 +108,7 @@ The first time it also downloads Dragonfly and a small Debian image, which can t
 ### What you need
 
 - Linux on x86-64, with `curl`, `jq`, `tar` and `xz`
-- Virtax 0.1.19 or 0.1.20 with one worker, and to run Rhod on that server
+- Virtax 0.1.19, 0.1.20 or 0.1.21 with one worker, and to run Rhod on that server
 - `vx` in `~/.local/bin` or on the `PATH`
 - 2.5 GB of memory free on the worker, for tinybank, a copy of it and 0.5 GB to spare, and up to 45 GB of its pool for the full demo
 - Node 22.18 or later; `setup.sh` gets it if it is missing. There is nothing to `npm install`
@@ -185,7 +185,7 @@ With tinybank, whose check is a single request, [the plain way is still faster](
 - Rhod names the request that triggers the failure, not the fault in the code.
 - It records plain HTTP. HTTPS, WebSockets and other protocols are not recorded.
 - It has only been tried on clusters of one worker, with machines of 256 MB to 1 GB.
-- Saves take storage, so that limits how far back you can go. Virtax 0.1.19 also takes no more than 63 saves of a running machine, so the recorder then starts over.
+- Saves take storage, so that limits how far back you can go. Virtax 0.1.19 also takes no more than 63 saves of a running machine, so the recorder starts over after 60. It still does on newer versions, which no longer need it.
 
 [All limits](docs/usage.md#limits), with the details.
 

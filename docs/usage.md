@@ -494,7 +494,7 @@ and filed [mine](https://github.com/dragonflydb/dragonfly/issues/9022) on 24 Dec
     npm run test:helper  # the helper, needs Go 1.24; one test needs a pid namespace and is skipped where Linux forbids that
     npm run test:live    # against the running tinybank, about 15 minutes; resets it
 
-GitHub also runs `setup.sh`, `hunt.sh`, `demo.sh` and four of the live tests on a real Virtax 0.1.20, installed for that run: see [On Virtax 0.1.20](results.md#on-virtax-0120).
+GitHub also runs `setup.sh`, `hunt.sh`, `demo.sh` and four of the live tests on a real Virtax 0.1.21, installed for that run: see [On Virtax 0.1.21](results.md#on-virtax-0121).
 
 ## Limits
 
@@ -519,5 +519,6 @@ GitHub also runs `setup.sh`, `hunt.sh`, `demo.sh` and four of the live tests on 
   and the 64th waits forever. So after 60 saves, 5 minutes at one every 5 s, the recorder removes them all and starts over. The
   machine runs on, and the next save came at its usual time in my test of 122 saves. But a bug from just before that moment can no longer be found.
   When one of the saves is of an error, the recorder stops instead and keeps them. A longer `--every` makes this rarer.
+  Virtax 0.1.20 and later have no such limit, but the recorder starts over all the same.
 - Storage limits how far back you can go, and how long you can record at all before the machine has to be made anew: see
   [Storage](results.md#storage).

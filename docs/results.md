@@ -3,6 +3,7 @@
 Everything that was measured, how, and what went wrong on the way. The short table is in [the README](../README.md#results).
 
 - [On Virtax 0.1.20](#on-virtax-0120)
+- [On Virtax 0.1.21](#on-virtax-0121)
 - [Compared with a reboot](#compared-with-a-reboot)
 - [The bug in Redis](#the-bug-in-redis)
 - [The bug in Dragonfly](#the-bug-in-dragonfly)
@@ -77,8 +78,8 @@ to bisect. These come from one run of `npm run test:live` just before, most like
 
 ## On Virtax 0.1.20
 
-All other results here are from Virtax 0.1.19 on my laptop. This is one run on a computer that GitHub lends for free, new each time, with 4 processors and 16 GB: [the workflow](../.github/workflows/live.yml)
-installs Virtax 0.1.20 on it with a pool of 64 GiB, of which Virtax keeps 32 back, and does what [Try it](../README.md#try-it) says. Nothing in it is simulated.
+All other results here, but for the next section, are from Virtax 0.1.19 on my laptop. This is one run on a computer that GitHub lends for free, new each time, with 4 processors and 16 GB: [the workflow](../.github/workflows/live.yml)
+installed Virtax 0.1.20 on it with a pool of 64 GiB, of which Virtax keeps 32 back, and did what [Try it](../README.md#try-it) says. Nothing in it is simulated.
 [The run](https://github.com/Mahrez-cmd/rhod/actions/runs/51696506869), of commit `6551cac`, and what it printed, with the seconds since each command began:
 
 | | |
@@ -93,6 +94,11 @@ installs Virtax 0.1.20 on it with a pool of 64 GiB, of which Virtax keeps 32 bac
 | Left on the cluster afterwards | [no machine, disk, network or point](live/left.txt) |
 
 It is one round of each, so it shows that Rhod works there, not how often. The workflow runs again at every change of `main`: [all runs](https://github.com/Mahrez-cmd/rhod/actions/workflows/live.yml).
+
+## On Virtax 0.1.21
+
+The same workflow on 25 December 2026, with a fresh Virtax 0.1.21 and nothing else changed: [the run](https://github.com/Mahrez-cmd/rhod/actions/runs/51786176580), of commit `2978d29`. Every check held, again in one round of each.
+`./hunt.sh` took 71 s and `./demo.sh 600` 54 s, both named the right request, and 30 of 30 replays ended as the real machine did. Upgrading a cluster that is already there, with the raise of its rules, was not tried.
 
 ## Compared with a reboot
 
