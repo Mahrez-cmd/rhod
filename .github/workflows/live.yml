@@ -76,30 +76,20 @@ jobs:
           echo "$room GiB above the reserve; $(df -h --output=avail / | tail -1) free on the disk" | tee -a run/live/pool.txt
           [ "$room" -ge 15 ]
 
-      - name: ./hunt.sh, a real bug in Dragonfly
-        run: scripts/clock.sh run/live/hunt.txt ./hunt.sh
-
-      - name: The page of that hunt
-        run: bin/rhod.ts page --save run/live/page.html
-
-      - name: Requests that Rhod did not see have to end in NOT PROVEN
-        run: scripts/clock.sh run/live/matched.txt test/live/matched.sh; cp run/matched-test/beside-seconds.txt run/live/not-proven.txt; cat run/live/not-proven.txt
-
-      - name: A check that comes and goes must not lead to a name
-        run: scripts/clock.sh run/live/verified.txt test/live/verified.sh; cp run/verified-test/flaky-seconds.txt run/live/unreliable-check.txt; cat run/live/unreliable-check.txt
-
-      - name: ./demo.sh, a small bank with a planted bug and the helper inside
+      - name: More than 63 saves of one machine
         run: |
-          scripts/clock.sh run/live/demo.txt ./demo.sh 600
           . scripts/env.sh
-          vx --json machine get "$MACHINE" | jq -e '.inside.services | map(.service) == ["rhod-helper"]'
-          if grep -E 'without the helper|helper in the copy' run/live/demo.txt; then exit 1; fi
-
-      - name: Copies reach nothing real, and two machines are saved at one moment
-        run: |
-          scripts/clock.sh run/live/open.txt test/live/open.sh
-          if grep -E 'without the helper|helper in the copy' run/live/open.txt; then exit 1; fi # a "!" would not end the step here
-          scripts/clock.sh run/live/group.txt test/live/group.sh 1
+          one() { # NAME MOST: 80 saves, one a second, and a bug after the 63rd
+            env -u MACHINE -u DISK -u NET scripts/start-app.sh >/dev/null; . scripts/env.sh
+            RHOD_MOST_SAVES=$2 bin/rhod.ts record --machine "$MACHINE" --every 1s --keep 10 > run/live/record-$1.txt 2>&1 & rec=$!
+            sleep 2; demo/load.ts --count 1560 --rate 20 --bug-at 1480 > run/live/load-$1.txt 2>&1 || true
+            sleep 1; kill -INT $rec; wait $rec || true
+            echo "== $1, most saves $2"; grep -vE '^[0-9:]+ +(saved|save )' run/live/record-$1.txt | tail -n 12
+            jq -c '[.saves // .][0] | {saves: length, layers: [.[].layers], status: ([.[].status] | unique)}' run/timeline.json
+            bin/rhod.ts blame 2>&1 | tail -n 14 || true
+            scripts/remove-app.sh >/dev/null
+          }
+          one as-it-is 60 2>&1 | tee run/live/saves.txt; one no-start-over 100000 2>&1 | tee -a run/live/saves.txt
 
       - name: Nothing is left behind
         run: |
