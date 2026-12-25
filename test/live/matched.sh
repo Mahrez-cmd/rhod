@@ -45,7 +45,8 @@ for ((i = 1; i <= ${1:-1}; i++)); do
   (while :; do beside; sleep 0.3; done) & BESIDE=$!
   timeout 60 "$ROOT/demo/plain-load.ts" --url http://127.0.0.1:8083 --count 200 --bug-at 130 > "$OUT/load.txt" 2>&1 || { cat "$OUT/load.txt"; exit 1; }
   end; kill $BESIDE; wait $BESIDE 2>/dev/null || true; BESIDE=
-  blame > "$OUT/beside-$i.txt" 2>&1 || true
+  "$ROOT/scripts/clock.sh" "$OUT/beside-seconds.txt" "$RHOD" blame --port 6379 --ways 5 --check "$ROOT/demo/lag-check.sh" --state "$ROOT/demo/dragonfly-state.sh" >/dev/null || true
+  cut -c9- "$OUT/beside-seconds.txt" > "$OUT/beside-$i.txt"
   check "round $i, requests beside the recorder" "NOT PROVEN: 3 of 3, none named" "$(sed -n 's/^\(NOT PROVEN: 3 of 3\) .*/\1/p' "$OUT/beside-$i.txt"), $(grep -q 'triggers the failure' "$OUT/beside-$i.txt" && echo named || echo none named)"
 done
 check "copies left" 0 "$(vx --json machine list | jq '[.machines[] | select(.name | startswith("rhod-copy-"))] | length')"

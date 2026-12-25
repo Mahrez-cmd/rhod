@@ -24,7 +24,8 @@ for ((i = 1; i <= ${1:-1}; i++)); do
   echo "      $(tail -1 "$OUT/blame-$i.txt")"
 
   read -r good last < <(sed -n 's/^It broke between save \([0-9]*\) .* and save \([0-9]*\) .*/\1 \2/p' "$OUT/blame-$i.txt")
-  "$RHOD" blame --verify --ways 4 --good "$good" --bad "$last" --port 6379 --check "$ROOT/test/live/flaky-check.sh" > "$OUT/flaky-$i.txt" 2>&1 || true
+  "$ROOT/scripts/clock.sh" "$OUT/flaky-seconds.txt" "$RHOD" blame --verify --ways 4 --good "$good" --bad "$last" --port 6379 --check "$ROOT/test/live/flaky-check.sh" >/dev/null || true
+  cut -c9- "$OUT/flaky-seconds.txt" > "$OUT/flaky-$i.txt"
   check "round $i, no request named by a check that comes and goes" "" "$(grep 'triggers the failure' "$OUT/flaky-$i.txt" || true)"
   check "round $i, a check that comes and goes" "@(Not reproduced|NOT REPRODUCED|NOT THIS REQUEST|INCONCLUSIVE)" "$(grep -oE '^(Not reproduced|NOT REPRODUCED|NOT THIS REQUEST|INCONCLUSIVE|REPRODUCIBLE)' "$OUT/flaky-$i.txt" | tail -1)"
 done

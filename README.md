@@ -3,9 +3,24 @@
 A dashcam for virtual machines. Rhod saves a running [Virtax](https://docs.virtax.dev) machine every few seconds, memory and disk
 together. When something turns out to be wrong, it finds the moment it broke and names the request that did it, on copies, while the machine runs on.
 
+## Try it
+
+On the server that runs your Virtax machines, since they cannot be reached from another computer:
+
+    git clone https://github.com/Mahrez-cmd/rhod && cd rhod
+    export VIRTAX_API=192.168.1.20                    # where your Virtax cluster's API answers
+    export VIRTAX_API_KEY=$(cat /path/to/api-key)     # not needed when it is in ~/virtax-one/.virtax-state
+    ./setup.sh                                        # says what is missing, or Ready; see Setup
+    ./hunt.sh                                         # a real bug in Dragonfly, from start to end, in 1 to 2 minutes
+
+`hunt.sh` starts the official release of Dragonfly in a new machine, sends it ordinary requests from five clients, and lets Rhod find the one that makes it count wrong.
+Then it [checks its replay against the real machine](#did-the-replay-do-what-really-happened), [puts the answer to the test](#is-it-really-that-request) on copies, and removes the machine. The first time it also downloads Dragonfly and a small Debian image, which can take longer than the hunt.
+
+**No cluster at hand?** GitHub [does just that](https://github.com/Mahrez-cmd/rhod/actions/workflows/live.yml) on a computer that has never seen Rhod, with a fresh Virtax 0.1.20: see [what it said](#on-virtax-0120).
+
 ## Real bugs
 
-**In Dragonfly, reported by nobody before us: [dragonflydb/dragonfly#9022](https://github.com/dragonflydb/dragonfly/issues/9022).** Dragonfly 2.2.1, the newest release, goes on counting jobs
+**In Dragonfly, of which we found no earlier report: [dragonflydb/dragonfly#9022](https://github.com/dragonflydb/dragonfly/issues/9022).** Dragonfly 2.2.1, the newest release, goes on counting jobs
 as waiting after they were trimmed. We found it with random commands while looking for a bug to try Rhod on. Then Rhod recorded the unchanged release through it,
 and named the command after which the count is wrong in 50 of 50 rounds:
 
@@ -16,22 +31,13 @@ and named the command after which the count is wrong in 50 of 50 rounds:
 **In Virtax itself, three, changed on its main branch the same day we filed them:** [#1983](https://github.com/boxd-sh/virtax/issues/1983),
 [#1984](https://github.com/boxd-sh/virtax/issues/1984) and [#1985](https://github.com/boxd-sh/virtax/issues/1985), all in how `vx machine call` passes messages to a program inside a machine. We ran into
 them while writing [the helper](#the-helper); the changes are [#1986](https://github.com/boxd-sh/virtax/pull/1986) and
-[#1989](https://github.com/boxd-sh/virtax/pull/1989). All are released in [Virtax 0.1.20](https://github.com/boxd-sh/virtax/releases/tag/v0.1.20), which we have not run ourselves. [More about them](docs/upstream-issues.md).
+[#1989](https://github.com/boxd-sh/virtax/pull/1989). All are released in [Virtax 0.1.20](https://github.com/boxd-sh/virtax/releases/tag/v0.1.20), on which [Rhod runs too](#on-virtax-0120). [More about them](docs/upstream-issues.md).
 
 **In Redis 7.2.8, known: [redis/redis#13957](https://github.com/redis/redis/issues/13957).** Rhod named the command in 60 of 60 rounds, and showed on a copy that Redis 7.2.9 repairs it.
 
 More on [Dragonfly](#a-bug-nobody-had-reported-in-dragonfly) and [Redis](#a-real-bug-in-redis).
 
-## Try it
-
-    git clone https://github.com/Mahrez-cmd/rhod && cd rhod
-    export VIRTAX_API=192.168.1.20                    # where your Virtax cluster's API answers
-    export VIRTAX_API_KEY=$(cat /path/to/api-key)
-    ./setup.sh                                        # checks what is needed; see Setup
-    ./hunt.sh                                         # the bug in Dragonfly, from start to end, in 2 to 3 minutes
-
-`hunt.sh` starts the official release of Dragonfly in a new machine, sends it ordinary requests from five clients, and lets Rhod find the one that makes it count wrong.
-Then it [checks its replay against the real machine](#did-the-replay-do-what-really-happened), [puts the answer to the test](#is-it-really-that-request) on copies, and removes the machine. The first time it also downloads Dragonfly and a small Debian image, which can take longer than the hunt.
+## More to try, and what it does
 
 `./demo.sh` shows the rest, with a small bank that has a planted bug, [tinybank](#the-demo-tinybank). It takes 3 to 5 minutes; `./demo.sh 600` is a short one.
 
@@ -39,7 +45,7 @@ Then it [checks its replay against the real machine](#did-the-replay-do-what-rea
 
 | It can | Measured |
 | - | - |
-| [Record](#rhod-record) a running machine, memory included | the app stands still for 0.03 s per save, median of 420 |
+| [Record](#rhod-record) a running machine, memory included | the app stands still for 0.03 s per save, median of 900 |
 | Find [when](#rhod-bisect) it broke and [which request](#rhod-blame) did it | the right request in 150 of 150 hunts, now about 9 s each |
 | Do that for [a bug of Redis itself](#a-real-bug-in-redis) | the right command in 60 of 60 |
 | Do that for [a bug nobody had reported](#a-bug-nobody-had-reported-in-dragonfly), in Dragonfly | the right command in 50 of 50 |
@@ -122,7 +128,9 @@ What it builds on is Virtax's: points of a running machine with its memory, and 
 You need:
 
 - Linux on x86-64, with `curl`, `jq`, `tar` and `xz`
-- a Virtax 0.1.19 cluster, with `vx` in `~/.local/bin` or on the `PATH`
+- Virtax 0.1.19 or 0.1.20 with one worker, and to run Rhod on that server. Machines have addresses that only their worker has a route to, and Rhod
+  sends its copies requests at them. `setup.sh` checks this
+- `vx` in `~/.local/bin` or on the `PATH`
 - 2.5 GB of memory free on the worker, for tinybank, a copy of it and 0.5 GB to spare, and up to 45 GB of its
   pool for the full demo
 - Node 22.18 or later; `setup.sh` gets it if it is missing
@@ -304,7 +312,7 @@ copies that a crash left. Ctrl-C during `open`, `bisect` or `blame` removes the 
 
 `--disk-only`, for `open`, `bisect` and `blame`, starts copies from the disks of a save and leaves its memory
 out, the way a backup of the disks would. It is there to compare: see [what the memory is for](#what-the-memory-is-for).
-It refuses a machine that was given secrets or files.
+It refuses a machine that was given secrets or files. On Virtax 0.1.19 the disk can also be [older than the memory](#limits) of the same save.
 
 #### The helper
 
@@ -315,7 +323,7 @@ or stay frozen. If nobody says so within 10 seconds, the app goes on. The origin
 
 It is optional: without it, or when it does not answer, `rhod` does the same from outside. Version 0.2.0
 is the first under this name: it is 0.1.1 of `rewind-helper`, from before Rhod had its name, with nothing but the names changed. Our cluster still has
-that one, so all measurements here were made with it, and Rhod works with either. [Setup](#setup) has the lines for `cluster.toml`. To add them to a
+that one, so all measurements here were made with it; 0.2.0 runs in [the live run](#on-virtax-0120). Rhod works with either. [Setup](#setup) has the lines for `cluster.toml`. To add them to a
 cluster that is already there, stop or hibernate every machine first, and then run
 `virtax-install up cluster.toml`, which restarts the cluster's services. With `version = "latest"` in that file
 it also updates Virtax when there is a newer release; put `version = "0.1.19"` there to stay on the one the
@@ -339,7 +347,7 @@ The image, for x86-64, holds only the compiled program. The workflow `helper ima
     Last healthy moment: rhod open --index 5
 
 Each check starts a copy of a save, asks it for `/verify` and removes it. 200 is healthy and any other
-answer is broken; no answer within a minute ends the search, since it says nothing either way.
+answer is broken, also a redirect, which is not followed; no answer within a minute ends the search, since it says nothing either way.
 
 | Option | Default | |
 | - | - | - |
@@ -386,7 +394,8 @@ gives the counts and names none:
 
     INCONCLUSIVE: it failed after request 220344, but on 6 new copies the check said broken 8 of 15 times with it and 3 of 15 without. So no request is named.
 
-The right one was request 220341 there.
+The right one was request 220341 there. It is INCONCLUSIVE too when a copy gives no answer within 10 s to a request that the real app had answered, since that copy did not do
+what the real machine did.
 
 The two saves are those of the last `rhod bisect`, if it asked the same `--path` and `--port`. Otherwise
 `rhod blame` runs a new one first, over all saves.
@@ -469,7 +478,8 @@ same save, and stops when they say something else. It needs saves made with `rho
 
 The request after which the check fails need not be all that it takes. With `--verify`, blame replays on, every time on a new copy:
 
-1. All requests since the save, five times with the named one and five times without it.
+1. All requests from the save up to the named one, five times with it and five times without. Then the whole recording without it, five times: when that fails as well,
+   something later leads to the failure too, and blame says so.
 2. The named request alone. If that is enough, it tries from up to five earlier saves, since what it needs may be in the save already.
 3. If it is not enough, ever fewer of the requests before it, until none can be left out.
 4. Then only those that are left, five times with the named one and five times without. And each of them left out in its turn, three times.
@@ -479,7 +489,7 @@ It says one of these, with the counts:
 | | |
 | - | - |
 | `REPRODUCIBLE` | it failed every time with the request and never without, and the same holds for each request that it lists as needed |
-| `INCONCLUSIVE` | some of those counts were neither all nor none |
+| `INCONCLUSIVE` | some of those counts were neither all nor none, or a copy gave no answer to a request that the real app had answered |
 | `NOT THIS REQUEST` | it fails without it just as well |
 | `NOT REPRODUCED` | it did not fail again |
 
@@ -637,8 +647,8 @@ and blame:
 
 | 1 GB machine | Median | Worst | Measured |
 | - | - | - | - |
-| App frozen during a save | 0.04 s | 0.08 s | 300 saves |
-| Longest wait for an answer between saves | 0.01 s | 0.02 s | 250 gaps |
+| App frozen during a save | 0.03 s | 0.08 s | 900 saves, in all 150 runs of this kind |
+| Longest wait for an answer between saves | 0.01 s | 0.03 s | 750 gaps, in the same runs |
 | Save ready | 0.20 s | 0.72 s | 300 saves |
 | Storage counted per save | 291 MB | 291 MB | 50 runs |
 | Copy open | 0.31 s | 0.42 s | 100 copies |
@@ -981,9 +991,12 @@ normal network are only delayed.
 - `rhod blame` needs to know what was sent: all of it over plain HTTP through `rhod record --proxy`, see [what that can do](#an-app-as-it-is).
   Without the proxy it needs a log like that of `demo/load.ts`, of requests with a number, and an app that ignores a number it has already applied.
 - The app stands still for a moment at every save; see [Results](#results). That may be too much for some.
-- It has only been tried with tinybank, whole and split in two, with Redis and Dragonfly behind a small server, and with Dragonfly as it is, on one
+- It has only been tried with tinybank, whole and split in two, with Redis and Dragonfly behind a small server, and with Dragonfly as it is, on clusters of one
   worker, with machines of 256 MB to 1 GB.
 - A copy cannot reach a machine that was not recorded with it, or any service outside.
+- On Virtax 0.1.19 a save's disk [can be a little older than its memory](https://github.com/boxd-sh/virtax/issues/1987), and nothing marks it. An ordinary copy runs on from
+  the memory, so `bisect` and `blame` are not touched by this. What starts a copy again from its disk is: `--disk-only`, "crash and restart" in `rhod whatif`, and fixes that restart the
+  machine. Data missing there can be Virtax's doing, not the app's. 0.1.20 repairs it.
 - Virtax 0.1.19 takes [no more than 63 saves](https://github.com/boxd-sh/virtax/issues/1935) of a running machine, until all of them are gone,
   and the 64th waits forever. So after 60 saves, 5 minutes at one every 5 s, the recorder removes them all and starts over. The
   machine runs on, and the next save came at its usual time in our test of 122 saves. But a bug from just before that moment can no longer be found.

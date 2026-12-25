@@ -4,7 +4,7 @@ name: live on Virtax
 on:
   workflow_dispatch:
   push:
-    branches: [main, live-run]
+    branches: [main, 'live-*']
 permissions:
   contents: read
 concurrency:
@@ -50,6 +50,9 @@ jobs:
           chmod +x virtax-install
           ./virtax-install init --example single-node
           sed -i -E "s/ubuntu@192\.0\.2\.10/$USER@$address/; s/192\.0\.2\.10/$address/g; s/^outside = .*/outside = \"$card\"/; s/^version = .*/version = \"$VIRTAX_VERSION\"/; s/^size = .*/size = \"${POOL_GIB}GiB\"/" cluster.toml
+          # The helper, with the lines that the README gives.
+          sed -n '/^    \[\[cluster.guest_services\]\]/,/^$/s/^    //p' "$GITHUB_WORKSPACE/README.md" >> cluster.toml
+          grep -A5 guest_services cluster.toml | grep -q rhod-helper
           grep -vE '^ *(#|$)' cluster.toml
           # Docker is on this runner and forwards for nobody else.
           if sudo iptables -nL DOCKER-USER >/dev/null 2>&1; then
@@ -76,17 +79,32 @@ jobs:
       - name: ./hunt.sh, a real bug in Dragonfly
         run: scripts/clock.sh run/live/hunt.txt ./hunt.sh
 
+      - name: The page of that hunt
+        run: bin/rhod.ts page --save run/live/page.html
+
       - name: Requests that Rhod did not see have to end in NOT PROVEN
-        run: scripts/clock.sh run/live/matched.txt test/live/matched.sh; cp run/matched-test/beside-1.txt run/live/not-proven.txt; cat run/live/not-proven.txt
+        run: scripts/clock.sh run/live/matched.txt test/live/matched.sh; cp run/matched-test/beside-seconds.txt run/live/not-proven.txt; cat run/live/not-proven.txt
 
       - name: A check that comes and goes must not lead to a name
-        run: scripts/clock.sh run/live/verified.txt test/live/verified.sh; cp run/verified-test/flaky-1.txt run/live/unreliable-check.txt; cat run/live/unreliable-check.txt
+        run: scripts/clock.sh run/live/verified.txt test/live/verified.sh; cp run/verified-test/flaky-seconds.txt run/live/unreliable-check.txt; cat run/live/unreliable-check.txt
+
+      - name: ./demo.sh, a small bank with a planted bug and the helper inside
+        run: |
+          scripts/clock.sh run/live/demo.txt ./demo.sh 600
+          . scripts/env.sh
+          vx --json machine get "$MACHINE" | jq -e '.inside.services | map(.service) == ["rhod-helper"]'
+          ! grep -E 'without the helper|helper in the copy' run/live/demo.txt
+
+      - name: Copies reach nothing real, and two machines are saved at one moment
+        run: |
+          scripts/clock.sh run/live/open.txt test/live/open.sh
+          ! grep -E 'without the helper|helper in the copy' run/live/open.txt
+          scripts/clock.sh run/live/group.txt test/live/group.sh 1
 
       - name: Nothing is left behind
         run: |
           . scripts/env.sh
-          bin/rhod.ts page --save run/live/page.html
-          scripts/redis-queue.sh remove --all
+          scripts/redis-queue.sh remove --all; scripts/remove-app.sh --all
           for kind in machine disk network point; do echo "$kind: $(vx --json $kind list | jq -c "[.${kind}s[].name]")"; done | tee run/live/left.txt
           [ "$(grep -c ': \[\]$' run/live/left.txt)" = 4 ]
 
@@ -96,7 +114,7 @@ jobs:
           show() { [ ! -s "$2" ] || { echo "### $1"; echo '```'; tail -n 70 "$2" | cut -c1-300; echo '```'; }; }
           { show "This computer" run/live/computer.txt; show "Storage" run/live/pool.txt; show "./hunt.sh, with the seconds since its start" run/live/hunt.txt
             show "Requests that Rhod did not see" run/live/not-proven.txt; show "A check that comes and goes" run/live/unreliable-check.txt
-            show "Left behind" run/live/left.txt; } >> "$GITHUB_STEP_SUMMARY"
+            show "./demo.sh 600" run/live/demo.txt; show "Left behind" run/live/left.txt; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: What Virtax said
         if: failure()
@@ -117,4 +135,5 @@ jobs:
             run/hunt
             run/matched-test
             run/verified-test
+            run/demo
           if-no-files-found: error
