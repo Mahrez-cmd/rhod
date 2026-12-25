@@ -329,11 +329,14 @@ So removing a save gives back only part of what it took. The rest comes back whe
 restarting it is not enough.
 
 Virtax keeps [a reserve](https://docs.virtax.dev/setup/monitoring.md) of the pool for new disks and saves: half of it for a pool of 64 GB. When no more than that
-is free, the writes of machines wait. It happened to me once, when a test made too many saves: tinybank and a copy stood
+is free, the writes of machines wait. It happened to me twice, when tests made too many saves. The first time tinybank and a copy stood
 still, and could not be stopped, not even with `--force`, since stopping waited for room as well. Since then the recorder
 counts the reserve and stops before.
 `scripts/remove-app.sh`, or the
 next `./demo.sh`, makes room again.
+
+The second time was during `bench/cut.ts`, for 10 of its 400 saves, two of them in each of the two quiet rows that were right in 50 of 50. In Virtax 0.1.12 to 0.1.20 an older write
+[could land on a newer one](https://github.com/boxd-sh/virtax/issues/2024) in such a moment. The numbers of that test are only in memory and never on a disk, so it cannot have changed them.
 
 The raw numbers are in [bench/results/storage.jsonl](../bench/results/storage.jsonl).
 
