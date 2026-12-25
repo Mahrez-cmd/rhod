@@ -631,6 +631,8 @@ and filed [ours](https://github.com/dragonflydb/dragonfly/issues/9022) on 24 Dec
     npm run test:helper  # the helper, needs Go 1.24; one test needs a pid namespace and is skipped where Linux forbids that
     npm run test:live    # against the running tinybank, about 15 minutes; resets it
 
+GitHub also runs `setup.sh`, `hunt.sh`, `demo.sh` and four of the live tests on a real Virtax 0.1.20, installed for that run: see [On Virtax 0.1.20](#on-virtax-0120).
+
 ## Results
 
 Measured on 24 December 2026 on one node, a laptop with an Intel Core i7-8565U (1.8 GHz, 4 cores) and 16 GB of
@@ -688,6 +690,25 @@ to bisect. These come from one run of `npm run test:live` just before, most like
 | Save on an error | asked for 0.2 s after the bad transfer was sent, with `/verify` asked 5 times a second |
 | Blame, 5 rounds with the bug at a random seq, before it tried its answer again | right 5 times of 5; 1 to 2 s to replay up to 128 requests |
 | 2 minutes of recording under load | 24 saves, 1,604 health checks, none failed, slowest 0.09 s |
+
+### On Virtax 0.1.20
+
+All other results here are from Virtax 0.1.19 on our laptop. This is one run on a computer that GitHub lends for free, new each time, with 4 processors and 16 GB: [the workflow](.github/workflows/live.yml)
+installs Virtax 0.1.20 on it with a pool of 64 GiB, of which Virtax keeps 32 back, and does what [Try it](#try-it) says. Nothing in it is simulated.
+[The run](https://github.com/Mahrez-cmd/rhod/actions/runs/51696506869), of commit `6551cac`, and what it printed, with the seconds since each command began:
+
+| | |
+| - | - |
+| `./setup.sh` | [Ready](docs/live/setup.txt) |
+| `./hunt.sh` | [named the request and reproduced the failure](docs/live/hunt.txt), in 77 s |
+| Requests that Rhod did not see | [NOT PROVEN](docs/live/not-proven.txt), and none named |
+| A check that sees the failure only half of the time | [INCONCLUSIVE](docs/live/unreliable-check.txt), and none named |
+| True replays between every two saves, compared with the real machine | the same in 30 of 30; with one request left out, noticed in 30 of 30 |
+| `./demo.sh 600`, with the helper 0.2.0 in the machine | [the planted request](docs/live/demo.txt), in 54 s |
+| Copies cut off from the original, each other and the internet; two machines saved at one moment | all checks held |
+| Left on the cluster afterwards | [no machine, disk, network or point](docs/live/left.txt) |
+
+It is one round of each, so it shows that Rhod works there, not how often. The workflow runs again at every change of `main`: [all runs](https://github.com/Mahrez-cmd/rhod/actions/workflows/live.yml).
 
 ### Compared with a reboot
 
@@ -1012,7 +1033,7 @@ normal network are only delayed.
     bin/         the rhod command
     src/         recorder, its proxy and its watcher, copies, bisect, blame, its comparison and its test, timeline, page, Virtax client
     demo/        tinybank, the same on two machines, the queue in Redis, and their load generators
-    docs/        the picture above, the issues we filed with Virtax, and the bug in Dragonfly
+    docs/        the picture above, the issues we filed with Virtax, the bug in Dragonfly, and what the live run printed
     helper/      the program inside the machine
     scripts/     create, reset and remove the machines of the demo
     test/        unit tests; test/live needs a cluster

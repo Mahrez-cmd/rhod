@@ -1,0 +1,9 @@
+   0.0  ok       curl
+   0.0  ok       jq
+   0.0  ok       tar
+   0.0  ok       xz
+   0.0  ok       vx 0.1.20, built from 29f53836edd998a25ee6ca6dd8ad66c9b3f6311c.
+   0.1  ok       node v24.24.0
+   0.1  ok       cluster at 10.1.0.176, worker worker-0
+   0.1  ok       rhod command, for /home/runner/work/rhod/rhod
+   0.1  Ready. Next: ./hunt.sh or ./demo.sh

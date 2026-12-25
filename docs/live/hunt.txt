@@ -1,0 +1,71 @@
+   0.0  
+   0.0  == Start Dragonfly 2.2.1, as released, in the machine dragonfly-hunt
+   6.5  http://10.64.0.2:6379
+   6.5  
+   6.5  == Record it, while five clients send ordinary requests
+  17.2  done: 330 for the queue, 709 visits; 11 saves
+  17.2  
+  17.2  == Dragonfly says how many jobs wait. Is that so?
+  17.2  lag 161, really waiting 156
+  17.2  
+  17.2  == Which request did it, and what else did it take? (rhod blame --state --verify)
+  17.4  round 1: 4 copies at once
+  18.1  save   4  2026-12-25 00:48:30.707  healthy  (200)
+  18.1  save   1  2026-12-25 00:48:27.708  healthy  (200)
+  18.1  save  11  2026-12-25 00:48:37.708  broken   (500)
+  18.2  save   7  2026-12-25 00:48:33.708  broken   (500)
+  18.2  round 2: 2 copies at once
+  18.7  save   5  2026-12-25 00:48:31.706  healthy  (200)
+  18.7  save   6  2026-12-25 00:48:32.707  healthy  (200)
+  19.3  
+  19.3  It broke between save 6 (2026-12-25 00:48:32.707) and save 7 (2026-12-25 00:48:33.708).
+  19.3  Checked 6 of 11 saves in 2 rounds, 2 s.
+  19.3  
+  19.3  Replaying request 513 to 644 on a copy of save 6 (2026-12-25 00:48:32.707).
+  21.0  The replay is true to what happened: 3 of 3 replays of all 132 ended in just what save 7 of the real machine holds, by --state (32 lines, 2 s).
+  25.2  
+  25.2  Request 582 triggers the failure, sent at 2026-12-25 00:48:33.266:
+  25.2    {"request":"POST /api","body":["XTRIM","jobs","MAXLEN","10"]}
+  25.2  After it, the check said: lag 15, really waiting 10
+  25.2  Checked again on 6 new copies: broken 15 of 15 times with it, 0 of 15 without.
+  25.2  Compared with the recording, on 6 copies: 70 of 70 requests got the answer that the real app gave, 21 of them but for ids and times.
+  25.2  Replayed 70 of 132 requests in 2 s.
+  25.2  
+  25.2  Other requests just like it did no harm, so keeping it out is no fix. Suggested instead, on a copy: a corrected program.
+  25.2    rhod fix --try file=HERE:/PATH/IN/THE/MACHINE --check demo/lag-check.sh --port 6379
+  25.2  
+  25.2  Testing request 582, every replay on a copy of its own:
+  28.2    all since the save: fails 5 of 5 with it, 0 of 5 without
+  29.7    the whole recording without it: fails 0 of 5
+  31.1    the trigger alone: fails 0 of 5, so it needs some of the 69 requests before it
+  32.1    34 left
+  36.3    31 left
+  38.3    28 left
+  39.3    26 left
+  40.3    24 left
+  41.3    22 left
+  43.2    20 left
+  45.0    18 left
+  47.4    16 left
+  50.6    15 left
+  52.7    14 left
+  54.8    13 left
+  56.8    12 left
+  58.9    11 left
+  61.0    10 left
+  63.6    9 left
+  76.6  
+  76.6  REPRODUCIBLE: fails 5 of 5 with it, 0 of 5 without.
+  76.6  The whole recording without it, with all that came later, fails 0 of 5.
+  76.6  Alone it fails 0 of 5, from save 6. It also needs these 9 of the 69 requests before it: with only them it fails 5 of 5, and 0 of 5 without request 582. Others in their place may do as well.
+  76.6    550 {"request":"POST /api","body":["XADD","jobs","*","job","175"]}   without it: 0 of 3
+  76.6    554 {"request":"POST /api","body":["XADD","jobs","*","job","176"]}   without it: 0 of 3
+  76.6    558 {"request":"POST /api","body":["XADD","jobs","*","job","177"]}   without it: 0 of 3
+  76.6    561 {"request":"POST /api","body":["XADD","jobs","*","job","178"]}   without it: 0 of 3
+  76.6    563 {"request":"POST /api","body":["XADD","jobs","*","job","179"]}   without it: 0 of 3
+  76.6    568 {"request":"POST /api","body":["XADD","jobs","*","job","180"]}   without it: 0 of 3
+  76.6    573 {"request":"POST /api","body":["XADD","jobs","*","job","181"]}   without it: 0 of 3
+  76.6    575 {"request":"POST /api","body":["XADD","jobs","*","job","182"]}   without it: 0 of 3
+  76.6    579 {"request":"POST /api","body":["XADD","jobs","*","job","183"]}   without it: 0 of 3
+  76.6  This is what reproduces the failure on copies. Where the fault is in the code, it does not show.
+  76.6  193 copies in 51 s.

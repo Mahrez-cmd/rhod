@@ -1,0 +1,6 @@
+   0.1  Replaying request 4638 to 4764 on a copy of save 7 (2026-12-25 00:51:21.369).
+   6.2  
+   6.2  INCONCLUSIVE: it failed after request 4751, but on 6 new copies the check said broken 6 of 15 times with it and 9 of 15 without. So no request is named.
+   6.2  The check or the failure comes and goes. A check that sees the failure every time would help.
+   6.2  Compared with the recording, on 6 copies: 114 of 114 requests got the answer that the real app gave, 33 of them but for ids and times.
+   6.2  Replayed 114 of 127 requests in 4 s.

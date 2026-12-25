@@ -1,0 +1,10 @@
+Rhod 6551cacfc6f58d46bbd0570a7f92091464f03127
+Ubuntu 26.04.1 LTS, 7.0.0-1024-azure
+CPU(s):                                  4
+Model name:                              AMD EPYC 9V45 96-Core Processor
+Hypervisor vendor:                       Microsoft
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       1.3Gi        12Gi        40Mi       1.6Gi        14Gi
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root       145G   59G   86G  41% /
+crw-rw---- 1 root kvm 10, 232 Dec 25 00:46 /dev/kvm

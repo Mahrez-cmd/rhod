@@ -1,0 +1,4 @@
+VOLUME  SIZE    USED  HANDED  FREE    WORKERS
+local   64 GiB  0 B   64 GiB  64 GiB  worker-0 0 B of 64 GiB
+Kept for new disks, points and memory: 32 GiB.
+32 GiB above the reserve;   86G free on the disk
