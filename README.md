@@ -68,7 +68,8 @@ unchanged, and named the command after which the count is wrong:
       {"seq":109,"command":["XTRIM","jobs","MAXLEN","10"]}
     After it, /verify answered 500 {"ok":false,"lag":16,"left":10}
 
-It did so in 50 of 50 rounds with a small server in front of Dragonfly, and in 60 of 60 with nothing in front of it but Rhod's proxy. [More about the bug](docs/dragonfly-lag.md).
+It did so in 50 of 50 rounds with a small server in front of Dragonfly, and in 60 of 60 with nothing in front of it but Rhod's proxy.
+On 27 December, another developer ran this report on Dragonfly 2.2.1 and [confirmed both cases](https://github.com/dragonflydb/dragonfly/issues/9022). [More about the bug](docs/dragonfly-lag.md).
 
 **In Redis 7.2.8, a known one: [redis/redis#13957](https://github.com/redis/redis/issues/13957).** Rhod named the command in 60 of 60 rounds, and showed on a copy that Redis 7.2.9 repairs it.
 [More about it](docs/usage.md#a-real-bug-in-redis).

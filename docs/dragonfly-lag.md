@@ -1,6 +1,7 @@
 # A bug in Dragonfly
 
 Filed on 24 December 2026 as [dragonflydb/dragonfly#9022](https://github.com/dragonflydb/dragonfly/issues/9022).
+On 27 December 2026 another developer ran the commands below on Dragonfly 2.2.1 and on Redis 7.4.12, and confirmed both cases there.
 
 Found on 24 December 2026 in Dragonfly 2.2.1, the newest release then, while looking for a bug to try Rhod on. A search of
 Dragonfly's issues and pull requests that day found no report of it. The nearest,
