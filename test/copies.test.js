@@ -5,6 +5,7 @@ const { spawn, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const remove = require('./fixtures/remove');
 
 const RHOD = path.join(__dirname, '../bin/rhod.ts');
 const at = (h, m, s, ms = 0) => new Date(2026, 11, 22, h, m, s, ms).getTime();
@@ -16,7 +17,7 @@ beforeEach(() => {
   const save = (n, askedAt, status = 'ready') => ({ point: `pnt_${n}`, name: `rhod-bank-${askedAt}`, machine: 'mch_1', askedAt, readyAt: askedAt + 300, status });
   fs.writeFileSync(env.RHOD_TIMELINE, JSON.stringify([save(1, at(14, 2, 0)), save(2, at(14, 2, 5, 250)), save(3, at(14, 2, 10), 'failed'), save(4, at(14, 2, 15))]));
 });
-afterEach(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }));
+afterEach(() => remove(dir));
 
 const rhod = (args, more = {}) => spawnSync(RHOD, args, { env: { ...env, ...more }, encoding: 'utf8' });
 const read = (f) => { try { return JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch { return []; } };

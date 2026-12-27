@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const remove = require('./fixtures/remove');
 const { createServer } = require('../demo/server.js');
 
 let dir, file, server, base;
@@ -17,7 +18,7 @@ beforeEach(async () => {
 afterEach(async () => {
   server.closeAllConnections();
   await new Promise((ok) => server.close(ok));
-  fs.rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
+  remove(dir);
 });
 
 const get = async (p) => { const r = await fetch(base + p); return { status: r.status, body: await r.json() }; };

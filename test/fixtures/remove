@@ -1,0 +1,10 @@
+'use strict';
+const fs = require('node:fs');
+// Removes a test's directory, while a process the test left may still write one last file into it.
+// rmSync's own maxRetries does not help there: it reads the directory once, and then only tries to remove it.
+module.exports = (dir) => {
+  for (let i = 1; ; i++) {
+    try { return fs.rmSync(dir, { recursive: true, force: true }); } catch (e) { if (i === 50) throw e; }
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100);
+  }
+};

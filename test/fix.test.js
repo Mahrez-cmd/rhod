@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const os = require('node:os');
 const path = require('node:path');
+const remove = require('./fixtures/remove');
 
 const RHOD = path.join(__dirname, '../bin/rhod.ts');
 let dir, env;
@@ -14,7 +15,7 @@ beforeEach(() => {
   env = { ...process.env, RHOD_VX: path.join(__dirname, 'fixtures/fake-vx'), FAKE_DIR: dir, FAKE_ADDRESS: '127.0.0.1', RHOD_TIMELINE: path.join(dir, 'timeline.json') };
   put('points.json', '[]'); put('calls', ''); put('new.js', 'new line\n');
 });
-afterEach(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }));
+afterEach(() => remove(dir));
 const put = (f, v) => fs.writeFileSync(path.join(dir, f), v);
 const calls = () => fs.readFileSync(path.join(dir, 'calls'), 'utf8');
 

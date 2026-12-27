@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const os = require('node:os');
 const path = require('node:path');
+const remove = require('./fixtures/remove');
 
 const RHOD = path.join(__dirname, '../bin/rhod.ts');
 const T0 = new Date(2026, 11, 22, 14, 0, 0).getTime();
@@ -20,7 +21,7 @@ beforeEach(() => {
   put('bisect.json', { good: 'pnt_2', bad: 'pnt_4', checks: [{ point: 'pnt_4', healthy: false }, { point: 'pnt_1', healthy: true }, { point: 'pnt_2', healthy: true }] });
   put('blame.json', { good: 'pnt_2', bad: 'pnt_4', request: { seq: 9, sentAt: T0 + 3, body: { text: '</script>' } } });
 });
-afterEach(() => { page?.kill('SIGKILL'); page = undefined; fs.rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }); });
+afterEach(() => { page?.kill('SIGKILL'); page = undefined; remove(dir); });
 
 async function serve() {
   const spare = http.createServer().listen(0, '127.0.0.1');

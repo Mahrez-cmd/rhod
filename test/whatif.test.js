@@ -6,12 +6,13 @@ const fs = require('node:fs');
 const http = require('node:http');
 const os = require('node:os');
 const path = require('node:path');
+const remove = require('./fixtures/remove');
 
 const RHOD = path.join(__dirname, '../bin/rhod.ts');
 
 test('whatif gives each copy one fault, says which broke, and leaves nothing behind', async (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'whatif-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }));
+  t.after(() => remove(dir));
   const put = (f, v) => fs.writeFileSync(path.join(dir, f), v);
   put('points.json', '[]');
   put('calls', '');

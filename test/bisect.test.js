@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const os = require('node:os');
 const path = require('node:path');
+const remove = require('./fixtures/remove');
 
 const RHOD = path.join(__dirname, '../bin/rhod.ts');
 const T0 = new Date(2026, 11, 22, 14, 0, 0).getTime();
@@ -32,7 +33,7 @@ beforeEach(async () => {
   env = { ...process.env, RHOD_VX: path.join(__dirname, 'fixtures/fake-vx'), FAKE_DIR: dir, VIRTAX_API: dir, FAKE_ADDRESS: 'each', RHOD_TIMELINE: path.join(dir, 'timeline.json') };
   fs.writeFileSync(path.join(dir, 'points.json'), '[]');
 });
-afterEach(async () => { app.closeAllConnections(); await new Promise((ok) => app.close(ok)); fs.rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }); });
+afterEach(async () => { app.closeAllConnections(); await new Promise((ok) => app.close(ok)); remove(dir); });
 
 function saves(count, failed = []) {
   fs.writeFileSync(env.RHOD_TIMELINE, JSON.stringify(Array.from({ length: count }, (_, i) => {

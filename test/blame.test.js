@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const os = require('node:os');
 const path = require('node:path');
+const remove = require('./fixtures/remove');
 
 const RHOD = path.join(__dirname, '../bin/rhod.ts');
 const T0 = new Date(2026, 11, 22, 14, 0, 0).getTime();
@@ -48,7 +49,7 @@ beforeEach(async () => {
   fs.writeFileSync(path.join(dir, 'requests.jsonl'), Array.from({ length: 30 }, (_, i) =>
     JSON.stringify({ seq: i + 1, sentAt: T0 + i * 1000, body: { seq: i + 1, from: 4, to: 2, amount: 100 + i % 25 }, status: 200 })).join('\n') + '\n');
 });
-afterEach(async () => { app.closeAllConnections(); await new Promise((ok) => app.close(ok)); fs.rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }); });
+afterEach(async () => { app.closeAllConnections(); await new Promise((ok) => app.close(ok)); remove(dir); });
 
 async function rhod(command, ...args) {
   const p = spawn(RHOD, [command, '--port', String(app.address().port), '--log', path.join(dir, 'requests.jsonl'), ...args], { env });
