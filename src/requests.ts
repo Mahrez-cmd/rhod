@@ -15,15 +15,42 @@ export type Body = { seq: number; at: number; kept: Kept };
 
 export const LOST = 'not recorded'; // in place of a method: requests from about here may be missing
 
-export function readLines<T>(log: string): T[] {
-  if (!fs.existsSync(log)) return [];
-  const all: T[] = [];
-  let damaged = 0; // the end of the log can be, after a crash
-  for (const line of fs.readFileSync(log, 'utf8').split('\n').filter(Boolean)) {
-    try { all.push(JSON.parse(line)); } catch { damaged++; }
+const BLOCK = 1 << 20; // bytes read at a time: a recording too big for one string is still read, a block at a time
+const NEWLINE = 0x0a;
+
+/** Each line of a log, parsed, as it is read. Empty lines are skipped; damaged ones are counted and said once at the end. */
+export function* eachLine<T>(log: string): Generator<T> {
+  if (!fs.existsSync(log)) return;
+  const fd = fs.openSync(log, 'r');
+  try {
+    const block = Buffer.allocUnsafe(BLOCK);
+    let damaged = 0; // the end of the log can be, after a crash
+    let rest: Buffer[] = []; // the start of a line that goes on in the next block: kept as bytes, so a letter cut in two is joined first
+    const parse = (bytes: Buffer): { value: T } | null => {
+      if (!bytes.length) return null;
+      try { return { value: JSON.parse(bytes.toString('utf8')) }; } catch { damaged++; return null; }
+    };
+    for (let n: number; (n = fs.readSync(fd, block, 0, BLOCK, null)) > 0;) {
+      const got = block.subarray(0, n);
+      let start = 0;
+      for (let end: number; (end = got.indexOf(NEWLINE, start)) !== -1; start = end + 1) {
+        const piece = got.subarray(start, end);
+        const line = parse(rest.length ? Buffer.concat([...rest, piece]) : piece);
+        rest = [];
+        if (line) yield line.value;
+      }
+      if (start < n) rest.push(Buffer.from(got.subarray(start))); // a copy: the block is read into again
+    }
+    const last = rest.length ? parse(Buffer.concat(rest)) : null; // a last line with no newline after it
+    if (last) yield last.value;
+    if (damaged) console.error(`skipped ${damaged} damaged ${damaged === 1 ? 'line' : 'lines'} of ${log}`);
+  } finally {
+    fs.closeSync(fd);
   }
-  if (damaged) console.error(`skipped ${damaged} damaged ${damaged === 1 ? 'line' : 'lines'} of ${log}`);
-  return all;
+}
+
+export function readLines<T>(log: string): T[] {
+  return [...eachLine<T>(log)];
 }
 
 /** A recorded request as fields: {"request":"POST /orders", ...those of its body}. */
